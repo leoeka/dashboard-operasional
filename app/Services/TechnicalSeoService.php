@@ -2,6 +2,9 @@
 
 namespace App\Services;
 
+use GuzzleHttp\Psr7\Uri;
+use GuzzleHttp\Psr7\UriResolver;
+
 /**
  * SEO teknis tingkat-situs: robots.txt, sitemap.xml, HTTPS & redirect
  * homepage, header X-Robots-Tag, dan cek cepat sejumlah internal link
@@ -35,7 +38,8 @@ class TechnicalSeoService
         if ($isHttps) {
             $checks[] = $this->check('https', 'HTTPS', 'pass', 'Situs berjalan di HTTPS.');
         } else {
-            $httpResp = $this->fetcher->rawGet($base);
+            $httpResult = $this->fetcher->rawGet($base);
+            $httpResp = $httpResult['response'];
             $redirectsToHttps = $httpResp
                 && in_array($httpResp->status(), [301, 302, 307, 308], true)
                 && str_starts_with(strtolower((string) $httpResp->header('Location')), 'https://');
@@ -45,7 +49,8 @@ class TechnicalSeoService
         }
 
         // --- homepage redirect / status ---
-        $homeResp = $this->fetcher->rawGet($base);
+        $homeResult = $this->fetcher->rawGet($base);
+        $homeResp = $homeResult['response'];
         if ($homeResp === null) {
             $checks[] = $this->check('homepage', 'Homepage', 'fail', 'Homepage tidak bisa diakses.');
         } elseif (in_array($homeResp->status(), [301, 302, 307, 308], true)) {
@@ -94,9 +99,9 @@ class TechnicalSeoService
             $links = array_slice($this->sameHostLinks($homeHtml, $base), 0, 10);
             $broken = [];
             foreach ($links as $link) {
-                $resp = $this->fetcher->rawGet($link, 8);
-                if ($resp === null || $resp->status() >= 400) {
-                    $broken[] = $link . ($resp ? ' (' . $resp->status() . ')' : ' (tidak terjangkau)');
+                $result = $this->fetcher->rawGet($link, 20, true, true, true);
+                if ($result['error_type'] !== null || $result['status'] === null || $result['status'] >= 300) {
+                    $broken[] = $link . ' (' . $this->linkFailureReason($result) . ')';
                 }
             }
             $checks[] = $broken === []
@@ -132,21 +137,59 @@ class TechnicalSeoService
         preg_match_all('/<a\b[^>]*\bhref\s*=\s*["\']([^"\']+)["\']/i', $html, $m);
 
         $out = [];
+        $seen = [];
         foreach ($m[1] ?? [] as $href) {
             $href = trim(html_entity_decode($href));
             if ($href === '' || str_starts_with($href, '#') || preg_match('/^(mailto|tel|javascript):/i', $href)) {
                 continue;
             }
-            if (str_starts_with($href, '/')) {
-                $href = rtrim($baseUrl, '/') . $href;
+
+            try {
+                $normalized = UriResolver::resolve(new Uri($baseUrl), new Uri($href))->withFragment('');
+            } catch (\Throwable) {
+                continue;
             }
-            $linkHost = strtolower((string) (parse_url($href, PHP_URL_HOST) ?? ''));
-            if ($linkHost === $host && !in_array($href, $out, true)) {
-                $out[] = $href;
+
+            $link = (string) $normalized;
+            $linkHost = strtolower((string) ($normalized->getHost() ?? ''));
+            $identity = (string) $normalized->withHost($this->comparableHost($linkHost));
+            if ($this->comparableHost($linkHost) === $this->comparableHost($host) && !in_array($identity, $seen, true)) {
+                $out[] = $link;
+                $seen[] = $identity;
             }
         }
 
         return $out;
+    }
+
+    private function comparableHost(string $host): string
+    {
+        return str_starts_with($host, 'www.') ? substr($host, 4) : $host;
+    }
+
+    /** @param array{status:?int,error_type:?string,error_message:?string,attempts:int} $result */
+    private function linkFailureReason(array $result): string
+    {
+        if ($result['error_type'] === 'timeout') {
+            return 'timeout 20 dtk setelah ' . $result['attempts'] . ' percobaan';
+        }
+        if ($result['error_type'] === 'dns') {
+            return 'DNS gagal';
+        }
+        if ($result['error_type'] === 'blocked_unsafe_url') {
+            return 'URL diblokir pemeriksaan keamanan';
+        }
+        if ($result['error_type'] === 'ssl') {
+            return 'koneksi SSL gagal';
+        }
+        if ($result['status'] === 403) {
+            return '403 diblokir server';
+        }
+        if ($result['status'] !== null) {
+            return (string) $result['status'];
+        }
+
+        return $result['error_type'] === 'connection' ? 'koneksi gagal' : 'gagal dicek';
     }
 
     private function check(string $id, string $label, string $status, string $detail): array

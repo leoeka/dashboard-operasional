@@ -17,44 +17,54 @@ class CompetitorContentFetcher
 
     public static function isSafeUrl(string $url): bool
     {
+        return self::safetyErrorType($url) === null;
+    }
+
+    /**
+     * Mengklasifikasikan URL yang ditolak tanpa melonggarkan pemeriksaan SSRF.
+     * `dns` berarti host tidak berhasil di-resolve; skema/host/IP privat tetap
+     * ditolak sebagai `blocked_unsafe_url`.
+     */
+    public static function safetyErrorType(string $url, bool $retryDns = true): ?string
+    {
         $parts = parse_url($url);
+        if (!is_array($parts)) {
+            return 'blocked_unsafe_url';
+        }
         $scheme = strtolower($parts['scheme'] ?? '');
         $host = $parts['host'] ?? '';
 
         if (!in_array($scheme, ['http', 'https'], true) || $host === '') {
-            return false;
+            return 'blocked_unsafe_url';
         }
 
         if (filter_var($host, FILTER_VALIDATE_IP)) {
             $ips = [$host];
         } else {
-            // FIX (reliabilitas, ditemukan saat testing): gethostbynamel()
-            // kadang gagal resolve DNS sesaat padahal domainnya valid —
-            // retry beberapa kali dulu sebelum benar-benar dianggap tidak
-            // bisa diakses, supaya tidak salah tolak URL yang sah.
             $ips = [];
-            for ($attempt = 1; $attempt <= 3; $attempt++) {
+            $maxAttempts = $retryDns ? 3 : 1;
+            for ($attempt = 1; $attempt <= $maxAttempts; $attempt++) {
                 $ips = @gethostbynamel($host) ?: [];
                 if (!empty($ips)) {
                     break;
                 }
-                if ($attempt < 3) {
+                if ($retryDns && $attempt < $maxAttempts) {
                     usleep(300000); // jeda 0.3 detik sebelum coba lagi
                 }
             }
         }
 
         if (empty($ips)) {
-            return false;
+            return 'dns';
         }
 
         foreach ($ips as $ip) {
             if (filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) === false) {
-                return false;
+                return 'blocked_unsafe_url';
             }
         }
 
-        return true;
+        return null;
     }
 
     /**
