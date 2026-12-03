@@ -35,6 +35,87 @@ it('flags missing direct answers, FAQ schema, evidence, and freshness', function
         ->and($result['issues'])->toHaveCount(6);
 });
 
+it('finds an answer after a wrapped FAQ heading like the Bali Dolphin card layout', function () {
+    $html = <<<'HTML'
+    <html><body><main><article>
+      <div class="faq-card">
+        <div class="faq-header"><h3>What can visitors see at the park?</h3></div>
+        <p>Visitors can enjoy dolphin presentations and learn about marine conservation.</p>
+      </div>
+    </article></main></body></html>
+    HTML;
+
+    $service = new AeoAuditService(app(SitePageFetcher::class));
+    $result = $service->analyzeHtml($html, 'https://example.test/faq');
+
+    expect(collect($result['checks'])->firstWhere('id', 'direct_answers')['status'])->toBe('pass')
+        ->and(collect($result['checks'])->firstWhere('id', 'direct_answers')['detail'])->toContain('1 pertanyaan');
+});
+
+it('continues to find a direct paragraph sibling after an h3 question', function () {
+    $html = <<<'HTML'
+    <html><body><main>
+      <h3>What is included in the visit?</h3>
+      <p>The visit includes access to the marine park and its scheduled presentations.</p>
+    </main></body></html>
+    HTML;
+
+    $service = new AeoAuditService(app(SitePageFetcher::class));
+    $result = $service->analyzeHtml($html, 'https://example.test/');
+
+    expect(collect($result['checks'])->firstWhere('id', 'direct_answers')['status'])->toBe('pass');
+});
+
+it('does not use a later question heading as an answer', function () {
+    $html = <<<'HTML'
+    <html><body><main>
+      <h3>What is included in the visit?</h3>
+      <h3>Park opening details</h3>
+      <p>The park is open every day for scheduled visitor sessions.</p>
+    </main></body></html>
+    HTML;
+
+    $service = new AeoAuditService(app(SitePageFetcher::class));
+    $result = $service->analyzeHtml($html, 'https://example.test/');
+
+    expect(collect($result['checks'])->firstWhere('id', 'direct_answers')['status'])->toBe('warn')
+        ->and(collect($result['checks'])->firstWhere('id', 'direct_answers')['detail'])->toContain('0 pertanyaan');
+});
+
+it('counts external references in content but excludes social footer and ticket CTA links', function () {
+    $html = <<<'HTML'
+    <html><body>
+      <main><article>
+        <p>The conservation status is documented by the <a href="https://www.iucnredlist.org/species/123">IUCN Red List</a>.</p>
+        <button><a href="https://globaltix.com/en">BUY TICKETS</a></button>
+      </article></main>
+      <footer><a href="https://www.instagram.com/example">Instagram</a></footer>
+    </body></html>
+    HTML;
+
+    $service = new AeoAuditService(app(SitePageFetcher::class));
+    $result = $service->analyzeHtml($html, 'https://example.test/');
+    $sourceCheck = collect($result['checks'])->firstWhere('id', 'source_evidence');
+
+    expect($sourceCheck['status'])->toBe('pass')
+        ->and($sourceCheck['detail'])->toContain('iucnredlist.org')
+        ->and($sourceCheck['detail'])->not->toContain('instagram.com')
+        ->and($sourceCheck['detail'])->not->toContain('globaltix.com');
+});
+
+it('does not count only footer social links and ticket booking CTAs as sources', function () {
+    $html = <<<'HTML'
+    <html><body><main><p>Content is available for visitors to review.</p>
+      <a class="button" href="https://globaltix.com/en">BUY TICKETS</a>
+    </main><footer><a href="https://www.instagram.com/example">Instagram</a></footer></body></html>
+    HTML;
+
+    $service = new AeoAuditService(app(SitePageFetcher::class));
+    $result = $service->analyzeHtml($html, 'https://example.test/');
+
+    expect(collect($result['checks'])->firstWhere('id', 'source_evidence')['status'])->toBe('warn');
+});
+
       it('gives meaningful credit to one clear question and concise answer without requiring FAQ schema', function () {
           $html = <<<'HTML'
           <html><body><main>
