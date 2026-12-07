@@ -1,0 +1,3422 @@
+<!doctype html>
+<html lang="id" class="antialiased">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <script>
+            let siteflowStoredTheme = null;
+            try {
+                siteflowStoredTheme = localStorage.getItem("siteflow-theme");
+            } catch (error) {
+                // Storage may be unavailable; fall back to the system preference.
+            }
+            if (
+                siteflowStoredTheme === "dark" ||
+                (!siteflowStoredTheme &&
+                    window.matchMedia("(prefers-color-scheme: dark)").matches)
+            ) {
+                document.documentElement.classList.add("dark");
+            }
+        </script>
+        <title>SiteFlow — PT. Exito Bali Digital</title>
+
+        <!-- Google Fonts: Inter -->
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+            rel="stylesheet"
+        />
+
+        <!-- Tailwind CSS -->
+        <script src="https://cdn.tailwindcss.com"></script>
+
+        <!-- Lucide Icons -->
+        <script src="https://unpkg.com/lucide@latest"></script>
+
+        <!-- Chart.js -->
+        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+        <script>
+            tailwind.config = {
+                darkMode: "class",
+                theme: {
+                    extend: {
+                        fontFamily: {
+                            sans: ["Inter", "sans-serif"],
+                        },
+                        colors: {
+                            brand: {
+                                50: "#eef2ff",
+                                100: "#e0e7ff",
+                                200: "#c7d2fe",
+                                500: "#6366f1",
+                                600: "#4f46e5",
+                                700: "#4338ca",
+                                900: "#1e1b4b",
+                            },
+                        },
+                    },
+                },
+            };
+        </script>
+
+        <style>
+            /* Custom subtle scrollbar */
+            ::-webkit-scrollbar {
+                width: 6px;
+                height: 6px;
+            }
+            ::-webkit-scrollbar-track {
+                background: #f8fafc;
+            }
+            ::-webkit-scrollbar-thumb {
+                background: #cbd5e1;
+                border-radius: 9999px;
+            }
+            ::-webkit-scrollbar-thumb:hover {
+                background: #94a3b8;
+            }
+            .tab-active {
+                border-bottom: 2px solid #4f46e5;
+                color: #4f46e5;
+                font-weight: 600;
+            }
+
+            html.dark,
+            html.dark body {
+                background-color: #020617;
+                color: #f1f5f9;
+            }
+            html.dark .bg-white,
+            html.dark [class~="bg-white/90"] {
+                background-color: #0f172a;
+            }
+            html.dark :not(body)[class~="bg-slate-50"],
+            html.dark :not(body)[class*="bg-slate-50/"],
+            html.dark :not(body)[class~="bg-slate-100"],
+            html.dark :not(body)[class*="bg-slate-100/"] {
+                background-color: #1e293b;
+            }
+            html.dark [class~="bg-slate-200"] {
+                background-color: #334155;
+            }
+            html.dark [class~="bg-brand-50"] {
+                background-color: rgb(99 102 241 / 15%);
+            }
+            html.dark [class~="text-brand-700"] {
+                color: #a5b4fc;
+            }
+            html.dark [class*="text-slate-900"],
+            html.dark [class*="text-slate-800"],
+            html.dark [class*="text-slate-700"] {
+                color: #f1f5f9;
+            }
+            html.dark [class*="text-slate-600"],
+            html.dark [class*="text-slate-500"],
+            html.dark [class*="text-slate-400"] {
+                color: #94a3b8;
+            }
+            html.dark [class*="border-slate-"] {
+                border-color: #1e293b;
+            }
+            html.dark
+                :is(
+                    [class~="bg-purple-50"],
+                    [class~="bg-purple-50/60"],
+                    [class~="bg-purple-100"]
+                ) {
+                background-color: rgb(168 85 247 / 15%);
+            }
+            html.dark
+                :is(
+                    [class~="bg-sky-50"],
+                    [class~="bg-sky-50/60"],
+                    [class~="bg-sky-100"]
+                ) {
+                background-color: rgb(14 165 233 / 15%);
+            }
+            html.dark
+                :is(
+                    [class~="bg-amber-50"],
+                    [class~="bg-amber-50/60"],
+                    [class~="bg-amber-50/30"],
+                    [class~="bg-amber-100"],
+                    [class~="bg-amber-100/80"]
+                ) {
+                background-color: rgb(245 158 11 / 15%);
+            }
+            html.dark :is([class~="bg-emerald-50"], [class~="bg-emerald-100"]) {
+                background-color: rgb(16 185 129 / 15%);
+            }
+            html.dark :is([class~="bg-rose-50"], [class~="bg-rose-100"]) {
+                background-color: rgb(244 63 94 / 15%);
+            }
+            html.dark :is([class~="bg-indigo-50"], [class~="bg-indigo-100"]) {
+                background-color: rgb(99 102 241 / 15%);
+            }
+            html.dark [class*="border-purple-"] {
+                border-color: rgb(168 85 247 / 35%);
+            }
+            html.dark [class*="border-sky-"] {
+                border-color: rgb(14 165 233 / 35%);
+            }
+            html.dark [class*="border-amber-"] {
+                border-color: rgb(245 158 11 / 35%);
+            }
+            html.dark [class*="border-emerald-"] {
+                border-color: rgb(16 185 129 / 35%);
+            }
+            html.dark [class*="border-rose-"] {
+                border-color: rgb(244 63 94 / 35%);
+            }
+            html.dark [class*="border-indigo-"] {
+                border-color: rgb(99 102 241 / 35%);
+            }
+            html.dark [class*="hover:bg-slate-50"]:hover,
+            html.dark [class*="hover:bg-slate-100"]:hover {
+                background-color: #1e293b;
+            }
+            html.dark [class*="hover:bg-purple-50"]:hover {
+                background-color: rgb(168 85 247 / 20%);
+            }
+            html.dark [class*="hover:bg-amber-50"]:hover {
+                background-color: rgb(245 158 11 / 20%);
+            }
+            html.dark [class*="text-purple-7"],
+            html.dark [class*="text-purple-8"] {
+                color: #d8b4fe;
+            }
+            html.dark [class*="text-sky-7"],
+            html.dark [class*="text-sky-8"] {
+                color: #7dd3fc;
+            }
+            html.dark [class*="text-amber-7"],
+            html.dark [class*="text-amber-8"] {
+                color: #fcd34d;
+            }
+            html.dark [class*="text-emerald-7"],
+            html.dark [class*="text-emerald-8"] {
+                color: #6ee7b7;
+            }
+            html.dark [class*="text-rose-7"],
+            html.dark [class*="text-rose-8"] {
+                color: #fda4af;
+            }
+            html.dark [class*="text-indigo-7"],
+            html.dark [class*="text-indigo-8"] {
+                color: #a5b4fc;
+            }
+            html.dark input,
+            html.dark select {
+                background-color: #0f172a;
+                color: #f1f5f9;
+                border-color: #1e293b;
+            }
+            html.dark option {
+                background-color: #0f172a;
+                color: #f1f5f9;
+            }
+            html.dark .tab-active {
+                color: #a5b4fc;
+                border-bottom-color: #818cf8;
+            }
+        </style>
+        <style>
+            .dark .bg-amber-50\/70 {
+                background-color: rgba(245, 158, 11, 0.15) !important;
+                border-color: rgb(245, 158, 11) !important;
+            }
+        </style>
+    </head>
+    <body
+        class="bg-slate-50 text-slate-800 font-sans selection:bg-brand-100 selection:text-brand-700 dark:bg-slate-950 dark:text-slate-100"
+    >
+        <!-- Toast Notification Container -->
+        <div
+            id="toast-container"
+            class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"
+        ></div>
+
+        <!-- Main App Shell -->
+        <div class="flex h-screen overflow-hidden">
+            <!-- Mobile Sidebar Overlay -->
+            <div
+                id="mobile-overlay"
+                onclick="toggleMobileSidebar()"
+                class="fixed inset-0 bg-slate-900/50 z-30 hidden lg:hidden transition-opacity"
+            ></div>
+
+            <!-- Sidebar Navigation -->
+            <aside
+                id="sidebar"
+                class="fixed inset-y-0 left-0 z-40 w-68 bg-white border-r border-slate-200/80 flex flex-col justify-between transform -translate-x-full lg:translate-x-0 lg:static transition-transform duration-200 ease-in-out w-72 shrink-0 dark:bg-slate-900 dark:border-slate-800"
+            >
+                <div>
+                    <!-- Brand Header -->
+                    <div
+                        class="h-16 px-6 flex items-center justify-between border-b border-slate-100"
+                    >
+                        <div class="flex items-center gap-3">
+                            <div
+                                class="w-9 h-9 rounded-xl bg-gradient-to-br from-brand-600 to-indigo-800 flex items-center justify-center text-white shadow-sm shadow-brand-600/20"
+                            >
+                                <i data-lucide="layers" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <span
+                                    class="font-bold text-slate-900 tracking-tight text-base block leading-none"
+                                    >SiteFlow</span
+                                >
+                                <span
+                                    class="text-[11px] font-medium text-slate-400 tracking-wide mt-1 block"
+                                    >PT. Exito Bali Digital</span
+                                >
+                            </div>
+                        </div>
+                        <button
+                            onclick="toggleMobileSidebar()"
+                            class="lg:hidden p-1.5 text-slate-400 hover:text-slate-600 rounded-lg"
+                        >
+                            <i data-lucide="x" class="w-5 h-5"></i>
+                        </button>
+                    </div>
+
+                    <!-- Navigation Groups -->
+                    <nav
+                        class="p-4 space-y-6 overflow-y-auto max-h-[calc(100vh-8.5rem)]"
+                    >
+                        <!-- Group 1: Ringkasan -->
+                        <div>
+                            <p
+                                class="px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2"
+                            >
+                                Ringkasan
+                            </p>
+                            <ul class="space-y-1">
+                                <li>
+                                    <button
+                                        onclick="switchView('dashboard')"
+                                        data-nav="dashboard"
+                                        class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 text-sm font-medium rounded-xl transition-all bg-brand-50 text-brand-700"
+                                    >
+                                        <i
+                                            data-lucide="layout-dashboard"
+                                            class="w-4 h-4 shrink-0"
+                                        ></i>
+                                        <span>Dashboard Utama</span>
+                                    </button>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <!-- Group 2: Klien & Produksi -->
+                        <div>
+                            <p
+                                class="px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2"
+                            >
+                                Klien & Produksi
+                            </p>
+                            <ul class="space-y-1">
+                                <li>
+                                    <button
+                                        onclick="switchView('clients')"
+                                        data-nav="clients"
+                                        class="nav-btn w-full flex items-center justify-between px-3 py-2.5 text-sm font-medium rounded-xl text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 transition-all"
+                                    >
+                                        <span class="flex items-center gap-3">
+                                            <i
+                                                data-lucide="users"
+                                                class="w-4 h-4 shrink-0"
+                                            ></i>
+                                            <span>Clients & CRM</span>
+                                        </span>
+                                        <span
+                                            id="badge-client-count"
+                                            class="text-xs bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full font-semibold"
+                                            >6</span
+                                        >
+                                    </button>
+                                </li>
+                                <li>
+                                    <button
+                                        onclick="switchView('projects')"
+                                        data-nav="projects"
+                                        class="nav-btn w-full flex items-center justify-between px-3 py-2.5 text-sm font-medium rounded-xl text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 transition-all"
+                                    >
+                                        <span class="flex items-center gap-3">
+                                            <i
+                                                data-lucide="folder-kanban"
+                                                class="w-4 h-4 shrink-0"
+                                            ></i>
+                                            <span>Proyek Web & SEO</span>
+                                        </span>
+                                        <span
+                                            class="text-xs bg-sky-50 text-sky-600 px-2 py-0.5 rounded-full font-semibold dark:bg-sky-500/15 dark:text-sky-300"
+                                            >5 Aktif</span
+                                        >
+                                    </button>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <!-- Group 3: SEO Intelligence (Terpisah Klien vs Kompetitor) -->
+                        <div>
+                            <p
+                                class="px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2"
+                            >
+                                PROJECT
+                            </p>
+                            <ul class="space-y-1">
+                                <li>
+                                    <button
+                                        onclick="switchView('seo-client')"
+                                        data-nav="seo-client"
+                                        class="nav-btn w-full flex items-center justify-between px-3 py-2.5 text-sm font-medium rounded-xl text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 transition-all"
+                                    >
+                                        <span class="flex items-center gap-3">
+                                            <i
+                                                data-lucide="shield-check"
+                                                class="w-4 h-4 shrink-0 text-purple-600"
+                                            ></i>
+                                            <span>Project SEO Exito</span>
+                                        </span>
+                                        <span
+                                            class="w-2 h-2 rounded-full bg-purple-500"
+                                        ></span>
+                                    </button>
+                                </li>
+                                <li>
+                                    <button
+                                        onclick="switchView('seo-competitor')"
+                                        data-nav="seo-competitor"
+                                        class="nav-btn w-full flex items-center justify-between px-3 py-2.5 text-sm font-medium rounded-xl text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 transition-all"
+                                    >
+                                        <span class="flex items-center gap-3">
+                                            <i
+                                                data-lucide="radar"
+                                                class="w-4 h-4 shrink-0 text-amber-600"
+                                            ></i>
+                                            <span>Analisa Kompetitor</span>
+                                        </span>
+                                        <span
+                                            class="text-[10px] font-semibold uppercase px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200/70 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30"
+                                            >Riset</span
+                                        >
+                                    </button>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <!-- Group 4: Keuangan -->
+                        <div>
+                            <p
+                                class="px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2"
+                            >
+                                Keuangan Agensi
+                            </p>
+                            <ul class="space-y-1">
+                                <li>
+                                    <button
+                                        onclick="switchView('finance')"
+                                        data-nav="finance"
+                                        class="nav-btn w-full flex items-center justify-between px-3 py-2.5 text-sm font-medium rounded-xl text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 transition-all"
+                                    >
+                                        <span class="flex items-center gap-3">
+                                            <i
+                                                data-lucide="wallet"
+                                                class="w-4 h-4 shrink-0 text-emerald-600"
+                                            ></i>
+                                            <span>Finance & Pemasukan</span>
+                                        </span>
+                                    </button>
+                                </li>
+                            </ul>
+                        </div>
+                    </nav>
+                </div>
+
+                <!-- Bottom User Profile Card -->
+                <div class="p-4 border-t border-slate-100">
+                    <div
+                        class="flex items-center gap-3 p-2.5 rounded-xl bg-slate-50 border border-slate-200/60"
+                    >
+                        <div
+                            class="w-9 h-9 rounded-full bg-brand-600 text-white font-semibold text-xs flex items-center justify-center shrink-0"
+                        >
+                            EX
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <p
+                                class="text-xs font-semibold text-slate-900 truncate"
+                            >
+                                Admin Exito Bali
+                            </p>
+                            <p class="text-[11px] text-slate-500 truncate">
+                                Sanur, Denpasar • Bali
+                            </p>
+                        </div>
+                        <span
+                            class="w-2 h-2 rounded-full bg-emerald-500"
+                            title="Sistem Aktif"
+                        ></span>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Main Workspace Area -->
+            <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
+                <!-- Top Header -->
+                <header
+                    class="h-16 bg-white/90 backdrop-blur-md border-b border-slate-200/80 px-4 sm:px-8 flex items-center justify-between shrink-0 z-20 dark:bg-slate-900/90 dark:border-slate-800"
+                >
+                    <div class="flex items-center gap-3">
+                        <button
+                            onclick="toggleMobileSidebar()"
+                            class="lg:hidden p-2 rounded-xl text-slate-600 hover:bg-slate-100"
+                        >
+                            <i data-lucide="menu" class="w-5 h-5"></i>
+                        </button>
+                        <div>
+                            <div
+                                class="flex items-center gap-2 text-xs text-slate-400"
+                            >
+                                <span>SiteFlow</span>
+                                <i
+                                    data-lucide="chevron-right"
+                                    class="w-3.5 h-3.5"
+                                ></i>
+                                <span
+                                    id="breadcrumb-current"
+                                    class="text-slate-600 font-medium"
+                                    >Dashboard Utama</span
+                                >
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-3">
+                        <button
+                            id="theme-toggle"
+                            onclick="toggleTheme()"
+                            aria-label="Ganti mode gelap/terang"
+                            class="inline-flex items-center justify-center w-9 h-9 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-100 transition-colors dark:border-slate-800 dark:text-slate-300 dark:hover:bg-slate-800"
+                        >
+                            <i
+                                data-lucide="moon"
+                                class="w-4 h-4 dark:hidden"
+                            ></i>
+                            <i
+                                data-lucide="sun"
+                                class="hidden w-4 h-4 dark:block"
+                            ></i>
+                        </button>
+                        <div
+                            class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100/80 border border-slate-200/60 text-xs text-slate-500"
+                        >
+                            <i
+                                data-lucide="calendar"
+                                class="w-3.5 h-3.5 text-slate-400"
+                            ></i>
+                            <span>Periode: Desember 2026</span>
+                        </div>
+                        <button
+                            onclick="openModal('modal-client')"
+                            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold shadow-sm shadow-brand-600/20 transition-all"
+                        >
+                            <i data-lucide="plus" class="w-4 h-4"></i>
+                            <span class="hidden sm:inline">Klien Baru</span>
+                        </button>
+                    </div>
+                </header>
+
+                <!-- Main Scrollable Content -->
+                <main class="flex-1 overflow-y-auto p-4 sm:p-8 space-y-6">
+                    <!-- ============================================================== -->
+                    <!-- VIEW 1: DASHBOARD UTAMA (EXECUTIVE OVERVIEW)                   -->
+                    <!-- ============================================================== -->
+                    <section id="view-dashboard" class="view-section space-y-6">
+                        <!-- Header Banner -->
+                        <div
+                            class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4"
+                        >
+                            <div>
+                                <h1
+                                    class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight"
+                                >
+                                    Ringkasan Operasional Agensi
+                                </h1>
+                                <p class="text-sm text-slate-500 mt-0.5">
+                                    Pantau performa klien, progres proyek Web &
+                                    SEO, serta arus kas PT. Exito Bali Digital.
+                                </p>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <button
+                                    onclick="switchView('seo-client')"
+                                    class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:border-purple-300 hover:bg-purple-50/50 text-slate-700 text-xs font-semibold transition-all dark:bg-slate-900 dark:border-slate-800 dark:text-slate-100"
+                                >
+                                    <i
+                                        data-lucide="shield-check"
+                                        class="w-4 h-4 text-purple-600"
+                                    ></i>
+                                    Audit SEO Klien
+                                </button>
+                                <button
+                                    onclick="switchView('seo-competitor')"
+                                    class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:border-amber-300 hover:bg-amber-50/50 text-slate-700 text-xs font-semibold transition-all dark:bg-slate-900 dark:border-slate-800 dark:text-slate-100"
+                                >
+                                    <i
+                                        data-lucide="radar"
+                                        class="w-4 h-4 text-amber-600"
+                                    ></i>
+                                    Riset Kompetitor
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 4 KPI Cards -->
+                        <div
+                            class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4"
+                        >
+                            <!-- KPI 1 -->
+                            <div
+                                class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs dark:bg-slate-900 dark:border-slate-800"
+                            >
+                                <div class="flex items-center justify-between">
+                                    <span
+                                        class="text-xs font-medium text-slate-500"
+                                        >Total Pemasukan Lunas</span
+                                    >
+                                    <div
+                                        class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center"
+                                    >
+                                        <i
+                                            data-lucide="banknote"
+                                            class="w-4 h-4"
+                                        ></i>
+                                    </div>
+                                </div>
+                                <p
+                                    id="kpi-paid-revenue"
+                                    class="text-2xl font-bold text-slate-900 mt-3"
+                                >
+                                    Rp 68.500.000
+                                </p>
+                                <div
+                                    class="flex items-center gap-1.5 mt-2 text-xs"
+                                >
+                                    <span
+                                        class="text-emerald-600 font-semibold flex items-center"
+                                    >
+                                        <i
+                                            data-lucide="trending-up"
+                                            class="w-3.5 h-3.5 mr-0.5"
+                                        ></i>
+                                        +18.4%
+                                    </span>
+                                    <span class="text-slate-400"
+                                        >dari bulan lalu</span
+                                    >
+                                </div>
+                            </div>
+
+                            <!-- KPI 2 -->
+                            <div
+                                class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs dark:bg-slate-900 dark:border-slate-800"
+                            >
+                                <div class="flex items-center justify-between">
+                                    <span
+                                        class="text-xs font-medium text-slate-500"
+                                        >Total Klien Aktif</span
+                                    >
+                                    <div
+                                        class="w-9 h-9 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center"
+                                    >
+                                        <i
+                                            data-lucide="briefcase"
+                                            class="w-4 h-4"
+                                        ></i>
+                                    </div>
+                                </div>
+                                <p
+                                    id="kpi-total-clients"
+                                    class="text-2xl font-bold text-slate-900 mt-3"
+                                >
+                                    6 Klien
+                                </p>
+                                <div
+                                    class="flex items-center gap-2 mt-2 text-xs text-slate-500"
+                                >
+                                    <span
+                                        class="px-2 py-0.5 rounded-md bg-purple-50 text-purple-700 font-medium dark:bg-purple-500/15 dark:text-purple-300"
+                                        >5 SEO</span
+                                    >
+                                    <span
+                                        class="px-2 py-0.5 rounded-md bg-sky-50 text-sky-700 font-medium dark:bg-sky-500/15 dark:text-sky-300"
+                                        >3 Web Dev</span
+                                    >
+                                </div>
+                            </div>
+
+                            <!-- KPI 3 -->
+                            <div
+                                class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs dark:bg-slate-900 dark:border-slate-800"
+                            >
+                                <div class="flex items-center justify-between">
+                                    <span
+                                        class="text-xs font-medium text-slate-500"
+                                        >Rata-rata Skor SEO Klien</span
+                                    >
+                                    <div
+                                        class="w-9 h-9 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center"
+                                    >
+                                        <i
+                                            data-lucide="gauge"
+                                            class="w-4 h-4"
+                                        ></i>
+                                    </div>
+                                </div>
+                                <p
+                                    class="text-2xl font-bold text-slate-900 mt-3"
+                                >
+                                    84
+                                    <span
+                                        class="text-sm font-normal text-slate-400"
+                                        >/ 100</span
+                                    >
+                                </p>
+                                <div
+                                    class="flex items-center gap-1.5 mt-2 text-xs"
+                                >
+                                    <span class="text-emerald-600 font-semibold"
+                                        >+9 poin</span
+                                    >
+                                    <span class="text-slate-400"
+                                        >pasca optimasi On-Page</span
+                                    >
+                                </div>
+                            </div>
+
+                            <!-- KPI 4 -->
+                            <div
+                                class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs dark:bg-slate-900 dark:border-slate-800"
+                            >
+                                <div class="flex items-center justify-between">
+                                    <span
+                                        class="text-xs font-medium text-slate-500"
+                                        >Tagihan Menunggu (DP/Unpaid)</span
+                                    >
+                                    <div
+                                        class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center"
+                                    >
+                                        <i
+                                            data-lucide="clock"
+                                            class="w-4 h-4"
+                                        ></i>
+                                    </div>
+                                </div>
+                                <p
+                                    id="kpi-pending-revenue"
+                                    class="text-2xl font-bold text-slate-900 mt-3"
+                                >
+                                    Rp 16.000.000
+                                </p>
+                                <div
+                                    class="flex items-center gap-1.5 mt-2 text-xs"
+                                >
+                                    <span class="text-amber-600 font-semibold"
+                                        >2 Invoice</span
+                                    >
+                                    <span class="text-slate-400"
+                                        >menunggu pelunasan</span
+                                    >
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Charts & Quick Overview Row -->
+                        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                            <!-- Revenue Breakdown Chart -->
+                            <div
+                                class="lg:col-span-2 bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs dark:bg-slate-900 dark:border-slate-800"
+                            >
+                                <div
+                                    class="flex items-center justify-between mb-4"
+                                >
+                                    <div>
+                                        <h2
+                                            class="text-base font-bold text-slate-900"
+                                        >
+                                            Pemasukan Jasa Web vs Jasa SEO
+                                        </h2>
+                                        <p class="text-xs text-slate-500">
+                                            Perbandingan pendapatan bulanan
+                                            berdasarkan kategori layanan (dalam
+                                            Juta Rupiah)
+                                        </p>
+                                    </div>
+                                    <span
+                                        class="text-xs font-medium px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600"
+                                        >6 Bulan Terakhir</span
+                                    >
+                                </div>
+                                <div class="h-64">
+                                    <canvas id="revenueChart"></canvas>
+                                </div>
+                            </div>
+
+                            <!-- Recent SEO Audits & Competitor Checks -->
+                            <div
+                                class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs flex flex-col justify-between dark:bg-slate-900 dark:border-slate-800"
+                            >
+                                <div>
+                                    <div
+                                        class="flex items-center justify-between mb-4"
+                                    >
+                                        <h2
+                                            class="text-base font-bold text-slate-900"
+                                        >
+                                            Aktivitas Analisa Terbaru
+                                        </h2>
+                                        <span
+                                            class="text-xs text-brand-600 font-semibold"
+                                            >Live</span
+                                        >
+                                    </div>
+                                    <div class="space-y-3">
+                                        <div
+                                            onclick="openClientAudit('c1')"
+                                            role="button"
+                                            tabindex="0"
+                                            class="p-3 rounded-xl bg-purple-50/60 border border-purple-100 cursor-pointer hover:shadow-md transition"
+                                        >
+                                            <div
+                                                class="flex items-center justify-between"
+                                            >
+                                                <span
+                                                    class="text-[11px] font-semibold uppercase tracking-wider text-purple-700 bg-purple-100 px-2 py-0.5 rounded dark:bg-purple-500/15 dark:text-purple-300"
+                                                    >SEO Klien</span
+                                                >
+                                                <span
+                                                    class="text-[11px] text-slate-400"
+                                                    >Hari ini, 09:40</span
+                                                >
+                                            </div>
+                                            <p
+                                                class="text-sm font-semibold text-slate-900 mt-1.5"
+                                            >
+                                                Exotic Wonders Gallery Bali
+                                            </p>
+                                            <p
+                                                class="text-xs text-slate-500 mt-0.5"
+                                            >
+                                                Skor SEO:
+                                                <strong class="text-emerald-600"
+                                                    >88/100</strong
+                                                >
+                                                • Schema JSON-LD Valid
+                                            </p>
+                                        </div>
+
+                                        <div
+                                            onclick="
+                                                switchView('seo-competitor');
+                                                selectCompetitor('comp1');
+                                            "
+                                            role="button"
+                                            tabindex="0"
+                                            class="p-3 rounded-xl bg-amber-50/60 border border-amber-100 cursor-pointer hover:shadow-md transition"
+                                        >
+                                            <div
+                                                class="flex items-center justify-between"
+                                            >
+                                                <span
+                                                    class="text-[11px] font-semibold uppercase tracking-wider text-amber-800 bg-amber-100 px-2 py-0.5 rounded dark:bg-amber-500/15 dark:text-amber-300"
+                                                    >Kompetitor</span
+                                                >
+                                                <span
+                                                    class="text-[11px] text-slate-400"
+                                                    >Kemarin</span
+                                                >
+                                            </div>
+                                            <p
+                                                class="text-sm font-semibold text-slate-900 mt-1.5"
+                                            >
+                                                Taman Safari Bali
+                                            </p>
+                                            <p
+                                                class="text-xs text-slate-500 mt-0.5"
+                                            >
+                                                142 Keyword Gap ditemukan vs
+                                                klien wisata
+                                            </p>
+                                        </div>
+
+                                        <div
+                                            onclick="switchView('projects')"
+                                            role="button"
+                                            tabindex="0"
+                                            class="p-3 rounded-xl bg-sky-50/60 border border-sky-100 cursor-pointer hover:shadow-md transition"
+                                        >
+                                            <div
+                                                class="flex items-center justify-between"
+                                            >
+                                                <span
+                                                    class="text-[11px] font-semibold uppercase tracking-wider text-sky-700 bg-sky-100 px-2 py-0.5 rounded dark:bg-sky-500/15 dark:text-sky-300"
+                                                    >Pembuatan Web</span
+                                                >
+                                                <span
+                                                    class="text-[11px] text-slate-400"
+                                                    >3 Des 2026</span
+                                                >
+                                            </div>
+                                            <p
+                                                class="text-sm font-semibold text-slate-900 mt-1.5"
+                                            >
+                                                Nusablu Diving Centre
+                                            </p>
+                                            <p
+                                                class="text-xs text-slate-500 mt-0.5"
+                                            >
+                                                Integrasi Booking Online & Speed
+                                                94/100
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <button
+                                    onclick="switchView('projects')"
+                                    class="mt-4 w-full py-2.5 text-xs font-semibold text-slate-600 hover:text-brand-600 bg-slate-50 hover:bg-brand-50/60 rounded-xl transition-colors"
+                                >
+                                    Lihat Semua Progres Proyek →
+                                </button>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- ============================================================== -->
+                    <!-- VIEW 2: CLIENTS & CRM (MANAJEMEN KLIEN WEB & SEO)              -->
+                    <!-- ============================================================== -->
+                    <section
+                        id="view-clients"
+                        class="view-section hidden space-y-6"
+                    >
+                        <div
+                            class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4"
+                        >
+                            <div>
+                                <h1
+                                    class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight"
+                                >
+                                    Clients & CRM
+                                </h1>
+                                <p class="text-sm text-slate-500 mt-0.5">
+                                    Kelola daftar klien yang menggunakan jasa
+                                    Pembuatan Website maupun Jasa SEO Exito
+                                    Bali.
+                                </p>
+                            </div>
+                            <button
+                                onclick="openModal('modal-client')"
+                                class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold shadow-sm transition-all self-start sm:self-auto"
+                            >
+                                <i data-lucide="user-plus" class="w-4 h-4"></i>
+                                + Tambah Klien Baru
+                            </button>
+                        </div>
+
+                        <!-- Filter & Search Bar -->
+                        <div
+                            class="bg-white p-4 rounded-2xl border border-slate-200/80 flex flex-col sm:flex-row gap-3 justify-between dark:bg-slate-900 dark:border-slate-800"
+                        >
+                            <div class="relative flex-1 max-w-md">
+                                <i
+                                    data-lucide="search"
+                                    class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"
+                                ></i>
+                                <input
+                                    id="client-search"
+                                    onkeyup="renderClientsTable()"
+                                    type="text"
+                                    placeholder="Cari nama bisnis, domain, atau PIC..."
+                                    class="w-full pl-10 pr-4 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 dark:bg-slate-950 dark:border-slate-800 dark:text-slate-100"
+                                />
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <select
+                                    id="client-service-filter"
+                                    onchange="renderClientsTable()"
+                                    class="px-3.5 py-2 text-xs font-medium bg-slate-50 border border-slate-200 rounded-xl text-slate-700 focus:outline-none dark:bg-slate-950 dark:border-slate-800 dark:text-slate-100"
+                                >
+                                    <option value="ALL">Semua Layanan</option>
+                                    <option value="SEO">Jasa SEO</option>
+                                    <option value="Web">Pembuatan Web</option>
+                                    <option value="Web + SEO">Web + SEO</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Clients Table -->
+                        <div
+                            class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden dark:bg-slate-900 dark:border-slate-800"
+                        >
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left border-collapse">
+                                    <thead>
+                                        <tr
+                                            class="border-b border-slate-100 bg-slate-50/70 text-[11px] font-semibold uppercase tracking-wider text-slate-500"
+                                        >
+                                            <th class="py-3.5 px-6">
+                                                Nama Klien & Domain
+                                            </th>
+                                            <th class="py-3.5 px-4">
+                                                Paket Layanan
+                                            </th>
+                                            <th class="py-3.5 px-4">
+                                                PIC / Kontak
+                                            </th>
+                                            <th class="py-3.5 px-4">
+                                                Status Kontrak
+                                            </th>
+                                            <th class="py-3.5 px-4">
+                                                Skor SEO Terakhir
+                                            </th>
+                                            <th class="py-3.5 px-6 text-right">
+                                                Aksi Cepat
+                                            </th>
+                                        </tr>
+                                    </thead>
+                                    <tbody
+                                        id="clients-table-body"
+                                        class="divide-y divide-slate-100 text-sm"
+                                    >
+                                        <!-- Populated via JS -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- ============================================================== -->
+                    <!-- VIEW 3: PROYEK WEB & SEO                                       -->
+                    <!-- ============================================================== -->
+                    <section
+                        id="view-projects"
+                        class="view-section hidden space-y-6"
+                    >
+                        <div
+                            class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4"
+                        >
+                            <div>
+                                <h1
+                                    class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight"
+                                >
+                                    Proyek Web & SEO
+                                </h1>
+                                <p class="text-sm text-slate-500 mt-0.5">
+                                    Pelacakan tahapan pengerjaan proyek klien
+                                    secara transparan (terpisah dari riset
+                                    kompetitor).
+                                </p>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <select
+                                    id="project-type-filter"
+                                    onchange="renderProjectsTable()"
+                                    class="px-3.5 py-2 text-xs font-medium bg-white border border-slate-200 rounded-xl text-slate-700 dark:bg-slate-900 dark:border-slate-800 dark:text-slate-100"
+                                >
+                                    <option value="ALL">
+                                        Semua Jenis Proyek
+                                    </option>
+                                    <option value="Pembuatan Web">
+                                        Pembuatan Web
+                                    </option>
+                                    <option value="Optimasi SEO">
+                                        Optimasi SEO
+                                    </option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Projects Grid Cards -->
+                        <div
+                            id="projects-grid"
+                            class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5"
+                        >
+                            <!-- Populated via JS -->
+                        </div>
+                    </section>
+
+                    <!-- ============================================================== -->
+                    <!-- VIEW 4: ANALISA SEO KLIEN (KHUSUS KLIEN EXITO BALI)            -->
+                    <!-- ============================================================== -->
+                    <section
+                        id="view-seo-client"
+                        class="view-section hidden space-y-6"
+                    >
+                        <!-- Top Control Bar -->
+                        <div
+                            class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-4 dark:bg-slate-900 dark:border-slate-800"
+                        >
+                            <div class="flex items-start gap-3.5">
+                                <div
+                                    class="w-11 h-11 rounded-2xl bg-purple-100 text-purple-700 flex items-center justify-center shrink-0"
+                                >
+                                    <i
+                                        data-lucide="shield-check"
+                                        class="w-6 h-6"
+                                    ></i>
+                                </div>
+                                <div>
+                                    <div class="flex items-center gap-2">
+                                        <h1
+                                            class="text-lg sm:text-xl font-bold text-slate-900"
+                                        >
+                                            Analisa SEO Klien
+                                        </h1>
+                                        <span
+                                            class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-purple-50 text-purple-700 border border-purple-200/80 dark:bg-purple-500/15 dark:text-purple-300 dark:border-purple-500/30"
+                                            >Klien Internal</span
+                                        >
+                                    </div>
+                                    <p
+                                        class="text-xs sm:text-sm text-slate-500 mt-0.5"
+                                    >
+                                        Audit mendalam Technical SEO, On-Page,
+                                        GEO/AEO, dan kata kunci khusus domain
+                                        milik klien.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div
+                                class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5"
+                            >
+                                <select
+                                    id="seo-client-selector"
+                                    onchange="loadClientSeoReport()"
+                                    class="px-3.5 py-2.5 text-xs font-semibold bg-slate-50 border border-slate-200 rounded-xl text-slate-800 focus:outline-none focus:border-purple-500"
+                                >
+                                    <!-- Populated dynamically with clients -->
+                                </select>
+                                <button
+                                    onclick="simulateGenerateClientAudit()"
+                                    class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-semibold shadow-sm shadow-purple-600/20 transition-all"
+                                >
+                                    <i
+                                        data-lucide="sparkles"
+                                        class="w-4 h-4"
+                                    ></i>
+                                    Generate Audit Baru
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Generated Result Container -->
+                        <div id="client-seo-result-wrapper" class="space-y-6">
+                            <!-- Header Metadata of Current Report -->
+                            <div
+                                class="bg-white rounded-2xl border border-slate-200/80 overflow-hidden dark:bg-slate-900 dark:border-slate-800"
+                            >
+                                <div
+                                    class="p-6 border-b border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-4"
+                                >
+                                    <div>
+                                        <div class="flex items-center gap-2.5">
+                                            <h2
+                                                id="report-client-name"
+                                                class="text-lg font-bold text-slate-900"
+                                            >
+                                                Exotic Wonders Gallery Bali
+                                            </h2>
+                                            <a
+                                                id="report-client-url"
+                                                href="#"
+                                                target="_blank"
+                                                class="text-xs text-brand-600 hover:underline flex items-center gap-1 font-medium"
+                                            >
+                                                <span>exoticwonders.org</span>
+                                                <i
+                                                    data-lucide="external-link"
+                                                    class="w-3 h-3"
+                                                ></i>
+                                            </a>
+                                        </div>
+                                        <p
+                                            id="report-generated-date"
+                                            class="text-xs text-slate-400 mt-1"
+                                        >
+                                            Terakhir di-generate: 7 Desember
+                                            2026 • 09:40 WITA • Oleh Tim SEO
+                                            Exito Bali
+                                        </p>
+                                    </div>
+                                    <div class="flex items-center gap-2">
+                                        <button
+                                            onclick="
+                                                showToast(
+                                                    'Laporan PDF SEO Klien berhasil diunduh!',
+                                                    'success',
+                                                )
+                                            "
+                                            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200/70 text-slate-700 text-xs font-semibold transition-colors"
+                                        >
+                                            <i
+                                                data-lucide="download"
+                                                class="w-3.5 h-3.5"
+                                            ></i>
+                                            Export PDF Klien
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <!-- 4 Score Gauges -->
+                                <div
+                                    class="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-slate-100 bg-slate-50/40"
+                                >
+                                    <div class="p-5">
+                                        <span
+                                            class="text-xs font-medium text-slate-500"
+                                            >Skor SEO Keseluruhan</span
+                                        >
+                                        <div
+                                            class="flex items-baseline gap-2 mt-2"
+                                        >
+                                            <span
+                                                id="score-seo-overall"
+                                                class="text-3xl font-bold text-emerald-600"
+                                                >88</span
+                                            >
+                                            <span class="text-xs text-slate-400"
+                                                >/ 100 (Sangat Baik)</span
+                                            >
+                                        </div>
+                                        <div
+                                            class="w-full h-1.5 bg-slate-200 rounded-full mt-3 overflow-hidden"
+                                        >
+                                            <div
+                                                id="bar-seo-overall"
+                                                class="h-full bg-emerald-500 rounded-full"
+                                                style="width: 88%"
+                                            ></div>
+                                        </div>
+                                    </div>
+
+                                    <div class="p-5">
+                                        <span
+                                            class="text-xs font-medium text-slate-500"
+                                            >GEO / AEO Readiness</span
+                                        >
+                                        <div
+                                            class="flex items-baseline gap-2 mt-2"
+                                        >
+                                            <span
+                                                id="score-seo-geo"
+                                                class="text-3xl font-bold text-purple-600"
+                                                >84</span
+                                            >
+                                            <span class="text-xs text-slate-400"
+                                                >/ 100 (AI Search Ready)</span
+                                            >
+                                        </div>
+                                        <div
+                                            class="w-full h-1.5 bg-slate-200 rounded-full mt-3 overflow-hidden"
+                                        >
+                                            <div
+                                                id="bar-seo-geo"
+                                                class="h-full bg-purple-500 rounded-full"
+                                                style="width: 84%"
+                                            ></div>
+                                        </div>
+                                    </div>
+
+                                    <div class="p-5">
+                                        <span
+                                            class="text-xs font-medium text-slate-500"
+                                            >Core Web Vitals (Speed)</span
+                                        >
+                                        <div
+                                            class="flex items-baseline gap-2 mt-2"
+                                        >
+                                            <span
+                                                id="score-seo-speed"
+                                                class="text-3xl font-bold text-sky-600"
+                                                >91</span
+                                            >
+                                            <span class="text-xs text-slate-400"
+                                                >/ 100 (LCP 1.4s)</span
+                                            >
+                                        </div>
+                                        <div
+                                            class="w-full h-1.5 bg-slate-200 rounded-full mt-3 overflow-hidden"
+                                        >
+                                            <div
+                                                id="bar-seo-speed"
+                                                class="h-full bg-sky-500 rounded-full"
+                                                style="width: 91%"
+                                            ></div>
+                                        </div>
+                                    </div>
+
+                                    <div class="p-5">
+                                        <span
+                                            class="text-xs font-medium text-slate-500"
+                                            >Estimasi Trafik Organik</span
+                                        >
+                                        <div
+                                            class="flex items-baseline gap-2 mt-2"
+                                        >
+                                            <span
+                                                id="score-seo-traffic"
+                                                class="text-3xl font-bold text-slate-900"
+                                                >4.820</span
+                                            >
+                                            <span
+                                                class="text-xs text-emerald-600 font-semibold"
+                                                >+24%</span
+                                            >
+                                        </div>
+                                        <p
+                                            class="text-[11px] text-slate-400 mt-2.5"
+                                        >
+                                            Kunjungan organik / bulan
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <!-- Sub-Tabs for Generated Output -->
+                                <div
+                                    class="px-6 border-t border-slate-200/80 flex items-center gap-6 overflow-x-auto bg-white dark:bg-slate-900 dark:border-slate-800"
+                                >
+                                    <button
+                                        onclick="switchSeoTab('tab-onpage')"
+                                        data-seotab="tab-onpage"
+                                        class="seo-tab-btn py-3.5 text-xs whitespace-nowrap tab-active"
+                                    >
+                                        1. Technical & On-Page Checklist
+                                    </button>
+                                    <button
+                                        onclick="switchSeoTab('tab-keywords')"
+                                        data-seotab="tab-keywords"
+                                        class="seo-tab-btn py-3.5 text-xs text-slate-500 hover:text-slate-800 whitespace-nowrap"
+                                    >
+                                        2. Peringkat Kata Kunci (Keywords)
+                                    </button>
+                                    <button
+                                        onclick="switchSeoTab('tab-action')"
+                                        data-seotab="tab-action"
+                                        class="seo-tab-btn py-3.5 text-xs text-slate-500 hover:text-slate-800 whitespace-nowrap"
+                                    >
+                                        3. Rekomendasi Perbaikan (Action Plan)
+                                    </button>
+                                </div>
+
+                                <!-- Tab Contents -->
+                                <div class="p-6">
+                                    <!-- Tab 1: Technical & On-Page -->
+                                    <div
+                                        id="tab-onpage"
+                                        class="seo-tab-content grid grid-cols-1 md:grid-cols-2 gap-4"
+                                    >
+                                        <div
+                                            class="p-4 rounded-xl border border-slate-200/80 flex items-start gap-3"
+                                        >
+                                            <div
+                                                class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 mt-0.5"
+                                            >
+                                                <i
+                                                    data-lucide="check-circle-2"
+                                                    class="w-4 h-4"
+                                                ></i>
+                                            </div>
+                                            <div>
+                                                <h4
+                                                    class="text-xs font-bold text-slate-900"
+                                                >
+                                                    Meta Title & Meta
+                                                    Description Optimal
+                                                </h4>
+                                                <p
+                                                    class="text-xs text-slate-500 mt-1"
+                                                >
+                                                    100% halaman utama memiliki
+                                                    panjang karakter ideal
+                                                    (52–58 karakter) dengan kata
+                                                    kunci utama di awal.
+                                                </p>
+                                            </div>
+                                        </div>
+
+                                        <div
+                                            class="p-4 rounded-xl border border-slate-200/80 flex items-start gap-3"
+                                        >
+                                            <div
+                                                class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 mt-0.5"
+                                            >
+                                                <i
+                                                    data-lucide="check-circle-2"
+                                                    class="w-4 h-4"
+                                                ></i>
+                                            </div>
+                                            <div>
+                                                <h4
+                                                    class="text-xs font-bold text-slate-900"
+                                                >
+                                                    Structured Data / Schema
+                                                    JSON-LD
+                                                </h4>
+                                                <p
+                                                    class="text-xs text-slate-500 mt-1"
+                                                >
+                                                    LocalBusiness, FAQPage, dan
+                                                    BreadcrumbList terdeteksi
+                                                    valid tanpa error di Google
+                                                    Rich Results.
+                                                </p>
+                                            </div>
+                                        </div>
+
+                                        <div
+                                            class="p-4 rounded-xl border border-amber-200 bg-amber-50/30 flex items-start gap-3"
+                                        >
+                                            <div
+                                                class="w-7 h-7 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center shrink-0 mt-0.5"
+                                            >
+                                                <i
+                                                    data-lucide="alert-triangle"
+                                                    class="w-4 h-4"
+                                                ></i>
+                                            </div>
+                                            <div>
+                                                <h4
+                                                    class="text-xs font-bold text-slate-900"
+                                                >
+                                                    3 Gambar Galeri Belum
+                                                    Memiliki Alt-Text
+                                                </h4>
+                                                <p
+                                                    class="text-xs text-slate-600 mt-1"
+                                                >
+                                                    Ditemukan pada halaman
+                                                    katalog produk ukiran kayu.
+                                                    Disarankan menambahkan
+                                                    deskripsi alt-text yang
+                                                    relevan.
+                                                </p>
+                                            </div>
+                                        </div>
+
+                                        <div
+                                            class="p-4 rounded-xl border border-emerald-200/80 flex items-start gap-3"
+                                        >
+                                            <div
+                                                class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 mt-0.5"
+                                            >
+                                                <i
+                                                    data-lucide="check-circle-2"
+                                                    class="w-4 h-4"
+                                                ></i>
+                                            </div>
+                                            <div>
+                                                <h4
+                                                    class="text-xs font-bold text-slate-900"
+                                                >
+                                                    SSL, Robots.txt & Sitemap
+                                                    XML
+                                                </h4>
+                                                <p
+                                                    class="text-xs text-slate-500 mt-1"
+                                                >
+                                                    HTTPS aktif penuh dan 48 URL
+                                                    terindeks dengan bersih di
+                                                    Google Search Console.
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Tab 2: Keywords -->
+                                    <div
+                                        id="tab-keywords"
+                                        class="seo-tab-content hidden overflow-x-auto"
+                                    >
+                                        <table
+                                            class="w-full text-left border-collapse"
+                                        >
+                                            <thead>
+                                                <tr
+                                                    class="border-b border-slate-100 text-[11px] font-semibold uppercase text-slate-400"
+                                                >
+                                                    <th class="py-2.5 px-3">
+                                                        Kata Kunci Target
+                                                    </th>
+                                                    <th class="py-2.5 px-3">
+                                                        Volume / Bln
+                                                    </th>
+                                                    <th class="py-2.5 px-3">
+                                                        Posisi Google
+                                                    </th>
+                                                    <th class="py-2.5 px-3">
+                                                        Perubahan
+                                                    </th>
+                                                    <th class="py-2.5 px-3">
+                                                        URL Landing Page
+                                                    </th>
+                                                </tr>
+                                            </thead>
+                                            <tbody
+                                                id="client-keywords-tbody"
+                                                class="divide-y divide-slate-100 text-xs"
+                                            >
+                                                <!-- Populated dynamically -->
+                                            </tbody>
+                                        </table>
+                                    </div>
+
+                                    <!-- Tab 3: Action Plan -->
+                                    <div
+                                        id="tab-action"
+                                        class="seo-tab-content hidden space-y-3"
+                                    >
+                                        <div
+                                            class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-4"
+                                        >
+                                            <div class="flex items-start gap-3">
+                                                <span
+                                                    class="px-2 py-0.5 rounded bg-rose-100 text-rose-700 text-[10px] font-bold uppercase mt-0.5 dark:bg-rose-500/15 dark:text-rose-300"
+                                                    >Prioritas Tinggi</span
+                                                >
+                                                <div>
+                                                    <p
+                                                        class="text-xs font-bold text-slate-900"
+                                                    >
+                                                        Lengkapi Alt-Text &
+                                                        Kompresi WebP pada 3
+                                                        Halaman Galeri
+                                                    </p>
+                                                    <p
+                                                        class="text-xs text-slate-500 mt-0.5"
+                                                    >
+                                                        Meningkatkan
+                                                        aksesibilitas serta
+                                                        peluang muncul di Google
+                                                        Images.
+                                                    </p>
+                                                </div>
+                                            </div>
+                                            <span
+                                                class="text-xs font-medium text-slate-500 shrink-0"
+                                                >Est: 1 Hari</span
+                                            >
+                                        </div>
+                                        <div
+                                            class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-4"
+                                        >
+                                            <div class="flex items-start gap-3">
+                                                <span
+                                                    class="px-2 py-0.5 rounded bg-amber-100 text-amber-700 text-[10px] font-bold uppercase mt-0.5 dark:bg-amber-500/15 dark:text-amber-300"
+                                                    >Prioritas Sedang</span
+                                                >
+                                                <div>
+                                                    <p
+                                                        class="text-xs font-bold text-slate-900"
+                                                    >
+                                                        Tambahkan Artikel Pilar
+                                                        Lokal Bali (1.200+ Kata)
+                                                    </p>
+                                                    <p
+                                                        class="text-xs text-slate-500 mt-0.5"
+                                                    >
+                                                        Menangkap pencarian
+                                                        turis mancanegara untuk
+                                                        kata kunci informasi
+                                                        seputar destinasi
+                                                        terkait.
+                                                    </p>
+                                                </div>
+                                            </div>
+                                            <span
+                                                class="text-xs font-medium text-slate-500 shrink-0"
+                                                >Est: 3 Hari</span
+                                            >
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- ============================================================== -->
+                    <!-- VIEW 5: ANALISA SEO KOMPETITOR (MENU TERPISAH KHUSUS RISET)    -->
+                    <!-- ============================================================== -->
+                    <section
+                        id="view-seo-competitor"
+                        class="view-section hidden space-y-6"
+                    >
+                        <!-- Top Control Bar -->
+                        <div
+                            class="bg-white p-5 rounded-2xl border border-amber-200/80 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-4 dark:bg-slate-900 dark:border-slate-800"
+                        >
+                            <div class="flex items-start gap-3.5">
+                                <div
+                                    class="w-11 h-11 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0"
+                                >
+                                    <i data-lucide="radar" class="w-6 h-6"></i>
+                                </div>
+                                <div>
+                                    <div class="flex items-center gap-2">
+                                        <h1
+                                            class="text-lg sm:text-xl font-bold text-slate-900"
+                                        >
+                                            Analisa SEO Kompetitor
+                                        </h1>
+                                        <span
+                                            class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30"
+                                            >Riset Pasar (Non-Klien)</span
+                                        >
+                                    </div>
+                                    <p
+                                        class="text-xs sm:text-sm text-slate-500 mt-0.5"
+                                    >
+                                        Riset strategi SEO, kata kunci unggulan,
+                                        dan kekuatan domain kompetitor tanpa
+                                        mencampuri data klien.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <button
+                                onclick="openModal('modal-competitor')"
+                                class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold shadow-sm shadow-amber-600/20 transition-all self-start lg:self-auto"
+                            >
+                                <i
+                                    data-lucide="plus-circle"
+                                    class="w-4 h-4"
+                                ></i>
+                                + Analisa Kompetitor Baru
+                            </button>
+                        </div>
+
+                        <!-- Competitor Cards List + Detailed Benchmark -->
+                        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                            <!-- Left: Saved Competitors List -->
+                            <div class="space-y-3">
+                                <div
+                                    class="flex items-center justify-between px-1"
+                                >
+                                    <h2
+                                        class="text-xs font-bold uppercase tracking-wider text-slate-500"
+                                    >
+                                        Daftar Kompetitor Diriset
+                                    </h2>
+                                    <span
+                                        id="competitor-count-label"
+                                        class="text-xs text-slate-400"
+                                        >3 Domain</span
+                                    >
+                                </div>
+                                <div
+                                    id="competitor-list-container"
+                                    class="space-y-3"
+                                >
+                                    <!-- Populated dynamically -->
+                                </div>
+                            </div>
+
+                            <!-- Right: Detailed Competitor Generated Report + Client Comparison -->
+                            <div
+                                class="lg:col-span-2 bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden dark:bg-slate-900 dark:border-slate-800"
+                            >
+                                <div
+                                    class="p-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-amber-50/30"
+                                >
+                                    <div>
+                                        <span
+                                            class="text-[11px] font-bold uppercase tracking-wider text-amber-700"
+                                            >Hasil Generate Kompetitor</span
+                                        >
+                                        <h3
+                                            id="comp-detail-name"
+                                            class="text-lg font-bold text-slate-900 mt-0.5"
+                                        >
+                                            Taman Safari Bali
+                                        </h3>
+                                        <p
+                                            id="comp-detail-domain"
+                                            class="text-xs text-slate-500"
+                                        >
+                                            balisafarimarinepark.com • Kategori:
+                                            Wisata & Edukasi Satwa Bali
+                                        </p>
+                                    </div>
+
+                                    <!-- Compare with Client Selector -->
+                                    <div
+                                        class="bg-white p-2.5 rounded-xl border border-slate-200 flex items-center gap-2 dark:bg-slate-900 dark:border-slate-800"
+                                    >
+                                        <span
+                                            class="text-[11px] font-semibold text-slate-500"
+                                            >Bandingkan vs Klien:</span
+                                        >
+                                        <select
+                                            id="compare-client-select"
+                                            onchange="
+                                                renderCompetitorBenchmark()
+                                            "
+                                            class="text-xs font-bold text-brand-700 bg-brand-50 px-2.5 py-1 rounded-lg focus:outline-none"
+                                        >
+                                            <!-- Populated with clients -->
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <!-- Head-to-Head Comparison Metrics -->
+                                <div class="p-6 space-y-6">
+                                    <div
+                                        id="benchmark-bars"
+                                        class="grid grid-cols-1 sm:grid-cols-3 gap-4"
+                                    >
+                                        <!-- Populated via JS -->
+                                    </div>
+
+                                    <!-- Keyword Gap Table -->
+                                    <div>
+                                        <div
+                                            class="flex items-center justify-between mb-3"
+                                        >
+                                            <h4
+                                                class="text-xs font-bold uppercase tracking-wider text-slate-700"
+                                            >
+                                                Peluang Kata Kunci (Keyword Gap
+                                                yang Dimenangkan Kompetitor)
+                                            </h4>
+                                            <span
+                                                class="text-[11px] text-amber-700 bg-amber-50 px-2 py-0.5 rounded font-medium dark:bg-amber-500/15 dark:text-amber-300"
+                                                >Rekomendasi Konten</span
+                                            >
+                                        </div>
+                                        <div
+                                            class="overflow-x-auto border border-slate-100 rounded-xl"
+                                        >
+                                            <table
+                                                class="w-full text-left border-collapse"
+                                            >
+                                                <thead>
+                                                    <tr
+                                                        class="bg-slate-50 text-[11px] font-semibold uppercase text-slate-500 border-b border-slate-100"
+                                                    >
+                                                        <th
+                                                            class="py-2.5 px-3.5"
+                                                        >
+                                                            Kata Kunci
+                                                            Kompetitor
+                                                        </th>
+                                                        <th
+                                                            class="py-2.5 px-3.5"
+                                                        >
+                                                            Volume
+                                                        </th>
+                                                        <th
+                                                            class="py-2.5 px-3.5"
+                                                        >
+                                                            Posisi Kompetitor
+                                                        </th>
+                                                        <th
+                                                            class="py-2.5 px-3.5"
+                                                        >
+                                                            Tingkat Kesulitan
+                                                        </th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody
+                                                    id="comp-keywords-tbody"
+                                                    class="divide-y divide-slate-100 text-xs"
+                                                >
+                                                    <!-- Populated via JS -->
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- ============================================================== -->
+                    <!-- VIEW 6: FINANCE & PEMASUKAN (KEUANGAN DARI KLIEN MEMBAYAR)     -->
+                    <!-- ============================================================== -->
+                    <section
+                        id="view-finance"
+                        class="view-section hidden space-y-6"
+                    >
+                        <div
+                            class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4"
+                        >
+                            <div>
+                                <h1
+                                    class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight"
+                                >
+                                    Finance & Pemasukan
+                                </h1>
+                                <p class="text-sm text-slate-500 mt-0.5">
+                                    Rekapitulasi pembayaran dari klien Jasa
+                                    Pembuatan Website dan Jasa SEO PT. Exito
+                                    Bali Digital.
+                                </p>
+                            </div>
+                            <button
+                                onclick="openModal('modal-finance')"
+                                class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm shadow-emerald-600/20 transition-all self-start sm:self-auto"
+                            >
+                                <i data-lucide="plus" class="w-4 h-4"></i>
+                                + Catat Pembayaran Klien
+                            </button>
+                        </div>
+
+                        <!-- 3 Finance Summary Cards -->
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div
+                                class="bg-white p-5 rounded-2xl border border-emerald-200/80 shadow-xs dark:bg-slate-900 dark:border-slate-800"
+                            >
+                                <div class="flex items-center justify-between">
+                                    <span
+                                        class="text-xs font-semibold text-emerald-700"
+                                        >Total Pemasukan Diterima (Lunas)</span
+                                    >
+                                    <div
+                                        class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center"
+                                    >
+                                        <i
+                                            data-lucide="check-circle"
+                                            class="w-4 h-4"
+                                        ></i>
+                                    </div>
+                                </div>
+                                <p
+                                    id="fin-total-paid"
+                                    class="text-2xl font-bold text-slate-900 mt-2.5"
+                                >
+                                    Rp 68.500.000
+                                </p>
+                                <p class="text-xs text-slate-400 mt-1.5">
+                                    Dana sudah masuk ke rekening perusahaan
+                                </p>
+                            </div>
+
+                            <div
+                                class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs dark:bg-slate-900 dark:border-slate-800"
+                            >
+                                <div class="flex items-center justify-between">
+                                    <span
+                                        class="text-xs font-semibold text-slate-600"
+                                        >Breakdown Pemasukan per Layanan</span
+                                    >
+                                    <div
+                                        class="w-8 h-8 rounded-lg bg-brand-50 text-brand-600 flex items-center justify-center"
+                                    >
+                                        <i
+                                            data-lucide="pie-chart"
+                                            class="w-4 h-4"
+                                        ></i>
+                                    </div>
+                                </div>
+                                <div class="mt-2.5 space-y-1.5 text-xs">
+                                    <div class="flex justify-between">
+                                        <span
+                                            class="text-slate-500 flex items-center gap-1.5"
+                                            ><span
+                                                class="w-2 h-2 rounded-full bg-purple-500"
+                                            ></span>
+                                            Jasa SEO:</span
+                                        >
+                                        <span
+                                            id="fin-seo-sum"
+                                            class="font-bold text-slate-900"
+                                            >Rp 33.500.000</span
+                                        >
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <span
+                                            class="text-slate-500 flex items-center gap-1.5"
+                                            ><span
+                                                class="w-2 h-2 rounded-full bg-sky-500"
+                                            ></span>
+                                            Pembuatan Web:</span
+                                        >
+                                        <span
+                                            id="fin-web-sum"
+                                            class="font-bold text-slate-900"
+                                            >Rp 35.000.000</span
+                                        >
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div
+                                class="bg-white p-5 rounded-2xl border border-amber-200/80 shadow-xs dark:bg-slate-900 dark:border-slate-800"
+                            >
+                                <div class="flex items-center justify-between">
+                                    <span
+                                        class="text-xs font-semibold text-amber-700"
+                                        >Menunggu Pelunasan (DP / Invoice
+                                        Aktif)</span
+                                    >
+                                    <div
+                                        class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center"
+                                    >
+                                        <i
+                                            data-lucide="hourglass"
+                                            class="w-4 h-4"
+                                        ></i>
+                                    </div>
+                                </div>
+                                <p
+                                    id="fin-total-pending"
+                                    class="text-2xl font-bold text-slate-900 mt-2.5"
+                                >
+                                    Rp 16.000.000
+                                </p>
+                                <p class="text-xs text-slate-400 mt-1.5">
+                                    Tagihan termin kedua & retainer bulanan
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Finance Invoices Table -->
+                        <div
+                            class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden dark:bg-slate-900 dark:border-slate-800"
+                        >
+                            <div
+                                class="px-6 py-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                            >
+                                <h2 class="text-sm font-bold text-slate-900">
+                                    Riwayat Pembayaran & Invoice Klien
+                                </h2>
+                                <select
+                                    id="finance-status-filter"
+                                    onchange="renderFinanceTable()"
+                                    class="px-3 py-1.5 text-xs font-medium bg-slate-50 border border-slate-200 rounded-xl text-slate-700"
+                                >
+                                    <option value="ALL">
+                                        Semua Status Pembayaran
+                                    </option>
+                                    <option value="Lunas">Lunas (Paid)</option>
+                                    <option value="DP 50%">DP 50%</option>
+                                    <option value="Menunggu">
+                                        Menunggu Bayar
+                                    </option>
+                                </select>
+                            </div>
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left border-collapse">
+                                    <thead>
+                                        <tr
+                                            class="bg-slate-50/70 border-b border-slate-100 text-[11px] font-semibold uppercase tracking-wider text-slate-500"
+                                        >
+                                            <th class="py-3.5 px-6">
+                                                No. Invoice
+                                            </th>
+                                            <th class="py-3.5 px-4">
+                                                Nama Klien
+                                            </th>
+                                            <th class="py-3.5 px-4">
+                                                Kategori Jasa
+                                            </th>
+                                            <th class="py-3.5 px-4">Tanggal</th>
+                                            <th class="py-3.5 px-4">
+                                                Nominal (IDR)
+                                            </th>
+                                            <th class="py-3.5 px-4">Status</th>
+                                            <th class="py-3.5 px-6 text-right">
+                                                Aksi
+                                            </th>
+                                        </tr>
+                                    </thead>
+                                    <tbody
+                                        id="finance-table-body"
+                                        class="divide-y divide-slate-100 text-sm"
+                                    >
+                                        <!-- Populated via JS -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </section>
+                </main>
+            </div>
+        </div>
+
+        <!-- ================================================================== -->
+        <!-- MODALS (TAMBAH KLIEN, ANALISA KOMPETITOR, CATAT PEMASUKAN)         -->
+        <!-- ================================================================== -->
+
+        <!-- Modal 1: Tambah Klien Baru -->
+        <div
+            id="modal-client"
+            class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4"
+        >
+            <div
+                class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200 space-y-4 dark:bg-slate-900 dark:border-slate-800"
+            >
+                <div
+                    class="flex items-center justify-between border-b border-slate-100 pb-3"
+                >
+                    <h3 class="text-base font-bold text-slate-900">
+                        Tambah Klien Baru
+                    </h3>
+                    <button
+                        onclick="closeModal('modal-client')"
+                        class="text-slate-400 hover:text-slate-600"
+                    >
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+                <form onsubmit="handleAddClient(event)" class="space-y-3.5">
+                    <div>
+                        <label
+                            class="block text-xs font-semibold text-slate-700 mb-1"
+                            >Nama Perusahaan / Klien</label
+                        >
+                        <input
+                            id="input-client-name"
+                            required
+                            type="text"
+                            placeholder="Contoh: Sanur Beach Villa"
+                            class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-brand-500"
+                        />
+                    </div>
+                    <div>
+                        <label
+                            class="block text-xs font-semibold text-slate-700 mb-1"
+                            >Domain Website</label
+                        >
+                        <input
+                            id="input-client-domain"
+                            required
+                            type="text"
+                            placeholder="Contoh: sanurbeachvilla.com"
+                            class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-brand-500"
+                        />
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label
+                                class="block text-xs font-semibold text-slate-700 mb-1"
+                                >Paket Layanan</label
+                            >
+                            <select
+                                id="input-client-service"
+                                class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white dark:bg-slate-900 dark:border-slate-800 dark:text-slate-100"
+                            >
+                                <option value="SEO">Jasa SEO</option>
+                                <option value="Web">Pembuatan Web</option>
+                                <option value="Web + SEO">Web + SEO</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label
+                                class="block text-xs font-semibold text-slate-700 mb-1"
+                                >Nama PIC</label
+                            >
+                            <input
+                                id="input-client-pic"
+                                required
+                                type="text"
+                                placeholder="Bapak Made"
+                                class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-brand-500"
+                            />
+                        </div>
+                    </div>
+                    <div class="pt-2 flex justify-end gap-2">
+                        <button
+                            type="button"
+                            onclick="closeModal('modal-client')"
+                            class="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl"
+                        >
+                            Batal
+                        </button>
+                        <button
+                            type="submit"
+                            class="px-4 py-2 text-xs font-semibold text-white bg-brand-600 hover:bg-brand-700 rounded-xl"
+                        >
+                            Simpan Klien
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Modal 2: Analisa Kompetitor Baru -->
+        <div
+            id="modal-competitor"
+            class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4"
+        >
+            <div
+                class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200 space-y-4 dark:bg-slate-900 dark:border-slate-800"
+            >
+                <div
+                    class="flex items-center justify-between border-b border-slate-100 pb-3"
+                >
+                    <h3 class="text-base font-bold text-slate-900">
+                        Generate Analisa Kompetitor
+                    </h3>
+                    <button
+                        onclick="closeModal('modal-competitor')"
+                        class="text-slate-400 hover:text-slate-600"
+                    >
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+                <form onsubmit="handleAddCompetitor(event)" class="space-y-3.5">
+                    <div>
+                        <label
+                            class="block text-xs font-semibold text-slate-700 mb-1"
+                            >Nama Brand Kompetitor</label
+                        >
+                        <input
+                            id="input-comp-name"
+                            required
+                            type="text"
+                            placeholder="Contoh: Bali Bird Park"
+                            class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-amber-500"
+                        />
+                    </div>
+                    <div>
+                        <label
+                            class="block text-xs font-semibold text-slate-700 mb-1"
+                            >URL Domain Kompetitor</label
+                        >
+                        <input
+                            id="input-comp-domain"
+                            required
+                            type="text"
+                            placeholder="Contoh: balibirdpark.com"
+                            class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-amber-500"
+                        />
+                    </div>
+                    <div>
+                        <label
+                            class="block text-xs font-semibold text-slate-700 mb-1"
+                            >Sektor / Kategori Industri</label
+                        >
+                        <input
+                            id="input-comp-category"
+                            required
+                            type="text"
+                            placeholder="Contoh: Atraksi Wisata Bali"
+                            class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-amber-500"
+                        />
+                    </div>
+                    <div class="pt-2 flex justify-end gap-2">
+                        <button
+                            type="button"
+                            onclick="closeModal('modal-competitor')"
+                            class="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl"
+                        >
+                            Batal
+                        </button>
+                        <button
+                            type="submit"
+                            class="px-4 py-2 text-xs font-semibold text-white bg-amber-600 hover:bg-amber-700 rounded-xl"
+                        >
+                            Mulai Generate Riset
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Modal 3: Catat Pembayaran / Pemasukan -->
+        <div
+            id="modal-finance"
+            class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4"
+        >
+            <div
+                class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200 space-y-4 dark:bg-slate-900 dark:border-slate-800"
+            >
+                <div
+                    class="flex items-center justify-between border-b border-slate-100 pb-3"
+                >
+                    <h3 class="text-base font-bold text-slate-900">
+                        Catat Pemasukan Klien
+                    </h3>
+                    <button
+                        onclick="closeModal('modal-finance')"
+                        class="text-slate-400 hover:text-slate-600"
+                    >
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+                <form onsubmit="handleAddPayment(event)" class="space-y-3.5">
+                    <div>
+                        <label
+                            class="block text-xs font-semibold text-slate-700 mb-1"
+                            >Pilih Klien</label
+                        >
+                        <select
+                            id="input-fin-client"
+                            class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl bg-white dark:bg-slate-900 dark:border-slate-800 dark:text-slate-100"
+                        >
+                            <!-- Populated with clients -->
+                        </select>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label
+                                class="block text-xs font-semibold text-slate-700 mb-1"
+                                >Kategori Jasa</label
+                            >
+                            <select
+                                id="input-fin-service"
+                                class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white dark:bg-slate-900 dark:border-slate-800 dark:text-slate-100"
+                            >
+                                <option value="Jasa SEO">Jasa SEO</option>
+                                <option value="Pembuatan Web">
+                                    Pembuatan Web
+                                </option>
+                            </select>
+                        </div>
+                        <div>
+                            <label
+                                class="block text-xs font-semibold text-slate-700 mb-1"
+                                >Status Pembayaran</label
+                            >
+                            <select
+                                id="input-fin-status"
+                                class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white dark:bg-slate-900 dark:border-slate-800 dark:text-slate-100"
+                            >
+                                <option value="Lunas">Lunas (Paid)</option>
+                                <option value="DP 50%">DP 50%</option>
+                                <option value="Menunggu">Menunggu</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div>
+                        <label
+                            class="block text-xs font-semibold text-slate-700 mb-1"
+                            >Nominal Pembayaran (Rp)</label
+                        >
+                        <input
+                            id="input-fin-amount"
+                            required
+                            type="number"
+                            min="500000"
+                            step="500000"
+                            placeholder="Contoh: 12000000"
+                            class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500"
+                        />
+                    </div>
+                    <div class="pt-2 flex justify-end gap-2">
+                        <button
+                            type="button"
+                            onclick="closeModal('modal-finance')"
+                            class="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl"
+                        >
+                            Batal
+                        </button>
+                        <button
+                            type="submit"
+                            class="px-4 py-2 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl"
+                        >
+                            Simpan Transaksi
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Application Logic & Mock Data -->
+        <script>
+            // =========================================================================
+            // 1. STATE & REALISTIC AGENCY DATA (PT. EXITO BALI DIGITAL)
+            // =========================================================================
+            const state = {
+                clients: [
+                    {
+                        id: "c1",
+                        name: "Exotic Wonders Gallery Bali",
+                        domain: "exoticwonders.org",
+                        service: "SEO",
+                        pic: "Bapak Wayan",
+                        status: "Aktif",
+                        seoScore: 88,
+                        geoScore: 84,
+                        speedScore: 91,
+                        traffic: "4.820",
+                        keywords: [
+                            {
+                                kw: "bali wood carving gallery",
+                                vol: "1.900",
+                                pos: "#2",
+                                change: "+3",
+                                url: "/collections/wood-carving",
+                            },
+                            {
+                                kw: "luxury handicrafts bali",
+                                vol: "1.300",
+                                pos: "#4",
+                                change: "+5",
+                                url: "/",
+                            },
+                            {
+                                kw: "balinese art gallery ubud",
+                                vol: "2.400",
+                                pos: "#6",
+                                change: "+2",
+                                url: "/visit-gallery",
+                            },
+                        ],
+                    },
+                    {
+                        id: "c2",
+                        name: "Waypoint Terminal Resto",
+                        domain: "waypoint.co.id",
+                        service: "Web + SEO",
+                        pic: "Ibu Ayu",
+                        status: "Aktif",
+                        seoScore: 82,
+                        geoScore: 79,
+                        speedScore: 89,
+                        traffic: "3.150",
+                        keywords: [
+                            {
+                                kw: "best restaurant near sanur harbour",
+                                vol: "2.900",
+                                pos: "#3",
+                                change: "+4",
+                                url: "/menu",
+                            },
+                            {
+                                kw: "seafood restaurant sanur bali",
+                                vol: "4.400",
+                                pos: "#7",
+                                change: "+6",
+                                url: "/",
+                            },
+                            {
+                                kw: "breakfast before nusa penida boat",
+                                vol: "1.100",
+                                pos: "#1",
+                                change: "0",
+                                url: "/sanur-terminal",
+                            },
+                        ],
+                    },
+                    {
+                        id: "c3",
+                        name: "Bali Dolphin Marine Park",
+                        domain: "balidolphinmarinepark.com",
+                        service: "SEO",
+                        pic: "Mr. David",
+                        status: "Aktif",
+                        seoScore: 86,
+                        geoScore: 81,
+                        speedScore: 87,
+                        traffic: "6.400",
+                        keywords: [
+                            {
+                                kw: "swim with dolphins bali",
+                                vol: "8.100",
+                                pos: "#3",
+                                change: "+2",
+                                url: "/dolphin-interaction",
+                            },
+                            {
+                                kw: "dolphin sanctuary bali",
+                                vol: "3.200",
+                                pos: "#2",
+                                change: "+1",
+                                url: "/",
+                            },
+                            {
+                                kw: "family activities in sanur",
+                                vol: "2.700",
+                                pos: "#5",
+                                change: "+4",
+                                url: "/experiences",
+                            },
+                        ],
+                    },
+                    {
+                        id: "c4",
+                        name: "Nusablu Diving Centre",
+                        domain: "nusablu.com",
+                        service: "Web + SEO",
+                        pic: "Bapak Komang",
+                        status: "Aktif",
+                        seoScore: 85,
+                        geoScore: 88,
+                        speedScore: 94,
+                        traffic: "3.940",
+                        keywords: [
+                            {
+                                kw: "nusa penida diving center",
+                                vol: "3.600",
+                                pos: "#2",
+                                change: "+3",
+                                url: "/fun-dives",
+                            },
+                            {
+                                kw: "manta point diving nusa penida",
+                                vol: "5.400",
+                                pos: "#4",
+                                change: "+5",
+                                url: "/manta-point",
+                            },
+                            {
+                                kw: "padi open water course nusa penida",
+                                vol: "1.800",
+                                pos: "#3",
+                                change: "+2",
+                                url: "/courses",
+                            },
+                        ],
+                    },
+                    {
+                        id: "c5",
+                        name: "Tan's Estate",
+                        domain: "tansestate.com",
+                        service: "SEO",
+                        pic: "Ibu Linda",
+                        status: "Aktif",
+                        seoScore: 79,
+                        geoScore: 76,
+                        speedScore: 85,
+                        traffic: "2.190",
+                        keywords: [
+                            {
+                                kw: "luxury villa management bali",
+                                vol: "1.600",
+                                pos: "#5",
+                                change: "+4",
+                                url: "/services",
+                            },
+                            {
+                                kw: "private villa rental seminyak",
+                                vol: "6.600",
+                                pos: "#9",
+                                change: "+3",
+                                url: "/villas",
+                            },
+                        ],
+                    },
+                    {
+                        id: "c6",
+                        name: "Balinesia Jaya Construction",
+                        domain: "balinesiaconstruction.com",
+                        service: "Web",
+                        pic: "Bapak Hendra",
+                        status: "Maintenance",
+                        seoScore: 76,
+                        geoScore: 72,
+                        speedScore: 92,
+                        traffic: "1.450",
+                        keywords: [
+                            {
+                                kw: "villa contractor bali",
+                                vol: "2.200",
+                                pos: "#4",
+                                change: "+2",
+                                url: "/portfolio",
+                            },
+                            {
+                                kw: "general construction company bali",
+                                vol: "1.400",
+                                pos: "#6",
+                                change: "+1",
+                                url: "/",
+                            },
+                        ],
+                    },
+                ],
+
+                projects: [
+                    {
+                        id: "p1",
+                        title: "Optimasi SEO & Schema LocalBusiness",
+                        client: "Exotic Wonders Gallery Bali",
+                        type: "Optimasi SEO",
+                        status: "In Progress",
+                        progress: 75,
+                        due: "18 Des 2026",
+                    },
+                    {
+                        id: "p2",
+                        title: "Redesign Website & Booking Engine",
+                        client: "Nusablu Diving Centre",
+                        type: "Pembuatan Web",
+                        status: "Review Klien",
+                        progress: 90,
+                        due: "12 Des 2026",
+                    },
+                    {
+                        id: "p3",
+                        title: "Kampanye Keyword Wisata Keluarga",
+                        client: "Bali Dolphin Marine Park",
+                        type: "Optimasi SEO",
+                        status: "In Progress",
+                        progress: 65,
+                        due: "22 Des 2026",
+                    },
+                    {
+                        id: "p4",
+                        title: "Pembuatan Web Company Profile & Portofolio",
+                        client: "Balinesia Jaya Construction",
+                        type: "Pembuatan Web",
+                        status: "Selesai",
+                        progress: 100,
+                        due: "02 Des 2026",
+                    },
+                    {
+                        id: "p5",
+                        title: "Local SEO Google Maps & Menu Digital",
+                        client: "Waypoint Terminal Resto",
+                        type: "Optimasi SEO",
+                        status: "In Progress",
+                        progress: 60,
+                        due: "20 Des 2026",
+                    },
+                ],
+
+                competitors: [
+                    {
+                        id: "comp1",
+                        name: "Taman Safari Bali",
+                        domain: "balisafarimarinepark.com",
+                        category: "Atraksi Wisata & Satwa",
+                        seoScore: 92,
+                        domainAuthority: 58,
+                        estTraffic: "68.500",
+                        keywords: [
+                            {
+                                kw: "bali safari ticket price",
+                                vol: "14.800",
+                                pos: "#1",
+                                diff: "Tinggi (64)",
+                            },
+                            {
+                                kw: "family attraction gianyar bali",
+                                vol: "4.400",
+                                pos: "#1",
+                                diff: "Sedang (42)",
+                            },
+                            {
+                                kw: "night safari bali experience",
+                                vol: "3.900",
+                                pos: "#1",
+                                diff: "Sedang (38)",
+                            },
+                        ],
+                    },
+                    {
+                        id: "comp2",
+                        name: "Bali Zoo",
+                        domain: "bali-zoo.com",
+                        category: "Wisata Edukasi & Keluarga",
+                        seoScore: 89,
+                        domainAuthority: 54,
+                        estTraffic: "49.200",
+                        keywords: [
+                            {
+                                kw: "breakfast with orangutan bali",
+                                vol: "9.900",
+                                pos: "#1",
+                                diff: "Sedang (45)",
+                            },
+                            {
+                                kw: "zoo in ubud bali",
+                                vol: "6.600",
+                                pos: "#1",
+                                diff: "Sedang (41)",
+                            },
+                            {
+                                kw: "elephant mud fun bali",
+                                vol: "2.900",
+                                pos: "#2",
+                                diff: "Rendah (29)",
+                            },
+                        ],
+                    },
+                    {
+                        id: "comp3",
+                        name: "Finns Beach Club",
+                        domain: "finnsbeachclub.com",
+                        category: "Hospitality & Dining",
+                        seoScore: 94,
+                        domainAuthority: 61,
+                        estTraffic: "112.000",
+                        keywords: [
+                            {
+                                kw: "best beach club in bali",
+                                vol: "27.100",
+                                pos: "#1",
+                                diff: "Tinggi (72)",
+                            },
+                            {
+                                kw: "canggu sunset dining",
+                                vol: "5.400",
+                                pos: "#2",
+                                diff: "Sedang (48)",
+                            },
+                            {
+                                kw: "vip daybed canggu",
+                                vol: "3.100",
+                                pos: "#1",
+                                diff: "Rendah (31)",
+                            },
+                        ],
+                    },
+                ],
+
+                invoices: [
+                    {
+                        id: "INV-2026-089",
+                        client: "Balinesia Jaya Construction",
+                        service: "Pembuatan Web",
+                        date: "02 Des 2026",
+                        amount: 20000000,
+                        status: "Lunas",
+                    },
+                    {
+                        id: "INV-2026-088",
+                        client: "Nusablu Diving Centre",
+                        service: "Pembuatan Web",
+                        date: "28 Nov 2026",
+                        amount: 15000000,
+                        status: "Lunas",
+                    },
+                    {
+                        id: "INV-2026-087",
+                        client: "Bali Dolphin Marine Park",
+                        service: "Jasa SEO",
+                        date: "25 Nov 2026",
+                        amount: 12500000,
+                        status: "Lunas",
+                    },
+                    {
+                        id: "INV-2026-086",
+                        client: "Exotic Wonders Gallery Bali",
+                        service: "Jasa SEO",
+                        date: "20 Nov 2026",
+                        amount: 11000000,
+                        status: "Lunas",
+                    },
+                    {
+                        id: "INV-2026-085",
+                        client: "Waypoint Terminal Resto",
+                        service: "Jasa SEO",
+                        date: "15 Nov 2026",
+                        amount: 10000000,
+                        status: "Lunas",
+                    },
+                    {
+                        id: "INV-2026-084",
+                        client: "Tan's Estate",
+                        service: "Jasa SEO",
+                        date: "04 Des 2026",
+                        amount: 8500000,
+                        status: "DP 50%",
+                    },
+                    {
+                        id: "INV-2026-083",
+                        client: "Nusablu Diving Centre",
+                        service: "Jasa SEO",
+                        date: "05 Des 2026",
+                        amount: 7500000,
+                        status: "Menunggu",
+                    },
+                ],
+
+                selectedCompetitorId: "comp1",
+            };
+
+            // =========================================================================
+            // 2. NAVIGATION & VIEW SWITCHING
+            // =========================================================================
+            const viewTitles = {
+                dashboard: "Dashboard Utama",
+                clients: "Clients & CRM",
+                projects: "Proyek Web & SEO",
+                "seo-client": "Analisa SEO Klien",
+                "seo-competitor": "Analisa SEO Kompetitor",
+                finance: "Finance & Pemasukan",
+            };
+
+            function switchView(viewId) {
+                // Hide all sections
+                document
+                    .querySelectorAll(".view-section")
+                    .forEach((el) => el.classList.add("hidden"));
+                // Show target section
+                const target = document.getElementById(`view-${viewId}`);
+                if (target) target.classList.remove("hidden");
+
+                // Update Sidebar active state
+                document.querySelectorAll(".nav-btn").forEach((btn) => {
+                    if (btn.dataset.nav === viewId) {
+                        btn.classList.add("bg-brand-50", "text-brand-700");
+                        btn.classList.remove(
+                            "text-slate-600",
+                            "hover:bg-slate-100/80",
+                        );
+                    } else {
+                        btn.classList.remove("bg-brand-50", "text-brand-700");
+                        btn.classList.add(
+                            "text-slate-600",
+                            "hover:bg-slate-100/80",
+                        );
+                    }
+                });
+
+                // Update Breadcrumb
+                document.getElementById("breadcrumb-current").textContent =
+                    viewTitles[viewId] || "Dashboard";
+
+                // Close mobile sidebar if open
+                const sidebar = document.getElementById("sidebar");
+                if (
+                    !sidebar.classList.contains("-translate-x-full") &&
+                    window.innerWidth < 1024
+                ) {
+                    toggleMobileSidebar();
+                }
+            }
+
+            function toggleMobileSidebar() {
+                const sidebar = document.getElementById("sidebar");
+                const overlay = document.getElementById("mobile-overlay");
+                sidebar.classList.toggle("-translate-x-full");
+                overlay.classList.toggle("hidden");
+            }
+
+            // =========================================================================
+            // 3. HELPER FORMATTERS & BADGES
+            // =========================================================================
+            function formatRupiah(num) {
+                return "Rp " + Number(num).toLocaleString("id-ID");
+            }
+
+            function getServiceBadge(service) {
+                if (
+                    service === "SEO" ||
+                    service === "Jasa SEO" ||
+                    service === "Optimasi SEO"
+                ) {
+                    return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-purple-50 text-purple-700 border border-purple-200/70">${service}</span>`;
+                }
+                if (service === "Web" || service === "Pembuatan Web") {
+                    return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sky-50 text-sky-700 border border-sky-200/70">${service}</span>`;
+                }
+                return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200/70">${service}</span>`;
+            }
+
+            function showToast(message, type = "success") {
+                const container = document.getElementById("toast-container");
+                const toast = document.createElement("div");
+                const bg =
+                    type === "success"
+                        ? "bg-slate-900 text-white"
+                        : "bg-amber-600 text-white";
+                toast.className = `${bg} px-4 py-3 rounded-xl shadow-lg text-xs font-medium flex items-center gap-2.5 transition-all transform translate-y-2 opacity-0`;
+                toast.innerHTML = `<i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i><span>${message}</span>`;
+                container.appendChild(toast);
+                lucide.createIcons();
+
+                requestAnimationFrame(() => {
+                    toast.classList.remove("translate-y-2", "opacity-0");
+                });
+
+                setTimeout(() => {
+                    toast.classList.add("opacity-0", "translate-y-2");
+                    setTimeout(() => toast.remove(), 300);
+                }, 3200);
+            }
+
+            // =========================================================================
+            // 4. RENDER FUNCTIONS (CLIENTS, PROJECTS, SEO CLIENT, COMPETITOR, FINANCE)
+            // =========================================================================
+            function renderClientsTable() {
+                const tbody = document.getElementById("clients-table-body");
+                const query = (
+                    document.getElementById("client-search")?.value || ""
+                ).toLowerCase();
+                const filter =
+                    document.getElementById("client-service-filter")?.value ||
+                    "ALL";
+
+                const filtered = state.clients.filter((c) => {
+                    const matchesQuery =
+                        c.name.toLowerCase().includes(query) ||
+                        c.domain.toLowerCase().includes(query) ||
+                        c.pic.toLowerCase().includes(query);
+                    const matchesService =
+                        filter === "ALL" || c.service === filter;
+                    return matchesQuery && matchesService;
+                });
+
+                tbody.innerHTML = filtered
+                    .map(
+                        (c) => `
+        <tr class="hover:bg-slate-50/80 transition-colors">
+          <td class="py-4 px-6">
+            <p class="font-semibold text-slate-900">${c.name}</p>
+            <p class="text-xs text-slate-400 mt-0.5">${c.domain}</p>
+          </td>
+          <td class="py-4 px-4">${getServiceBadge(c.service)}</td>
+          <td class="py-4 px-4 text-xs text-slate-600 font-medium">${c.pic}</td>
+          <td class="py-4 px-4">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium ${c.status === "Aktif" ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-600"}">
+              <span class="w-1.5 h-1.5 rounded-full ${c.status === "Aktif" ? "bg-emerald-500" : "bg-slate-400"}"></span>
+              ${c.status}
+            </span>
+          </td>
+          <td class="py-4 px-4">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold ${c.seoScore >= 85 ? "text-emerald-600" : "text-amber-600"}">${c.seoScore}/100</span>
+              <div class="w-16 h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                <div class="h-full ${c.seoScore >= 85 ? "bg-emerald-500" : "bg-amber-500"}" style="width: ${c.seoScore}%"></div>
+              </div>
+            </div>
+          </td>
+          <td class="py-4 px-6 text-right">
+            <button onclick="openClientAudit('${c.id}')" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-purple-50 hover:bg-purple-100 text-purple-700 text-xs font-semibold transition-colors">
+              <i data-lucide="search-check" class="w-3.5 h-3.5"></i>
+              Analisa SEO
+            </button>
+          </td>
+        </tr>
+      `,
+                    )
+                    .join("");
+
+                document.getElementById("badge-client-count").textContent =
+                    state.clients.length;
+                document.getElementById("kpi-total-clients").textContent =
+                    `${state.clients.length} Klien`;
+                lucide.createIcons();
+            }
+
+            function openClientAudit(clientId) {
+                switchView("seo-client");
+                const selector = document.getElementById("seo-client-selector");
+                selector.value = clientId;
+                loadClientSeoReport();
+            }
+
+            function renderProjectsTable() {
+                const grid = document.getElementById("projects-grid");
+                const filter =
+                    document.getElementById("project-type-filter")?.value ||
+                    "ALL";
+
+                const filtered = state.projects.filter(
+                    (p) => filter === "ALL" || p.type === filter,
+                );
+
+                grid.innerHTML = filtered
+                    .map((p) => {
+                        let statusStyle =
+                            "bg-sky-50 text-sky-700 border-sky-200/70";
+                        if (p.status === "Selesai")
+                            statusStyle =
+                                "bg-emerald-50 text-emerald-700 border-emerald-200/70";
+                        if (p.status === "Review Klien")
+                            statusStyle =
+                                "bg-amber-50 text-amber-700 border-amber-200/70";
+
+                        return `
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs flex flex-col justify-between space-y-4 dark:bg-slate-900 dark:border-slate-800">
+            <div>
+              <div class="flex items-center justify-between gap-2">
+                ${getServiceBadge(p.type)}
+                <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full border ${statusStyle}">${p.status}</span>
+              </div>
+              <h3 class="text-sm font-bold text-slate-900 mt-3">${p.title}</h3>
+              <p class="text-xs text-slate-500 mt-1 flex items-center gap-1.5">
+                <i data-lucide="building-2" class="w-3.5 h-3.5 text-slate-400"></i>
+                ${p.client}
+              </p>
+            </div>
+            <div>
+              <div class="flex justify-between text-xs mb-1.5">
+                <span class="text-slate-500">Progres Pengerjaan</span>
+                <span class="font-bold text-slate-800">${p.progress}%</span>
+              </div>
+              <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                <div class="h-full ${p.progress === 100 ? "bg-emerald-500" : "bg-brand-600"} rounded-full" style="width: ${p.progress}%"></div>
+              </div>
+              <div class="flex items-center justify-between mt-3 pt-3 border-t border-slate-100 text-[11px] text-slate-400">
+                <span>Deadline: ${p.due}</span>
+                <span class="text-brand-600 font-semibold">Tim Exito Bali</span>
+              </div>
+            </div>
+          </div>
+        `;
+                    })
+                    .join("");
+                lucide.createIcons();
+            }
+
+            // =========================================================================
+            // 5. ANALISA SEO KLIEN LOGIC
+            // =========================================================================
+            function populateClientSelectors() {
+                const seoSelect = document.getElementById(
+                    "seo-client-selector",
+                );
+                const compCompareSelect = document.getElementById(
+                    "compare-client-select",
+                );
+                const finClientSelect =
+                    document.getElementById("input-fin-client");
+
+                const optionsHtml = state.clients
+                    .map(
+                        (c) =>
+                            `<option value="${c.id}">${c.name} (${c.domain})</option>`,
+                    )
+                    .join("");
+                const nameOnlyHtml = state.clients
+                    .map((c) => `<option value="${c.name}">${c.name}</option>`)
+                    .join("");
+
+                if (seoSelect) seoSelect.innerHTML = optionsHtml;
+                if (compCompareSelect)
+                    compCompareSelect.innerHTML = optionsHtml;
+                if (finClientSelect) finClientSelect.innerHTML = nameOnlyHtml;
+            }
+
+            function loadClientSeoReport() {
+                const selector = document.getElementById("seo-client-selector");
+                const client =
+                    state.clients.find((c) => c.id === selector.value) ||
+                    state.clients[0];
+
+                document.getElementById("report-client-name").textContent =
+                    client.name;
+                const urlEl = document.getElementById("report-client-url");
+                urlEl.querySelector("span").textContent = client.domain;
+                urlEl.href = `https://${client.domain}`;
+
+                document.getElementById("score-seo-overall").textContent =
+                    client.seoScore;
+                document.getElementById("bar-seo-overall").style.width =
+                    `${client.seoScore}%`;
+
+                document.getElementById("score-seo-geo").textContent =
+                    client.geoScore;
+                document.getElementById("bar-seo-geo").style.width =
+                    `${client.geoScore}%`;
+
+                document.getElementById("score-seo-speed").textContent =
+                    client.speedScore;
+                document.getElementById("bar-seo-speed").style.width =
+                    `${client.speedScore}%`;
+
+                document.getElementById("score-seo-traffic").textContent =
+                    client.traffic;
+
+                const kwBody = document.getElementById("client-keywords-tbody");
+                kwBody.innerHTML = client.keywords
+                    .map(
+                        (k) => `
+        <tr class="hover:bg-slate-50/70">
+          <td class="py-3 px-3 font-semibold text-slate-900">${k.kw}</td>
+          <td class="py-3 px-3 text-slate-600">${k.vol}</td>
+          <td class="py-3 px-3"><span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 font-bold">${k.pos}</span></td>
+          <td class="py-3 px-3 text-emerald-600 font-semibold">${k.change}</td>
+          <td class="py-3 px-3 text-slate-400 font-mono text-[11px]">${k.url}</td>
+        </tr>
+      `,
+                    )
+                    .join("");
+            }
+
+            function simulateGenerateClientAudit() {
+                const selector = document.getElementById("seo-client-selector");
+                const client =
+                    state.clients.find((c) => c.id === selector.value) ||
+                    state.clients[0];
+                client.seoScore = Math.min(98, client.seoScore + 2);
+                client.geoScore = Math.min(96, client.geoScore + 2);
+                document.getElementById("report-generated-date").textContent =
+                    `Baru saja di-generate: Hari ini • Skor diperbarui otomatis`;
+                loadClientSeoReport();
+                renderClientsTable();
+                showToast(
+                    `Audit SEO terbaru untuk ${client.name} selesai di-generate!`,
+                );
+            }
+
+            function switchSeoTab(tabId) {
+                document
+                    .querySelectorAll(".seo-tab-content")
+                    .forEach((el) => el.classList.add("hidden"));
+                document.getElementById(tabId).classList.remove("hidden");
+
+                document.querySelectorAll(".seo-tab-btn").forEach((btn) => {
+                    if (btn.dataset.seotab === tabId) {
+                        btn.classList.add("tab-active");
+                        btn.classList.remove("text-slate-500");
+                    } else {
+                        btn.classList.remove("tab-active");
+                        btn.classList.add("text-slate-500");
+                    }
+                });
+            }
+
+            // =========================================================================
+            // 6. ANALISA SEO KOMPETITOR LOGIC (TERPISAH)
+            // =========================================================================
+            function renderCompetitors() {
+                const container = document.getElementById(
+                    "competitor-list-container",
+                );
+                document.getElementById("competitor-count-label").textContent =
+                    `${state.competitors.length} Domain`;
+
+                container.innerHTML = state.competitors
+                    .map((comp) => {
+                        const isSelected =
+                            comp.id === state.selectedCompetitorId;
+                        return `
+          <div onclick="selectCompetitor('${comp.id}')" class="cursor-pointer p-4 rounded-2xl border transition-all ${isSelected ? "bg-amber-50/70 border-amber-400 shadow-xs" : "bg-white border-slate-200/80 hover:border-amber-300"}">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-semibold text-amber-800 bg-amber-100/80 px-2 py-0.5 rounded">${comp.category}</span>
+              <span class="text-xs font-bold text-slate-700">DA ${comp.domainAuthority}</span>
+            </div>
+            <h4 class="text-sm font-bold text-slate-900 mt-2">${comp.name}</h4>
+            <p class="text-xs text-slate-500 mt-0.5">${comp.domain}</p>
+            <div class="flex items-center justify-between mt-3 pt-2.5 border-t border-slate-100 text-[11px] text-slate-500">
+              <span>Est. Trafik: <strong class="text-slate-800">${comp.estTraffic}/bln</strong></span>
+              <span class="text-amber-700 font-semibold">Lihat Detail →</span>
+            </div>
+          </div>
+        `;
+                    })
+                    .join("");
+
+                renderCompetitorBenchmark();
+            }
+
+            function selectCompetitor(compId) {
+                state.selectedCompetitorId = compId;
+                renderCompetitors();
+            }
+
+            function renderCompetitorBenchmark() {
+                const comp =
+                    state.competitors.find(
+                        (c) => c.id === state.selectedCompetitorId,
+                    ) || state.competitors[0];
+                const compareSelect = document.getElementById(
+                    "compare-client-select",
+                );
+                const client =
+                    state.clients.find((c) => c.id === compareSelect?.value) ||
+                    state.clients[0];
+
+                document.getElementById("comp-detail-name").textContent =
+                    comp.name;
+                document.getElementById("comp-detail-domain").textContent =
+                    `${comp.domain} • Kategori: ${comp.category}`;
+
+                const barsContainer = document.getElementById("benchmark-bars");
+                barsContainer.innerHTML = `
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/70">
+          <span class="text-xs text-slate-500">Skor Kekuatan SEO</span>
+          <div class="mt-2 space-y-1.5 text-xs">
+            <div class="flex justify-between font-bold text-amber-700">
+              <span>${comp.name}:</span>
+              <span>${comp.seoScore}/100</span>
+            </div>
+            <div class="flex justify-between font-bold text-purple-700">
+              <span>${client.name}:</span>
+              <span>${client.seoScore}/100</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/70">
+          <span class="text-xs text-slate-500">Estimasi Trafik Organik</span>
+          <div class="mt-2 space-y-1.5 text-xs">
+            <div class="flex justify-between font-bold text-amber-700">
+              <span>Kompetitor:</span>
+              <span>${comp.estTraffic}/bln</span>
+            </div>
+            <div class="flex justify-between font-bold text-purple-700">
+              <span>Klien Kita:</span>
+              <span>${client.traffic}/bln</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/70">
+          <span class="text-xs text-slate-500">Domain Authority (DA)</span>
+          <div class="mt-2 space-y-1.5 text-xs">
+            <div class="flex justify-between font-bold text-amber-700">
+              <span>Kompetitor:</span>
+              <span>DA ${comp.domainAuthority}</span>
+            </div>
+            <div class="flex justify-between font-bold text-purple-700">
+              <span>Target Klien:</span>
+              <span>Fokus Long-Tail & GEO</span>
+            </div>
+          </div>
+        </div>
+      `;
+
+                const kwBody = document.getElementById("comp-keywords-tbody");
+                kwBody.innerHTML = comp.keywords
+                    .map(
+                        (k) => `
+        <tr class="hover:bg-slate-50/70">
+          <td class="py-3 px-3.5 font-semibold text-slate-900">${k.kw}</td>
+          <td class="py-3 px-3.5 text-slate-600">${k.vol}</td>
+          <td class="py-3 px-3.5"><span class="px-2 py-0.5 rounded bg-amber-50 text-amber-800 font-bold">${k.pos}</span></td>
+          <td class="py-3 px-3.5 text-slate-500">${k.diff}</td>
+        </tr>
+      `,
+                    )
+                    .join("");
+            }
+
+            // =========================================================================
+            // 7. FINANCE & PEMASUKAN LOGIC
+            // =========================================================================
+            function renderFinanceTable() {
+                const tbody = document.getElementById("finance-table-body");
+                const filter =
+                    document.getElementById("finance-status-filter")?.value ||
+                    "ALL";
+
+                let totalPaid = 0;
+                let totalSeoPaid = 0;
+                let totalWebPaid = 0;
+                let totalPending = 0;
+
+                state.invoices.forEach((inv) => {
+                    if (inv.status === "Lunas") {
+                        totalPaid += inv.amount;
+                        if (inv.service === "Jasa SEO")
+                            totalSeoPaid += inv.amount;
+                        else totalWebPaid += inv.amount;
+                    } else {
+                        totalPending += inv.amount;
+                    }
+                });
+
+                // Update Summary Cards across Finance & Dashboard
+                document.getElementById("fin-total-paid").textContent =
+                    formatRupiah(totalPaid);
+                document.getElementById("fin-seo-sum").textContent =
+                    formatRupiah(totalSeoPaid);
+                document.getElementById("fin-web-sum").textContent =
+                    formatRupiah(totalWebPaid);
+                document.getElementById("fin-total-pending").textContent =
+                    formatRupiah(totalPending);
+
+                document.getElementById("kpi-paid-revenue").textContent =
+                    formatRupiah(totalPaid);
+                document.getElementById("kpi-pending-revenue").textContent =
+                    formatRupiah(totalPending);
+
+                const filtered = state.invoices.filter(
+                    (inv) => filter === "ALL" || inv.status === filter,
+                );
+
+                tbody.innerHTML = filtered
+                    .map((inv) => {
+                        let badge = `<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/70">Lunas</span>`;
+                        if (inv.status === "DP 50%") {
+                            badge = `<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200/70">DP 50%</span>`;
+                        } else if (inv.status === "Menunggu") {
+                            badge = `<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200/70">Menunggu</span>`;
+                        }
+
+                        return `
+          <tr class="hover:bg-slate-50/70">
+            <td class="py-3.5 px-6 font-mono text-xs font-semibold text-slate-600">${inv.id}</td>
+            <td class="py-3.5 px-4 font-semibold text-slate-900">${inv.client}</td>
+            <td class="py-3.5 px-4">${getServiceBadge(inv.service)}</td>
+            <td class="py-3.5 px-4 text-xs text-slate-500">${inv.date}</td>
+            <td class="py-3.5 px-4 font-bold text-slate-900">${formatRupiah(inv.amount)}</td>
+            <td class="py-3.5 px-4">${badge}</td>
+            <td class="py-3.5 px-6 text-right">
+              ${
+                  inv.status !== "Lunas"
+                      ? `<button onclick="markInvoicePaid('${inv.id}')" class="px-3 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-semibold transition-colors">Tandai Lunas</button>`
+                      : `<span class="text-xs text-slate-400">Terverifikasi</span>`
+              }
+            </td>
+          </tr>
+        `;
+                    })
+                    .join("");
+            }
+
+            function markInvoicePaid(invId) {
+                const inv = state.invoices.find((i) => i.id === invId);
+                if (inv) {
+                    inv.status = "Lunas";
+                    renderFinanceTable();
+                    showToast(
+                        `Pembayaran ${inv.id} (${inv.client}) ditandai Lunas!`,
+                    );
+                }
+            }
+
+            // =========================================================================
+            // 8. MODAL HANDLERS (ADD CLIENT, COMPETITOR, PAYMENT)
+            // =========================================================================
+            function openModal(id) {
+                const modal = document.getElementById(id);
+                modal.classList.remove("hidden");
+                modal.classList.add("flex");
+            }
+
+            function closeModal(id) {
+                const modal = document.getElementById(id);
+                modal.classList.add("hidden");
+                modal.classList.remove("flex");
+            }
+
+            function handleAddClient(e) {
+                e.preventDefault();
+                const name = document
+                    .getElementById("input-client-name")
+                    .value.trim();
+                const domain = document
+                    .getElementById("input-client-domain")
+                    .value.trim();
+                const service = document.getElementById(
+                    "input-client-service",
+                ).value;
+                const pic = document
+                    .getElementById("input-client-pic")
+                    .value.trim();
+
+                const newClient = {
+                    id: "c" + (state.clients.length + 1),
+                    name,
+                    domain,
+                    service,
+                    pic,
+                    status: "Aktif",
+                    seoScore: 78,
+                    geoScore: 75,
+                    speedScore: 88,
+                    traffic: "1.120",
+                    keywords: [
+                        {
+                            kw: `${name.toLowerCase()} bali`,
+                            vol: "950",
+                            pos: "#4",
+                            change: "+2",
+                            url: "/",
+                        },
+                    ],
+                };
+
+                state.clients.unshift(newClient);
+                populateClientSelectors();
+                renderClientsTable();
+                closeModal("modal-client");
+                e.target.reset();
+                showToast(`Klien baru "${name}" berhasil ditambahkan!`);
+            }
+
+            function handleAddCompetitor(e) {
+                e.preventDefault();
+                const name = document
+                    .getElementById("input-comp-name")
+                    .value.trim();
+                const domain = document
+                    .getElementById("input-comp-domain")
+                    .value.trim();
+                const category = document
+                    .getElementById("input-comp-category")
+                    .value.trim();
+
+                const newComp = {
+                    id: "comp" + (state.competitors.length + 1),
+                    name,
+                    domain,
+                    category,
+                    seoScore: 87,
+                    domainAuthority: 49,
+                    estTraffic: "31.400",
+                    keywords: [
+                        {
+                            kw: `${name.toLowerCase()} ticket bali`,
+                            vol: "6.200",
+                            pos: "#1",
+                            diff: "Sedang (44)",
+                        },
+                        {
+                            kw: `best ${category.toLowerCase()}`,
+                            vol: "3.800",
+                            pos: "#2",
+                            diff: "Sedang (39)",
+                        },
+                    ],
+                };
+
+                state.competitors.unshift(newComp);
+                state.selectedCompetitorId = newComp.id;
+                renderCompetitors();
+                closeModal("modal-competitor");
+                e.target.reset();
+                showToast(
+                    `Riset SEO kompetitor "${name}" berhasil di-generate!`,
+                );
+            }
+
+            function handleAddPayment(e) {
+                e.preventDefault();
+                const client =
+                    document.getElementById("input-fin-client").value;
+                const service =
+                    document.getElementById("input-fin-service").value;
+                const status =
+                    document.getElementById("input-fin-status").value;
+                const amount = Number(
+                    document.getElementById("input-fin-amount").value,
+                );
+
+                state.invoices.unshift({
+                    id: `INV-2026-0${90 + state.invoices.length}`,
+                    client,
+                    service,
+                    date: "07 Des 2026",
+                    amount,
+                    status,
+                });
+
+                renderFinanceTable();
+                closeModal("modal-finance");
+                e.target.reset();
+                showToast(
+                    `Transaksi ${formatRupiah(amount)} untuk ${client} berhasil dicatat!`,
+                );
+            }
+
+            // =========================================================================
+            // 9. CHART.JS INITIALIZATION
+            // =========================================================================
+            function initRevenueChart() {
+                const ctx = document
+                    .getElementById("revenueChart")
+                    .getContext("2d");
+                new Chart(ctx, {
+                    type: "bar",
+                    data: {
+                        labels: ["Jul", "Agu", "Sep", "Okt", "Nov", "Des"],
+                        datasets: [
+                            {
+                                label: "Jasa Pembuatan Web (Juta Rp)",
+                                data: [22, 28, 25, 32, 30, 35],
+                                backgroundColor: "#0284c7",
+                                borderRadius: 6,
+                                barPercentage: 0.55,
+                            },
+                            {
+                                label: "Jasa SEO Bulanan (Juta Rp)",
+                                data: [18, 21, 24, 27, 31, 33.5],
+                                backgroundColor: "#7c3aed",
+                                borderRadius: 6,
+                                barPercentage: 0.55,
+                            },
+                        ],
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: "bottom",
+                                labels: {
+                                    usePointStyle: true,
+                                    boxWidth: 8,
+                                    font: { family: "Inter", size: 11 },
+                                },
+                            },
+                        },
+                        scales: {
+                            x: {
+                                grid: { display: false },
+                                ticks: {
+                                    font: { family: "Inter", size: 11 },
+                                    color: "#64748b",
+                                },
+                            },
+                            y: {
+                                border: { display: false },
+                                grid: { color: "#f1f5f9" },
+                                ticks: {
+                                    font: { family: "Inter", size: 11 },
+                                    color: "#64748b",
+                                    callback: (val) => `Rp ${val}jt`,
+                                },
+                            },
+                        },
+                    },
+                });
+            }
+
+            function toggleTheme() {
+                const isDark =
+                    document.documentElement.classList.toggle("dark");
+                try {
+                    localStorage.setItem(
+                        "siteflow-theme",
+                        isDark ? "dark" : "light",
+                    );
+                } catch (error) {
+                    // The current theme still applies for this page load if storage is unavailable.
+                }
+                updateChartTheme();
+            }
+
+            function updateChartTheme() {
+                if (typeof Chart === "undefined") return;
+
+                const isDark =
+                    document.documentElement.classList.contains("dark");
+                const textColor = isDark ? "#cbd5e1" : "#64748b";
+                const gridColor = isDark ? "#334155" : "#f1f5f9";
+                const charts = new Set(Object.values(Chart.instances || {}));
+                const revenueChart = Chart.getChart?.("revenueChart");
+                if (revenueChart) charts.add(revenueChart);
+
+                charts.forEach((chart) => {
+                    Object.values(chart.options.scales || {}).forEach(
+                        (scale) => {
+                            scale.ticks = { ...scale.ticks, color: textColor };
+                            scale.grid = { ...scale.grid, color: gridColor };
+                        },
+                    );
+                    chart.options.plugins.legend.labels.color = textColor;
+                    chart.update();
+                });
+            }
+
+            // =========================================================================
+            // 10. INITIALIZE APP ON LOAD
+            // =========================================================================
+            window.addEventListener("DOMContentLoaded", () => {
+                populateClientSelectors();
+                renderClientsTable();
+                renderProjectsTable();
+                loadClientSeoReport();
+                renderCompetitors();
+                renderFinanceTable();
+                initRevenueChart();
+                lucide.createIcons();
+            });
+
+            window.addEventListener("DOMContentLoaded", updateChartTheme);
+        </script>
+    </body>
+</html>
