@@ -1,23 +1,35 @@
 @extends('layouts.app')
-@section('title', 'Projects')
+@section('title', request('view') === 'kompetitor' ? 'Analisa Kompetitor' : 'Proyek Web & SEO')
 
 @section('content')
 
     <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between mb-6 gap-4">
         <div>
-            <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Proyek Web &amp; SEO</h1>
-            <p class="text-sm text-slate-500 mt-0.5">Pelacakan tahapan pengerjaan proyek klien secara transparan (terpisah dari riset kompetitor).</p>
+            <h1 class="text-2xl font-bold text-slate-900 tracking-tight">{{ request('view') === 'kompetitor' ? 'Analisa Kompetitor' : 'Proyek Web & SEO' }}</h1>
+            <p class="text-sm text-slate-500 mt-0.5">{{ request('view') === 'kompetitor' ? 'Pilih proyek SEO untuk membuka analisa kata kunci dan kompetitornya.' : 'Pelacakan tahapan pengerjaan proyek klien secara transparan.' }}</p>
         </div>
-        <a href="{{ route('pages.request') }}"
-                class="bg-brand-600 text-white text-sm font-semibold px-4 py-3 rounded-xl flex items-center gap-2 hover:bg-brand-700 transition">
-            <i class='bx bx-plus'></i> Klien Baru
-        </a>
     </div>
 
     @if (session('success'))
         <div class="mb-6 px-4 py-3 rounded-md bg-emerald-50 text-emerald-700 text-sm">{{ session('success') }}</div>
     @endif
 
+    @if (request('view') === 'kompetitor')
+        <div class="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-3 gap-4 mb-5">
+            @forelse ($seoProjects as $project)
+                <x-card class="p-5 hover:shadow-md transition">
+                    <p class="font-bold text-slate-900 break-words">{{ $project->name }}</p>
+                    <p class="text-xs text-slate-500 mt-1 break-words"><i class='bx bx-buildings mr-1'></i>{{ $project->client_name }} · {{ $project->serviceTypeLabel() }}</p>
+                    <a href="{{ route('pages.project-workspace', ['project' => $project->id]) }}#analisis"
+                        class="mt-5 min-h-11 inline-flex items-center justify-center gap-2 rounded-xl bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700 transition">
+                        <i class='bx bx-target-lock'></i> Lihat Kompetitor
+                    </a>
+                </x-card>
+            @empty
+                <x-card class="md:col-span-2 2xl:col-span-3 py-10 text-center text-slate-500">Belum ada proyek SEO atau Backlink.</x-card>
+            @endforelse
+        </div>
+    @else
     <x-card padding="p-4" class="mb-4">
         <div class="flex flex-wrap gap-2 mb-4">
             @foreach (['' => 'Semua Jenis Proyek', 'request' => 'Request', 'in_progress' => 'In Progress', 'completed' => 'Selesai'] as $filterStatus => $filterLabel)
@@ -47,7 +59,8 @@
             <x-card class="p-5 hover:shadow-md transition">
                 <div class="flex items-center justify-between gap-2 mb-4">
                     <x-badge :color="$project->wants_seo ? 'purple' : 'blue'">{{ $project->wants_seo ? 'Optimasi SEO' : 'Pembuatan Web' }}</x-badge>
-                    <x-badge :color="$project->statusColor()">{{ ['request' => 'Permintaan', 'in_progress' => 'Dalam Proses', 'completed' => 'Selesai'][$project->status] ?? $project->statusLabel() }}</x-badge>
+                    @php $projectStatusColor = ['request' => 'amber', 'in_progress' => 'blue', 'completed' => 'emerald'][$project->status] ?? 'slate'; @endphp
+                    <x-badge :color="$projectStatusColor">{{ ['request' => 'Permintaan', 'in_progress' => 'Dalam Proses', 'completed' => 'Selesai'][$project->status] ?? $project->statusLabel() }}</x-badge>
                 </div>
                 <a href="{{ route('pages.projects.show', $project) }}" class="font-bold text-slate-900 hover:text-brand-600">{{ $project->name }}</a>
                 <p class="text-xs text-slate-500 mt-1"><i class='bx bx-buildings mr-1'></i>{{ $project->client_name }} · {{ $project->serviceTypeLabel() }}</p>
@@ -55,7 +68,7 @@
                     <div class="flex items-center justify-between text-xs text-slate-500 mb-2"><span>Status pengerjaan</span><strong class="text-slate-700">{{ ['request' => 'Permintaan', 'in_progress' => 'Dalam Proses', 'completed' => 'Selesai'][$project->status] ?? $project->statusLabel() }}</strong></div>
                 </div>
                 <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between gap-2 text-xs text-slate-400">
-                    <span>Dibuat {{ $project->created_at->translatedFormat('d M Y') }}</span>
+                    <span>Dibuat {{ $project->created_at->locale('id')->translatedFormat('d M Y') }}</span>
                     <div class="flex items-center gap-2">
                         <a href="{{ route('pages.projects.edit', $project) }}" class="text-brand-600 hover:underline">Edit</a>
                         <a href="{{ route('pages.project-workspace', ['project' => $project->id]) }}" class="text-brand-600 hover:underline">Workspace</a>
@@ -94,11 +107,12 @@
                             </td>
                             <td class="px-6 py-4 text-slate-600">{{ $project->client_name }}</td>
                             <td class="px-6 py-4">
-                                <x-badge :color="$project->statusColor()">{{ ['request' => 'Permintaan', 'in_progress' => 'Dalam Proses', 'completed' => 'Selesai'][$project->status] ?? $project->statusLabel() }}</x-badge>
+                                @php $projectStatusColor = ['request' => 'amber', 'in_progress' => 'blue', 'completed' => 'emerald'][$project->status] ?? 'slate'; @endphp
+                                <x-badge :color="$projectStatusColor">{{ ['request' => 'Permintaan', 'in_progress' => 'Dalam Proses', 'completed' => 'Selesai'][$project->status] ?? $project->statusLabel() }}</x-badge>
                             </td>
                             <td class="px-6 py-4 text-slate-500">{{ $project->serviceTypeLabel() }}</td>
                             <td class="px-6 py-4 text-slate-500 font-mono text-right">
-                                {{ $project->created_at->translatedFormat('d M Y') }}
+                                {{ $project->created_at->locale('id')->translatedFormat('d M Y') }}
                             </td>
                             <td class="px-6 py-4">
                                 {{-- "relative z-10" supaya tombol Edit/Delete berada di atas overlay link baris --}}
@@ -129,5 +143,6 @@
     </details>
 
     <div class="mt-4">{{ $projects->links() }}</div>
+    @endif
 
 @endsection

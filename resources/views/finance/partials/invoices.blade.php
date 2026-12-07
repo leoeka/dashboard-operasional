@@ -52,33 +52,43 @@
         <x-empty-state icon="bx-receipt" title="Belum ada invoice"
             description="Invoice project dibuat manual, sedangkan invoice perpanjangan terbit otomatis mengikuti jadwal langganan." />
     @else
-        <div class="overflow-x-auto">
-            <table class="w-full text-sm min-w-[980px]">
+        <div class="overflow-x-auto lg:overflow-x-visible">
+            <table class="w-full text-sm">
                 <thead>
                     <tr class="text-left text-xs text-slate-600 bg-slate-50 border-b border-slate-100">
-                        <th class="px-6 py-3 font-semibold">No. Invoice</th>
-                        <th class="px-6 py-3 font-semibold">Client</th>
-                        <th class="px-6 py-3 font-semibold">Kategori Jasa</th>
-                        <th class="px-6 py-3 font-semibold">Tanggal</th>
-                        <th class="px-6 py-3 font-semibold text-right">Nominal (IDR)</th>
-                        <th class="px-6 py-3 font-semibold">Status</th>
-                        <th class="px-6 py-3 font-semibold text-right">Aksi</th>
+                        <th class="px-3 py-3 font-semibold">No. Invoice / Tanggal</th>
+                        <th class="px-3 py-3 font-semibold">Klien / Kategori Jasa</th>
+                        <th class="px-3 py-3 font-semibold text-right whitespace-nowrap">Nominal (IDR)</th>
+                        <th class="px-3 py-3 font-semibold whitespace-nowrap">Status</th>
+                        <th class="px-3 py-3 font-semibold text-right whitespace-nowrap">Aksi</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
                     @foreach ($invoices as $invoice)
                         <tr class="hover:bg-slate-50">
-                            <td class="px-6 py-4 font-semibold text-slate-700">{{ $invoice->invoice_number }}</td>
+                            <td class="px-3 py-3 font-semibold text-slate-700">
+                                <span class="block">{{ $invoice->invoice_number }}</span>
+                                <span class="block text-xs font-normal text-slate-500 mt-1 whitespace-nowrap">{{ $invoice->issue_date?->locale('id')->translatedFormat('d M Y') ?? '-' }}</span>
+                                <span class="block text-xs font-normal text-slate-500 whitespace-nowrap">Jatuh tempo {{ $invoice->due_date->locale('id')->translatedFormat('d M Y') }}</span>
+                            </td>
 
-                            <td class="px-6 py-4 text-slate-600">
+                            <td class="px-3 py-3 text-slate-600 min-w-0">
                                 <span class="block font-semibold text-slate-800">{{ $invoice->billableClient()?->company_name ?? '-' }}</span>
-                                <span class="sr-only">{{ $invoice->typeLabel() }}</span>
+                                <span class="block mt-1">
+                                    @if ($invoice->isRenewal())
+                                        <x-badge color="purple">Langganan {{ $invoice->subscription?->service_type ?? 'SEO' }} <span class="sr-only">Perpanjangan</span></x-badge>
+                                    @elseif ($invoice->project?->wants_seo)
+                                        <x-badge color="purple">Jasa SEO</x-badge>
+                                    @else
+                                        <x-badge color="blue">Pembuatan Web</x-badge>
+                                    @endif
+                                </span>
                                 @if ($invoice->isRenewal())
                                     <p class="text-xs text-slate-500 mt-1">{{ $invoice->subscription?->name ?? 'Layanan' }}</p>
                                     @if ($invoice->billing_period_start && $invoice->billing_period_end)
                                         <p class="text-xs text-slate-500 font-mono">
-                                            {{ $invoice->billing_period_start->translatedFormat('d M Y') }} –
-                                            {{ $invoice->billing_period_end->translatedFormat('d M Y') }}
+                                            {{ $invoice->billing_period_start->locale('id')->translatedFormat('d M Y') }} –
+                                            {{ $invoice->billing_period_end->locale('id')->translatedFormat('d M Y') }}
                                         </p>
                                     @endif
                                 @else
@@ -86,25 +96,14 @@
                                     <p class="text-xs text-slate-500">{{ $invoice->typeLabel() }}</p>
                                 @endif
                             </td>
-
-                            <td class="px-6 py-4">
-                                @if ($invoice->isRenewal())
-                                    <x-badge color="purple">Langganan {{ $invoice->subscription?->service_type ?? 'SEO' }} <span class="sr-only">Perpanjangan</span></x-badge>
-                                @elseif ($invoice->project?->wants_seo)
-                                    <x-badge color="purple">Jasa SEO</x-badge>
-                                @else
-                                    <x-badge color="blue">Pembuatan Web</x-badge>
-                                @endif
-                                <span class="block text-xs text-slate-400 mt-1">{{ $invoice->issue_date?->translatedFormat('d M Y') ?? '-' }} · Jatuh tempo {{ $invoice->due_date->translatedFormat('d M Y') }}</span>
-                            </td>
-                            <td class="px-6 py-4 text-slate-700 font-semibold font-mono text-right">
+                            <td class="px-3 py-3 text-slate-700 font-semibold font-mono text-right whitespace-nowrap">
                                 Rp{{ number_format((float) $invoice->amount, 0, ',', '.') }}</td>
 
-                            <td class="px-6 py-4">
+                            <td class="px-3 py-3 whitespace-nowrap">
                                 <x-badge :color="$invoice->statusColor()">{{ $invoice->statusLabel() }}</x-badge>
                             </td>
 
-                            <td class="px-6 py-4">
+                            <td class="px-3 py-3 whitespace-nowrap">
                                 <div class="flex items-center justify-end gap-3 text-slate-500">
                                     <a href="{{ route('pages.finance.invoices.show', $invoice) }}"
                                         class="hover:text-brand-600 inline-flex items-center justify-center w-11 h-11 rounded-lg hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500" title="Detail" aria-label="Detail">

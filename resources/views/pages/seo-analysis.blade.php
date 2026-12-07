@@ -3,7 +3,7 @@
 
 @section('content')
     <x-card class="mb-5 p-5 sm:p-6">
-        <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-5">
+        <div class="flex flex-col 2xl:flex-row 2xl:items-center 2xl:justify-between gap-5">
             <div class="flex items-start gap-4 min-w-0">
                 <div class="w-12 h-12 rounded-2xl bg-purple-100 text-purple-600 flex items-center justify-center shrink-0">
                     <i class='bx bx-check-shield text-2xl' aria-hidden="true"></i>
@@ -16,16 +16,16 @@
                     <p class="text-sm text-slate-500 mt-1">Audit mendalam Technical SEO, On-Page, GEO/AEO, dan kata kunci khusus domain milik klien.</p>
                 </div>
             </div>
-            <div class="flex flex-col sm:flex-row gap-2 xl:min-w-[550px]">
+            <div class="flex flex-wrap gap-2 w-full 2xl:w-auto 2xl:min-w-[550px]">
                 <select aria-label="Pilih proyek SEO" onchange="if (this.value) window.location.href = this.value"
-                    class="min-h-11 flex-1 border border-slate-200 bg-slate-50 rounded-xl px-3 text-sm text-slate-700">
+                    class="min-h-11 min-w-0 flex-1 border border-slate-200 bg-slate-50 rounded-xl px-3 text-sm text-slate-700">
                     <option value="">Pilih proyek SEO yang sudah ada</option>
                     @foreach ($seoProjects as $seoProject)
                         <option value="{{ route('pages.project-workspace', ['project' => $seoProject->id]) }}">{{ $seoProject->client?->company_name ?? $seoProject->client_name }} ({{ $seoProject->seo_requirements['target_url'] ?? $seoProject->client?->website ?? 'URL belum tersedia' }})</option>
                     @endforeach
                 </select>
-                <a href="#generate-audit" class="min-h-11 inline-flex items-center justify-center gap-2 px-4 rounded-xl bg-purple-600 text-white text-sm font-semibold hover:bg-purple-700 transition whitespace-nowrap">
-                    <i class='bx bx-magic-wand'></i> Generate Audit Baru
+                <a href="{{ $seoProjects->isNotEmpty() ? route('pages.project-workspace', ['project' => $seoProjects->first()->id]) : route('pages.projects') }}" class="min-h-11 shrink-0 inline-flex items-center justify-center gap-2 px-4 rounded-xl bg-purple-600 text-white text-sm font-semibold hover:bg-purple-700 transition whitespace-nowrap">
+                    <i class='bx bx-layer'></i> Buka Workspace
                 </a>
             </div>
         </div>

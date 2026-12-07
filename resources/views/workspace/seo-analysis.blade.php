@@ -23,7 +23,7 @@
             <div id="aiIdleState" class="{{ $aiRecommendations ? 'hidden' : '' }}">
                 <button type="button" id="btnStartAnalysis"
                     class="min-h-11 inline-flex items-center gap-2 bg-brand-600 text-white text-xs font-semibold px-4 py-2 rounded-md">
-                    <i class='bx bx-magic-wand'></i> Mulai Analisa AI
+                    <i class='bx bx-palette'></i> Mulai Analisa AI
                 </button>
             </div>
 
@@ -86,44 +86,44 @@
 
                     <form id="keywordSelectForm">
                         @csrf
-                        <div class="overflow-x-auto">
-                            <table class="w-full text-sm">
+                        <div class="overflow-x-auto lg:overflow-x-visible">
+                            <table class="w-full table-fixed text-xs">
                                 <thead>
                                     <tr
                                         class="text-left text-xs text-slate-600 border-b border-slate-100">
                                         <th class="pb-2 pr-2 w-6"></th>
-                                        <th class="pb-2 pr-4">Keyword</th>
-                                        <th class="pb-2 pr-4">Derivatives</th>
-                                        <th class="pb-2 pr-4">Search volume/month</th>
-                                        <th class="pb-2 pr-4">Ads competition</th>
-                                        <th class="pb-2 pr-4">GSC impressions (90d)</th>
-                                        <th class="pb-2">Reason</th>
+                                        <th class="px-3 py-2 text-left">Keyword</th>
+                                        <th class="px-3 py-2 text-left max-w-[220px]">Derivatives</th>
+                                        <th class="px-3 py-2 text-left">Search volume/month</th>
+                                        <th class="px-3 py-2 text-left">Ads competition</th>
+                                        <th class="px-3 py-2 text-left">GSC impressions (90d)</th>
+                                        <th class="px-3 py-2 text-left max-w-[220px]">Reason</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     @foreach ($aiRecommendations['main_keywords'] ?? [] as $kw)
                                         <tr class="border-b border-slate-50">
-                                            <td class="py-2 pr-2">
+                                            <td class="px-3 py-2">
                                                 <input type="checkbox" name="selected_keywords[]"
                                                     value="{{ $kw['keyword'] ?? '' }}"
                                                     class="keyword-checkbox"
                                                     {{ !empty($kw['selected']) ? 'checked' : '' }}>
                                             </td>
-                                            <td class="py-2 pr-4 font-semibold text-slate-700">
+                                            <td class="px-3 py-2 font-semibold text-slate-700 break-words">
                                                 {{ $kw['keyword'] ?? '-' }}
                                             </td>
-                                            <td class="py-2 pr-4 text-slate-500 text-xs">
+                                            <td class="px-3 py-2 text-slate-500 text-xs max-w-[220px] break-words">
                                                 {{ implode(', ', array_filter((array) ($kw['derivative_keywords'] ?? []))) ?: '-' }}
                                             </td>
-                                            <td class="py-2 pr-4 text-slate-500">
+                                            <td class="px-3 py-2 text-slate-500 break-words">
                                                 {{ is_numeric($kw['avg_monthly_searches'] ?? null) ? number_format((int) $kw['avg_monthly_searches']) : '—' }}
                                             </td>
-                                            <td class="py-2 pr-4 text-slate-500">
+                                            <td class="px-3 py-2 text-slate-500 break-words">
                                                 {{ $kw['competition'] ?? '-' }}</td>
-                                            <td class="py-2 pr-4 text-slate-500">
+                                            <td class="px-3 py-2 text-slate-500 break-words">
                                                 {{ isset($kw['search_console_metrics']['impressions']) ? number_format((int) $kw['search_console_metrics']['impressions']) : '—' }}
                                             </td>
-                                            <td class="py-2 text-slate-500">
+                                            <td class="px-3 py-2 text-slate-500 max-w-[220px] break-words">
                                                 {{ $kw['reasoning'] ?? '-' }}</td>
                                         </tr>
                                     @endforeach

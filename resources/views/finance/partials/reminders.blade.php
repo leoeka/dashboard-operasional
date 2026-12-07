@@ -27,11 +27,11 @@
             @endforeach
         </select>
 
-        <div class="flex gap-2 col-span-2 md:col-span-2">
+        <div class="flex flex-wrap gap-2 col-span-2 md:col-span-2">
             <button type="submit"
-                class="min-h-11 bg-brand-600 text-white text-sm px-4 py-2 rounded-md hover:bg-brand-700 transition">Terapkan filter</button>
+            class="min-h-11 shrink-0 whitespace-nowrap bg-brand-600 text-white text-sm px-4 py-2 rounded-md hover:bg-brand-700 transition">Terapkan filter</button>
             <a href="{{ route('pages.finance', ['tab' => 'reminders']) }}"
-                class="min-h-11 bg-slate-100 text-slate-600 text-sm px-4 py-2 rounded-md hover:bg-slate-200 transition"
+                class="min-h-11 shrink-0 whitespace-nowrap bg-slate-100 text-slate-600 text-sm px-4 py-2 rounded-md hover:bg-slate-200 transition"
                 aria-label="Bersihkan filter">
                 Bersihkan
             </a>
@@ -44,45 +44,41 @@
         <x-empty-state icon="bx-bell" title="Belum ada reminder terkirim"
             description="Reminder perpanjangan tercatat di sini setiap kali penjadwal harian mengklaim sebuah threshold." />
     @else
-        <div class="overflow-x-auto">
-            <table class="w-full text-sm min-w-[1120px]">
+        <div class="overflow-x-auto lg:overflow-x-visible">
+            <table class="w-full text-sm">
                 <thead>
                     <tr class="text-left text-xs text-slate-600 bg-slate-50 border-b border-slate-100">
-                        <th class="px-6 py-3 font-semibold">Client</th>
-                        <th class="px-6 py-3 font-semibold">Invoice</th>
-                        <th class="px-6 py-3 font-semibold">Layanan</th>
-                        <th class="px-6 py-3 font-semibold">Threshold</th>
-                        <th class="px-6 py-3 font-semibold text-right">Dijadwalkan</th>
-                        <th class="px-6 py-3 font-semibold">Penerima</th>
-                        <th class="px-6 py-3 font-semibold">Status</th>
-                        <th class="px-6 py-3 font-semibold text-right">Percobaan</th>
-                        <th class="px-6 py-3 font-semibold text-right">Terkirim</th>
-                        <th class="px-6 py-3 font-semibold">Aksi</th>
+                        <th class="px-3 py-3 font-semibold">Klien / Invoice</th>
+                        <th class="px-3 py-3 font-semibold">Threshold / Jadwal</th>
+                        <th class="px-3 py-3 font-semibold">Penerima</th>
+                        <th class="px-3 py-3 font-semibold whitespace-nowrap">Status</th>
+                        <th class="px-3 py-3 font-semibold text-right whitespace-nowrap">Percobaan</th>
+                        <th class="px-3 py-3 font-semibold text-right whitespace-nowrap">Terkirim</th>
+                        <th class="px-3 py-3 font-semibold whitespace-nowrap">Aksi</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
                     @foreach ($reminderLogs as $log)
                         @php($invoice = $log->invoice)
                         <tr class="hover:bg-slate-50 align-top">
-                            <td class="px-6 py-4 text-slate-600">
-                                {{ $invoice?->billableClient()?->company_name ?? '-' }}</td>
-
-                            <td class="px-6 py-4">
+                            <td class="px-3 py-3 text-slate-600 min-w-0">
+                                <span class="block">{{ $invoice?->billableClient()?->company_name ?? '-' }}</span>
                                 @if ($invoice)
                                     <a href="{{ route('pages.finance.invoices.show', $invoice) }}"
-                                        class="font-semibold text-brand-600 hover:underline">{{ $invoice->invoice_number }}</a>
+                                        class="block mt-1 text-xs font-semibold text-brand-600 hover:underline break-words">{{ $invoice->invoice_number }}</a>
                                 @else
-                                    <span class="text-slate-500">Tanpa invoice</span>
+                                    <span class="block mt-1 text-xs text-slate-500">Tanpa invoice</span>
                                 @endif
+                                <span class="block text-xs text-slate-500 break-words">{{ $log->subscription?->name ?? '-' }}</span>
                             </td>
 
-                            <td class="px-6 py-4 text-slate-500">{{ $log->subscription?->name ?? '-' }}</td>
-                            <td class="px-6 py-4 text-slate-700">{{ $log->label() }}</td>
-                            <td class="px-6 py-4 text-slate-500 font-mono text-right">
-                                {{ $log->scheduled_for?->translatedFormat('d M Y') ?? '-' }}</td>
-                            <td class="px-6 py-4 text-slate-500">{{ $log->recipient ?: '-' }}</td>
+                            <td class="px-3 py-3 text-slate-700">
+                                <span class="block">{{ $log->label() }}</span>
+                                <span class="block text-xs text-slate-500 font-mono mt-1 whitespace-nowrap">{{ $log->scheduled_for?->locale('id')->translatedFormat('d M Y') ?? '-' }}</span>
+                            </td>
+                            <td class="px-3 py-3 text-xs text-slate-500 break-words">{{ $log->recipient ?: '-' }}</td>
 
-                            <td class="px-6 py-4">
+                            <td class="px-3 py-3 whitespace-nowrap">
                                 @if ($log->wasSent())
                                     <x-badge color="emerald">Terkirim</x-badge>
                                 @elseif ($log->status === \App\Models\FinanceReminderLog::FAILED)
@@ -99,13 +95,13 @@
                                 @endif
                             </td>
 
-                            <td class="px-6 py-4 text-slate-500 font-mono text-right">
+                            <td class="px-3 py-3 text-slate-500 font-mono text-right whitespace-nowrap">
                                 {{ $log->attempts }}/{{ \App\Models\FinanceReminderLog::MAX_ATTEMPTS }}</td>
                             {{-- Read in the billing timezone and labelled with it. The
                                  column is stored in UTC and is not touched here. --}}
-                            <td class="px-6 py-4 text-slate-500 whitespace-nowrap font-mono text-right">
+                            <td class="px-3 py-3 text-slate-500 whitespace-nowrap font-mono text-right">
                                 {{ $log->sentAtForDisplay() ?? '-' }}</td>
-                            <td class="px-6 py-4">
+                            <td class="px-3 py-3 whitespace-nowrap">
                                 @if ($log->canRetry())
                                     <form method="POST" action="{{ route('pages.finance.reminders.retry', $log) }}">
                                         @csrf

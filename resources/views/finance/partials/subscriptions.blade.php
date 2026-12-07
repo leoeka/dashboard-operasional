@@ -57,50 +57,49 @@
         <x-empty-state icon="bx-repost" title="Belum ada langganan"
             description="Tambahkan layanan berulang seperti hosting, domain, maintenance atau SEO agar invoice dan reminder-nya berjalan otomatis." />
     @else
-        <p class="px-6 py-3 text-xs text-slate-600 border-b border-slate-100 bg-slate-50">
+        <p class="px-3 py-3 text-xs text-slate-600 border-b border-slate-100 bg-slate-50">
             Pembayaran ditangani di luar sistem, jadi periode bergulir mengikuti tanggal, bukan
             mengikuti pembayaran. Selama langganan aktif dan belum melewati tanggal berakhir,
             invoice dan reminder terus berjalan sendiri; tidak ada yang perlu digeser tiap periode.
         </p>
-        <div class="overflow-x-auto">
-            <table class="w-full text-sm min-w-[980px]">
+        <div class="overflow-x-auto lg:overflow-x-visible">
+            <table class="w-full text-sm">
                 <thead>
                     <tr class="text-left text-xs text-slate-600 bg-slate-50 border-b border-slate-100">
-                        <th class="px-6 py-3 font-semibold">Client</th>
-                        <th class="px-6 py-3 font-semibold">Layanan</th>
-                        <th class="px-6 py-3 font-semibold">Siklus</th>
-                        <th class="px-6 py-3 font-semibold text-right">Nominal</th>
-                        <th class="px-6 py-3 font-semibold text-right">Perpanjangan</th>
-                        <th class="px-6 py-3 font-semibold">Pengingat</th>
-                        <th class="px-6 py-3 font-semibold">Status</th>
-                        <th class="px-6 py-3 font-semibold text-right">Aksi</th>
+                        <th class="px-3 py-3 font-semibold">Klien / Layanan</th>
+                        <th class="px-3 py-3 font-semibold">Siklus / Nominal</th>
+                        <th class="px-3 py-3 font-semibold text-right whitespace-nowrap">Perpanjangan</th>
+                        <th class="px-3 py-3 font-semibold whitespace-nowrap">Pengingat</th>
+                        <th class="px-3 py-3 font-semibold whitespace-nowrap">Status</th>
+                        <th class="px-3 py-3 font-semibold text-right whitespace-nowrap">Aksi</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
                     @foreach ($subscriptions as $s)
                         <tr class="hover:bg-slate-50">
-                            <td class="px-6 py-4 text-slate-700">{{ $s->client?->company_name ?? '-' }}</td>
-                            <td class="px-6 py-4">
-                                <p class="text-slate-700">{{ $s->name }}</p>
+                            <td class="px-3 py-3 text-slate-700 min-w-0">
+                                <p class="font-medium">{{ $s->client?->company_name ?? '-' }}</p>
+                                <p class="text-xs text-slate-700 mt-1">{{ $s->name }}</p>
                                 <p class="text-xs text-slate-500">
                                     {{ ucfirst($s->service_type) }}@if ($s->project)
                                         · {{ $s->project->name }}
                                     @endif
                                 </p>
                             </td>
-                            <td class="px-6 py-4 text-slate-500">{{ $s->isYearly() ? 'Tahunan' : 'Bulanan' }}</td>
-                            <td class="px-6 py-4 text-slate-700 font-mono text-right">Rp{{ number_format((float) $s->amount, 0, ',', '.') }}
+                            <td class="px-3 py-3 text-slate-700">
+                                <p class="text-xs text-slate-500">{{ $s->isYearly() ? 'Tahunan' : 'Bulanan' }}</p>
+                                <p class="font-mono text-right whitespace-nowrap">Rp{{ number_format((float) $s->amount, 0, ',', '.') }}</p>
                             </td>
-                            <td class="px-6 py-4 font-mono text-right">
-                                <p class="text-slate-600">{{ $s->next_renewal_date->translatedFormat('d M Y') }}</p>
+                            <td class="px-3 py-3 font-mono text-right whitespace-nowrap">
+                                <p class="text-slate-600 whitespace-nowrap">{{ $s->next_renewal_date->locale('id')->translatedFormat('d M Y') }}</p>
                                 @if ($s->status === 'active')
                                     <x-badge :color="$s->countdown_tone" class="mt-1 inline-block">{{ $s->countdown }}</x-badge>
                                 @endif
                                 @if ($s->ends_on)
-                                    <p class="text-xs text-slate-500 mt-1">Berakhir {{ $s->ends_on->translatedFormat('d M Y') }}</p>
+                                    <p class="text-xs text-slate-500 mt-1">Berakhir {{ $s->ends_on->locale('id')->translatedFormat('d M Y') }}</p>
                                 @endif
                             </td>
-                            <td class="px-6 py-4">
+                            <td class="px-3 py-3">
                                 {{-- Only the reminder is a per-subscription choice; an
                                      invoice always follows the calendar. Spelled out
                                      rather than a code, so the colour is not the only
@@ -111,7 +110,7 @@
                                     <span class="text-xs px-2 py-1 rounded-md bg-slate-100 text-slate-600">Mati</span>
                                 @endif
                             </td>
-                            <td class="px-6 py-4">
+                            <td class="px-3 py-3 whitespace-nowrap">
                                 @php
                                     $tone = match ($s->status) {
                                         'active' => 'emerald',
@@ -128,7 +127,7 @@
                                 @endphp
                                 <x-badge :color="$tone">{{ $statusLabel }}</x-badge>
                             </td>
-                            <td class="px-6 py-4">
+                            <td class="px-3 py-3 whitespace-nowrap">
                                 <div class="flex items-center justify-end gap-3 text-slate-500">
                                     <a href="{{ route('pages.finance.subscriptions.edit', $s) }}"
                                         class="hover:text-brand-600 inline-flex items-center justify-center w-11 h-11 rounded-lg hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500" title="Edit" aria-label="Edit">

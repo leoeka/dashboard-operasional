@@ -35,7 +35,7 @@
     </div>
 
     <h1>Operational Report</h1>
-    <p class="sub">Generated on {{ now()->translatedFormat('d M Y, H:i') }}</p>
+    <p class="sub">Generated on {{ now()->locale('id')->translatedFormat('d M Y, H:i') }}</p>
 
     <h2>Project Summary</h2>
     <table>

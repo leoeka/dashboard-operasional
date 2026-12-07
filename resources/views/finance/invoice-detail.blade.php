@@ -84,22 +84,22 @@
                 <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm border-t border-slate-100 pt-4">
                     <div>
                         <p class="text-xs text-slate-500 mb-1">Tanggal Terbit</p>
-                        <p class="text-slate-700 font-mono">{{ $invoice->issue_date?->translatedFormat('d M Y') ?? '-' }}</p>
+                        <p class="text-slate-700 font-mono">{{ $invoice->issue_date?->locale('id')->translatedFormat('d M Y') ?? '-' }}</p>
                     </div>
                     <div>
                         <p class="text-xs text-slate-500 mb-1">Jatuh Tempo</p>
-                        <p class="text-slate-700 font-mono">{{ $invoice->due_date->translatedFormat('d M Y') }}</p>
+                        <p class="text-slate-700 font-mono">{{ $invoice->due_date->locale('id')->translatedFormat('d M Y') }}</p>
                     </div>
                     <div>
                         <p class="text-xs text-slate-500 mb-1">Dibayar Pada</p>
-                        <p class="text-slate-700 font-mono">{{ $invoice->paid_at?->translatedFormat('d M Y') ?? '-' }}</p>
+                        <p class="text-slate-700 font-mono">{{ $invoice->paid_at?->locale('id')->translatedFormat('d M Y') ?? '-' }}</p>
                     </div>
                     <div>
                         <p class="text-xs text-slate-500 mb-1">Periode Layanan</p>
                         <p class="text-slate-700 font-mono">
                             @if ($invoice->billing_period_start && $invoice->billing_period_end)
-                                {{ $invoice->billing_period_start->translatedFormat('d M Y') }} –
-                                {{ $invoice->billing_period_end->translatedFormat('d M Y') }}
+                                {{ $invoice->billing_period_start->locale('id')->translatedFormat('d M Y') }} –
+                                {{ $invoice->billing_period_end->locale('id')->translatedFormat('d M Y') }}
                             @else
                                 -
                             @endif
@@ -272,7 +272,7 @@
                         <div class="flex justify-between gap-3">
                             <dt class="text-slate-500">Perpanjangan Berikutnya</dt>
                             <dd class="text-slate-600 font-mono">
-                                {{ $invoice->subscription->next_renewal_date?->translatedFormat('d M Y') ?? '-' }}
+                                {{ $invoice->subscription->next_renewal_date?->locale('id')->translatedFormat('d M Y') ?? '-' }}
                             </dd>
                         </div>
                         <div class="flex justify-between gap-3">
@@ -322,7 +322,7 @@
                                         <x-badge :color="$step['tone']">{{ $step['state_label'] }}</x-badge>
                                     </div>
                                     <p class="text-xs text-slate-500 mt-1 font-mono">
-                                        {{ $step['due_on']->translatedFormat('d M Y') }}
+                                        {{ $step['due_on']->locale('id')->translatedFormat('d M Y') }}
                                     </p>
 
                                     @if ($step['log']?->recipient)

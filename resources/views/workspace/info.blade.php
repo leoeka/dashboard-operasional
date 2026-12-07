@@ -5,11 +5,12 @@
         </span>
         <div class="min-w-0 flex-1">
             <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Klien & Proyek</p>
-            <p class="font-bold text-slate-900 text-base truncate mt-0.5">{{ $project->name }}</p>
-            <p class="text-sm text-slate-600 truncate">{{ $project->client_name ?? '-' }}</p>
+            <p class="font-bold text-slate-900 text-base break-words mt-0.5">{{ $project->name }}</p>
+            <p class="text-sm text-slate-600 break-words">{{ $project->client_name ?? '-' }}</p>
         </div>
         <div class="flex items-center gap-2 flex-shrink-0">
-            <x-badge :color="$project->statusColor()">{{ $project->statusLabel() }}</x-badge>
+            @php $projectStatusColor = ['request' => 'amber', 'in_progress' => 'blue', 'completed' => 'emerald'][$project->status] ?? 'slate'; @endphp
+            <x-badge :color="$projectStatusColor">{{ $project->statusLabel() }}</x-badge>
         </div>
     </div>
 
@@ -20,7 +21,7 @@
         </div>
         <div>
             <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">Tanggal Dibuat</p>
-            <p class="font-semibold text-slate-700 font-mono">{{ $project->created_at->translatedFormat('d M Y') }}
+            <p class="font-semibold text-slate-700 font-mono">{{ $project->created_at->locale('id')->translatedFormat('d M Y') }}
             </p>
         </div>
     </div>

@@ -1,6 +1,6 @@
 @props(['title'])
 
-<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6">
+<div class="flex flex-wrap items-start justify-between gap-3 mb-6">
     <div class="min-w-0">
         <h1 class="text-2xl font-bold text-slate-900 tracking-tight">{{ $title }}</h1>
         @isset($subtitle)
@@ -9,6 +9,6 @@
     </div>
 
     @isset($actions)
-        <div>{{ $actions }}</div>
+        <div class="flex flex-wrap gap-2 shrink-0">{{ $actions }}</div>
     @endisset
 </div>

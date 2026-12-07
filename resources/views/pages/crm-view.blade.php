@@ -73,7 +73,7 @@
                     Kontak: <span class="font-medium text-slate-800">{{ $client->contact_name ?: '-' }}</span>
                 </p>
                 <p class="text-xs text-slate-500 mt-1">
-                    Terdaftar sejak <span class="font-mono">{{ $client->created_at?->format('d M Y') ?: '-' }}</span>
+                    Terdaftar sejak <span class="font-mono">{{ $client->created_at?->locale('id')->translatedFormat('d M Y') ?: '-' }}</span>
                 </p>
             </div>
         </div>
@@ -236,11 +236,12 @@
                             </td>
                             <td class="px-6 py-4">
                                 <span class="text-xs font-mono text-slate-600">
-                                    {{ $project->created_at?->format('d M Y') ?: '-' }}
+                                    {{ $project->created_at?->locale('id')->translatedFormat('d M Y') ?: '-' }}
                                 </span>
                             </td>
                             <td class="px-6 py-4">
-                                <x-badge :color="$project->statusColor()">{{ $project->statusLabel() }}</x-badge>
+                                @php $projectStatusColor = ['request' => 'amber', 'in_progress' => 'blue', 'completed' => 'emerald'][$project->status] ?? 'slate'; @endphp
+                                <x-badge :color="$projectStatusColor">{{ $project->statusLabel() }}</x-badge>
                             </td>
                             <td class="px-6 py-4 text-right">
                                 <a href="{{ route('pages.projects.show', $project) }}"
@@ -319,7 +320,7 @@
                             </td>
                             <td class="px-6 py-4">
                                 <p class="text-xs font-mono text-slate-800">
-                                    {{ $sub->next_renewal_date?->format('d M Y') ?: '-' }}
+                                    {{ $sub->next_renewal_date?->locale('id')->translatedFormat('d M Y') ?: '-' }}
                                 </p>
                                 @if ($sub->days_until !== null)
                                     <p class="text-xs font-mono mt-0.5 {{ $sub->days_until < 0 ? 'text-red-700 font-semibold' : ($sub->days_until <= 7 ? 'text-amber-700 font-semibold' : 'text-slate-500') }}">
@@ -399,7 +400,7 @@
                                 @endif
                             </td>
                             <td class="px-6 py-4 font-mono text-xs text-slate-600">
-                                {{ $inv->due_date?->format('d M Y') ?: '-' }}
+                                {{ $inv->due_date?->locale('id')->translatedFormat('d M Y') ?: '-' }}
                             </td>
                             <td class="px-6 py-4 font-mono font-semibold text-slate-900">
                                 Rp {{ number_format($inv->amount, 0, ',', '.') }}

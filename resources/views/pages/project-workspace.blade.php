@@ -122,6 +122,8 @@
 
             $pagespeed = $seo['pagespeed'] ?? null;
 
+            $competitorPagespeed = $seo['competitor_pagespeed'] ?? null;
+
             $searchConsole = $seo['search_console'] ?? null;
 
             $ga4 = $seo['google_analytics'] ?? null;
@@ -132,7 +134,7 @@
 
                 $tracks['mockup'] = [
 
-                    'label' => 'Mockup',
+                    'label' => 'Mockup Website',
 
                     'icon' => 'bx-palette',
 
@@ -142,7 +144,7 @@
 
                             'key' => 'tinjau',
 
-                            'label' => 'Tinjau mockup',
+                            'label' => 'Mockup Website',
 
                             'done' => $mockupSet->count() === 3 && $mockupSet->every(
 
@@ -191,49 +193,34 @@
                     'steps' => [
 
                         [
-
-                            'key' => 'kebutuhan',
-
+                            'key' => 'teknis',
                             'label' => 'Technical & On-Page Checklist',
-
-                            'done' => (bool) $resolvedUrl,
-
-                            'views' => ['workspace.seo-requirements'],
-
+                            'done' => false,
+                            'views' => ['workspace.seo-geo'],
                         ],
-
                         [
-
                             'key' => 'analisis',
-
                             'label' => 'Peringkat Kata Kunci',
-
                             'done' => (bool) $aiRecommendations,
-
                             'views' => ['workspace.seo-analysis'],
-
                         ],
-
                         [
-
                             'key' => 'performa',
-
-                            'label' => 'Rekomendasi Perbaikan',
-
+                            'label' => 'Performa (PageSpeed)',
                             'done' => (bool) $pagespeed,
-
-                            'views' => ['workspace.seo-pagespeed', 'workspace.seo-geo'],
-
+                            'views' => ['workspace.seo-pagespeed', 'workspace.seo-competitor-pagespeed'],
                         ],
-
                         [
-
                             'key' => 'traffic',
-
                             'label' => 'Laporan Traffic',
-
-                            'done' => (bool) ($searchConsole ?: $ga4),
+                            'done' => (bool) ($searchConsole ?: $ga4 ?: ($seo['semrush_report'] ?? null)),
                             'views' => ['workspace.seo-search-console', 'workspace.seo-ga4', 'workspace.seo-analysis-report'],
+                        ],
+                        [
+                            'key' => 'kebutuhan',
+                            'label' => 'Kebutuhan SEO',
+                            'done' => (bool) $resolvedUrl,
+                            'views' => ['workspace.seo-requirements'],
                         ],
 
                     ],
@@ -289,92 +276,54 @@
                     description="Jalur kerja muncul otomatis mengikuti layanan yang dicentang pada project." />
 
             </x-card>
-
         @else
 
         <script>
-
             function workspaceRail(stageKeys, initial) {
-
                 return {
-
                     stageKeys: stageKeys,
-
                     track: initial.track,
-
                     step: initial.step,
-
                     railOpen: (function() {
-
                         const saved = localStorage.getItem('siteflow_workspace_rail_open');
-
-                        return saved !== null ? saved === 'true' : true;
-
+                        return saved !== null ? saved === 'true' : window.matchMedia('(min-width: 1536px)').matches;
                     })(),
-
                     toggleRail() {
-
                         this.railOpen = !this.railOpen;
-
                         localStorage.setItem('siteflow_workspace_rail_open', this.railOpen);
-
                     },
-
                     showTrack(key) {
-
                         this.track = key;
-
                         history.replaceState(null, '', '#' + this.step[key]);
-
                     },
-
                     show(track, key) {
-
                         this.track = track;
-
                         this.step[track] = key;
-
                         history.replaceState(null, '', '#' + key);
-
                     },
-
                     init() {
-
                         const hash = location.hash.slice(1);
-
                         if (!hash) {
-
                             return;
-
                         }
-
                         for (const track of Object.keys(this.stageKeys)) {
-
                             if (this.stageKeys[track].includes(hash)) {
-
                                 this.track = track;
-
                                 this.step[track] = hash;
-
                             }
-
                         }
-
                     },
-
                 };
-
             }
-
         </script>
 
         <div x-data="workspaceRail(@js($stageKeys), @js(['track' => $initialTrack, 'step' => $initialStep]))"
 
             class="flex flex-col lg:flex-row gap-6 items-start">
 
-            {{-- REL: identitas project + jalur + daftar tahap (bisa disembunyikan / diciutkan) --}}
+            {{-- Info klien tetap di sisi kiri; tab utama tersedia di atas panel kerja. --}}
 
-            <aside class="w-full lg:w-[260px] flex-shrink-0 transition-all duration-200"
+            <aside class="w-full lg:w-64 flex-shrink-0 transition-all duration-200"
 
                 x-show="railOpen"
 
@@ -394,7 +343,7 @@
 
                 <div class="mb-3 flex items-center justify-between gap-2">
 
-                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-600">Info & Navigasi</span>
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-600">Info Klien</span>
 
                     <button type="button"
 
@@ -418,82 +367,6 @@
 
                     @include('workspace.info')
 
-                    <x-card padding="p-3">
-
-                        <div class="space-y-1">
-
-                            @foreach ($tracks as $trackKey => $track)
-
-                                <button type="button" @click="showTrack('{{ $trackKey }}')"
-
-                                    :class="track === '{{ $trackKey }}' ? 'bg-brand-50 text-brand-700 font-semibold' :
-
-                                        'text-slate-700 hover:bg-slate-50'"
-
-                                    :aria-current="track === '{{ $trackKey }}' ? 'true' : null"
-
-                                    class="min-h-11 w-full inline-flex items-center gap-2 px-3 rounded-md text-sm text-left transition">
-
-                                    <i class='bx {{ $track['icon'] ?? 'bx-line-chart' }} shrink-0'
-
-                                        aria-hidden="true"></i>
-
-                                    <span>{{ $track['label'] }}</span>
-
-                                </button>
-
-                            @endforeach
-
-                        </div>
-
-                        <div class="mt-2 border-t border-slate-100 pt-2">
-
-                            @foreach ($tracks as $trackKey => $track)
-
-                                <div x-show="track === '{{ $trackKey }}'" class="space-y-1">
-
-                                    @foreach ($track['steps'] as $stage)
-
-                                        <button type="button"
-
-                                            @click="show('{{ $trackKey }}', '{{ $stage['key'] }}')"
-
-                                            :class="track === '{{ $trackKey }}' && step['{{ $trackKey }}'] === '{{ $stage['key'] }}' ?
-
-                                                'bg-brand-50 text-brand-700 font-semibold' : 'text-slate-700 hover:bg-slate-50'"
-
-                                            :aria-current="track === '{{ $trackKey }}' && step['{{ $trackKey }}'] === '{{ $stage['key'] }}' ?
-
-                                                'page' : null"
-
-                                            class="min-h-11 w-full inline-flex items-center gap-2 px-3 rounded-md text-sm text-left transition">
-
-                                            @if ($stage['done'])
-
-                                                <i class='bx bx-check-circle text-emerald-600 shrink-0'
-
-                                                    aria-hidden="true"></i>
-
-                                            @else
-
-                                                <i class='bx bx-circle text-slate-600 shrink-0' aria-hidden="true"></i>
-
-                                            @endif
-
-                                            <span>{{ $stage['label'] }}</span>
-
-                                        </button>
-
-                                    @endforeach
-
-                                </div>
-
-                            @endforeach
-
-                        </div>
-
-                    </x-card>
-
                 </div>
 
             </aside>
@@ -501,6 +374,22 @@
             {{-- PANEL: kartu milik tahap yang dipilih (fleksibel mengambil sisa lebar ruang) --}}
 
             <div class="flex-1 min-w-0 w-full">
+                <div class="mb-4 flex flex-wrap gap-2" role="tablist" aria-label="Navigasi Workspace">
+                    @foreach ($tracks as $trackKey => $track)
+                        @foreach ($track['steps'] as $stage)
+                            <button type="button"
+                                @click="show('{{ $trackKey }}', '{{ $stage['key'] }}')"
+                                :class="track === '{{ $trackKey }}' && step['{{ $trackKey }}'] === '{{ $stage['key'] }}' ? 'bg-brand-600 text-white shadow-sm' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'"
+                                :aria-current="track === '{{ $trackKey }}' && step['{{ $trackKey }}'] === '{{ $stage['key'] }}' ? 'page' : null"
+                                class="min-h-10 rounded-full px-4 py-2 text-xs font-semibold transition">
+                                @if ($stage['done'])
+                                    <i class='bx bx-check-circle mr-1' aria-hidden="true"></i>
+                                @endif
+                                {{ $stage['label'] }}
+                            </button>
+                        @endforeach
+                    @endforeach
+                </div>
                 {{-- Tombol Download Report (PDF) hanya untuk jalur SEO --}}
                 @if ($project && ($project->wants_seo || $project->wants_backlink))
                     <div x-show="track === 'seo'" x-cloak class="grid grid-cols-2 xl:grid-cols-4 gap-3 mb-4">
@@ -523,13 +412,6 @@
                             </x-card>
                         @endforeach
                     </div>
-                    <div x-show="track === 'seo'" x-cloak class="mb-4 flex flex-wrap gap-2">
-                        @foreach ($tracks['seo']['steps'] as $stage)
-                            <button type="button" @click="show('seo', '{{ $stage['key'] }}')"
-                                :class="step['seo'] === '{{ $stage['key'] }}' ? 'bg-brand-600 text-white shadow-sm' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'"
-                                class="min-h-10 rounded-full px-4 py-2 text-xs font-semibold transition">{{ $stage['label'] }}</button>
-                        @endforeach
-                    </div>
                     <div x-show="track === 'seo'" x-cloak class="mb-4 flex items-center justify-end">
                         <a href="{{ route('pages.projects.seo-backlink.report.download', $project) }}"
                             class="min-h-11 inline-flex items-center gap-2 text-xs font-semibold text-brand-600 hover:text-brand-700 border border-slate-300 hover:bg-brand-50 px-3 py-2 rounded-md transition shadow-xs">
@@ -550,7 +432,7 @@
 
                         <i class='bx bx-sidebar text-base text-brand-600' aria-hidden="true"></i>
 
-                        <span>Tampilkan Info & Navigasi Project</span>
+                        <span>Tampilkan Info Klien</span>
 
                         <span class="text-slate-600 font-normal">({{ $project->name }})</span>
 

@@ -8,11 +8,11 @@
         <x-slot:actions>
             <div class="flex flex-wrap gap-2">
                 <a href="{{ route('pages.finance.subscriptions.create') }}"
-                    class="min-h-11 bg-brand-600 text-white text-sm px-4 py-2 rounded-xl hover:bg-brand-700 transition inline-flex items-center gap-2">
+                    class="min-h-11 whitespace-nowrap bg-brand-600 text-white text-sm px-4 py-2 rounded-xl hover:bg-brand-700 transition inline-flex items-center gap-2">
                     <i class='bx bx-plus'></i> Langganan Baru
                 </a>
                 <a href="{{ route('pages.reports') }}"
-                    class="min-h-11 bg-white border border-slate-200 text-slate-700 text-sm px-4 py-2 rounded-xl hover:bg-slate-50 transition inline-flex items-center gap-2">
+                    class="min-h-11 whitespace-nowrap bg-white border border-slate-200 text-slate-700 text-sm px-4 py-2 rounded-xl hover:bg-slate-50 transition inline-flex items-center gap-2">
                     <i class='bx bx-file'></i> Laporan
                 </a>
             </div>

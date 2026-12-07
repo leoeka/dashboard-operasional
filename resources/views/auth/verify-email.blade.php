@@ -2,11 +2,11 @@
 @section('title', 'Verifikasi Email')
 
 @section('content')
-    <div class="max-w-sm w-full bg-white rounded-xl border border-slate-200 overflow-hidden">
+    <div class="max-w-sm w-full bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xl overflow-hidden">
 
-        <div class="bg-brand-600 p-6 text-center">
-            <h1 class="text-2xl font-bold text-white">Verifikasi email Anda</h1>
-            <p class="text-xs font-semibold text-white mt-1">Klik tautan di email yang baru kami kirim</p>
+        <div class="p-6 pb-0">
+            <h1 class="text-2xl font-bold text-slate-900 dark:text-slate-100">Verifikasi email Anda</h1>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Klik tautan di email yang baru kami kirim</p>
         </div>
 
         <div class="p-6 space-y-4">

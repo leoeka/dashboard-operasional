@@ -50,7 +50,7 @@
                             <td class="px-6 py-4 text-slate-700 font-mono text-right">Rp{{ number_format((float) $s->amount, 0, ',', '.') }}
                             </td>
                             <td class="px-6 py-4 text-slate-500 font-mono text-right">
-                                {{ $s->next_renewal_date->translatedFormat('d M Y') }}</td>
+                                {{ $s->next_renewal_date->locale('id')->translatedFormat('d M Y') }}</td>
                             <td class="px-6 py-4 text-right">
                                 <x-badge :color="$row['tone']">{{ $row['countdown'] }}</x-badge>
                             </td>

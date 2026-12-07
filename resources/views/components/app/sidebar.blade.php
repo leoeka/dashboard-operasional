@@ -24,9 +24,13 @@
                 <div class="space-y-1">
                     @foreach ($items as $item)
                         @php
-                            $isActive = request()->routeIs(...($item['active'] ?? [$item['route']]));
+                            $isCompetitorMenu = ($item['badge'] ?? null) === 'research';
+                            $isCompetitorView = request('view') === 'kompetitor';
+                            $isActive = $isCompetitorMenu
+                                ? $isCompetitorView
+                                : (request()->routeIs(...($item['active'] ?? [$item['route']])) && !(($item['route'] ?? null) === 'pages.projects' && $isCompetitorView));
                         @endphp
-                        <a href="{{ ($item['badge'] ?? null) === 'research' && !empty($navigationBadges['seo_project_id']) ? route('pages.project-workspace', ['project' => $navigationBadges['seo_project_id']]) . '#analisis' : route($item['route']) }}" @click="sidebarOpen = false"
+                        <a href="{{ $isCompetitorMenu ? route('pages.projects', ['view' => 'kompetitor']) : route($item['route']) }}" @click="sidebarOpen = false"
                             @if ($isActive) aria-current="page" @endif
                             class="flex items-center justify-between gap-3 px-3 min-h-11 rounded-lg text-sm transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-500 {{ $isActive ? 'nav-active' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900' }}">
                             <span class="flex items-center gap-3 min-w-0">

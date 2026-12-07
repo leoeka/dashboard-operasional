@@ -33,7 +33,16 @@ class ProjectController extends Controller
             ->paginate(10)
             ->withQueryString();
 
-        return view('projects.index', compact('projects'));
+        $seoProjects = collect();
+        if ($request->query('view') === 'kompetitor') {
+            $seoProjects = Project::query()
+                ->where(fn ($query) => $query->where('wants_seo', true)->orWhere('wants_backlink', true))
+                ->with('client')
+                ->latest()
+                ->get();
+        }
+
+        return view('projects.index', compact('projects', 'seoProjects'));
     }
 
     public function show(Project $project)

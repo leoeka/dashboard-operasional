@@ -3,18 +3,18 @@
 
 @section('content')
 
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+    <div class="flex flex-wrap items-start justify-between gap-3 mb-6">
         <div>
             <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">Ringkasan Operasional Agensi</h1>
             <p class="text-sm text-slate-500 mt-0.5">Pantau performa klien, progres proyek Web &amp; SEO, serta arus kas PT. Exito Bali Digital.</p>
         </div>
-        <div class="flex flex-wrap items-center gap-2">
+        <div class="flex flex-wrap gap-2 shrink-0">
             <a href="{{ route('pages.seo-analysis') }}"
-                class="inline-flex items-center gap-2 min-h-10 px-3.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:border-purple-300 hover:bg-purple-50/50 transition dark:bg-slate-900 dark:border-slate-800 dark:text-slate-100">
+            class="inline-flex items-center gap-2 min-h-10 px-3.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:border-purple-300 hover:bg-purple-50/50 transition whitespace-nowrap dark:bg-slate-900 dark:border-slate-800 dark:text-slate-100">
                 <i class='bx bx-check-shield text-base text-purple-600' aria-hidden="true"></i> Audit SEO Klien
             </a>
             <a href="{{ route('pages.project-workspace') }}"
-                class="inline-flex items-center gap-2 min-h-10 px-3.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:border-amber-300 hover:bg-amber-50/50 transition dark:bg-slate-900 dark:border-slate-800 dark:text-slate-100">
+                class="inline-flex items-center gap-2 min-h-10 px-3.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:border-amber-300 hover:bg-amber-50/50 transition whitespace-nowrap dark:bg-slate-900 dark:border-slate-800 dark:text-slate-100">
                 <i class='bx bx-target-lock text-base text-amber-600' aria-hidden="true"></i> Riset Kompetitor
             </a>
         </div>
@@ -95,8 +95,8 @@
     <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
         <x-card class="p-5">
             <div class="flex items-center justify-between">
-                <span class="text-xs font-medium text-slate-500">Total Pemasukan Lunas</span>
-                <span class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center"><i class='bx bx-money text-lg' aria-hidden="true"></i></span>
+                <span class="text-sm leading-snug min-w-0 flex-1 font-medium text-slate-500">Total Pemasukan Lunas</span>
+                <span class="w-9 h-9 shrink-0 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center"><i class='bx bx-money text-lg' aria-hidden="true"></i></span>
             </div>
             <p class="text-2xl font-bold text-slate-900 mt-3">Rp {{ number_format((float) $paidRevenue, 0, ',', '.') }}</p>
             <div class="flex items-center gap-1.5 mt-2 text-xs">
@@ -111,8 +111,8 @@
 
         <x-card class="p-5">
             <div class="flex items-center justify-between">
-                <span class="text-xs font-medium text-slate-500">Total Klien Aktif</span>
-                <span class="w-9 h-9 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center"><i class='bx bx-briefcase text-lg' aria-hidden="true"></i></span>
+                <span class="text-sm leading-snug min-w-0 flex-1 font-medium text-slate-500">Total Klien Aktif</span>
+                <span class="w-9 h-9 shrink-0 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center"><i class='bx bx-briefcase text-lg' aria-hidden="true"></i></span>
             </div>
             <p class="text-2xl font-bold text-slate-900 mt-3">{{ $activeClientCount }} Klien</p>
             <div class="flex items-center gap-2 mt-2 text-xs text-slate-500">
@@ -123,8 +123,8 @@
 
         <x-card class="p-5">
             <div class="flex items-center justify-between">
-                <span class="text-xs font-medium text-slate-500">Rata-rata Skor SEO Klien</span>
-                <span class="w-9 h-9 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center"><i class='bx bx-tachometer text-lg' aria-hidden="true"></i></span>
+                <span class="text-sm leading-snug min-w-0 flex-1 font-medium text-slate-500">Rata-rata Skor SEO Klien</span>
+                <span class="w-9 h-9 shrink-0 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center"><i class='bx bx-tachometer text-lg' aria-hidden="true"></i></span>
             </div>
             <p class="text-2xl font-bold text-slate-900 mt-3">{{ $averageSeoScore ?? '—' }} <span class="text-sm font-normal text-slate-400">/ 100</span></p>
             <p class="text-xs mt-2 text-slate-400">{{ $averageSeoScore !== null ? 'Berdasarkan hasil analisa tersimpan' : 'Belum ada data analisa tersimpan' }}</p>
@@ -132,11 +132,11 @@
 
         <x-card class="p-5">
             <div class="flex items-center justify-between">
-                <span class="text-xs font-medium text-slate-500">Tagihan Menunggu (DP/Unpaid)</span>
-                <span class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center"><i class='bx bx-time-five text-lg' aria-hidden="true"></i></span>
+                <span class="text-sm leading-snug min-w-0 flex-1 font-medium text-slate-500">Tagihan Menunggu (DP/Unpaid)</span>
+                <span class="w-9 h-9 shrink-0 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center"><i class='bx bx-time-five text-lg' aria-hidden="true"></i></span>
             </div>
             <p class="text-2xl font-bold text-slate-900 mt-3">Rp {{ number_format((float) $pendingInvoiceAmount, 0, ',', '.') }}</p>
-            <div class="flex items-center gap-1.5 mt-2 text-xs"><span class="text-amber-600 font-semibold">{{ $pendingInvoiceCount }} Invoice</span><span class="text-slate-400">menunggu pelunasan</span></div>
+            <p class="mt-2 text-xs"><span class="text-amber-600 font-semibold">{{ $pendingInvoiceCount }} Invoice</span> <span class="text-slate-400">menunggu pelunasan</span></p>
         </x-card>
     </div>
 
@@ -321,7 +321,8 @@
                                     <p class="text-xs text-slate-600 mt-0.5 truncate">{{ $project->client_name }} &middot; {{ $project->serviceTypeLabel() }}</p>
                                 </div>
                             </div>
-                            <x-badge :color="$project->statusColor()">{{ $project->statusLabel() }}</x-badge>
+                            @php $projectStatusColor = ['request' => 'amber', 'in_progress' => 'blue', 'completed' => 'emerald'][$project->status] ?? 'slate'; @endphp
+                            <x-badge :color="$projectStatusColor">{{ $project->statusLabel() }}</x-badge>
                         </a>
                     @endforeach
                 </div>

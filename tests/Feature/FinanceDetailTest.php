@@ -136,8 +136,8 @@ it('shows a renewal invoice with its subscription and billing period', function 
         // The period the invoice covers, not just its due date. Formatted
         // through Carbon so the assertion follows the app locale rather than
         // pinning one.
-        ->assertSee($invoice->billing_period_start->translatedFormat('d M Y'))
-        ->assertSee($invoice->billing_period_end->translatedFormat('d M Y'));
+        ->assertSee($invoice->billing_period_start->locale('id')->translatedFormat('d M Y'))
+        ->assertSee($invoice->billing_period_end->locale('id')->translatedFormat('d M Y'));
 });
 
 it('prefers the billing contact over the general one', function () {

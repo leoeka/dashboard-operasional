@@ -160,10 +160,10 @@
                                  operator editing a subscription still needs to see where it stands. --}}
                             <p class="text-xs text-slate-600 sm:col-span-2">
                                 Periode berjalan dibuka
-                                <span class="font-mono">{{ $subscription->next_renewal_date?->translatedFormat('d M Y') ?? '-' }}</span>
+                                <span class="font-mono">{{ $subscription->next_renewal_date?->locale('id')->translatedFormat('d M Y') ?? '-' }}</span>
                                 @if ($subscription->ends_on)
                                     · masa langganan sampai
-                                    <span class="font-mono">{{ $subscription->ends_on->translatedFormat('d M Y') }}</span>
+                                    <span class="font-mono">{{ $subscription->ends_on->locale('id')->translatedFormat('d M Y') }}</span>
                                 @endif
                             </p>
                         @endif
