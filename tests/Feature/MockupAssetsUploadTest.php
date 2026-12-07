@@ -25,6 +25,7 @@ test('it stores client logo and asset files into mockup_assets upon request orde
         'phone' => '081234567890',
         'project_name' => 'Website Profil Mitra',
         'service_type' => ['website'],
+        'website_category' => 'corporate',
         'website_type' => 'Company',
         'user_story' => 'Website korporat modern untuk PT Mitra Sejahtera.',
         'website_features' => 'Halaman Utama, Tentang Kami, Layanan, Kontak',

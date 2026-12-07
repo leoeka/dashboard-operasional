@@ -59,6 +59,7 @@ class requestOrderController extends Controller
                 'name' => $projectName,
                 'client_name' => $client->contact_name,
                 'type' => $validated['website_type'] ?? null,
+                'website_category' => $wantsWebsite ? ($validated['website_category'] ?? null) : null,
                 'status' => 'request',
                 'wants_seo' => $wantsSeo,
                 'wants_backlink' => $wantsBacklink,

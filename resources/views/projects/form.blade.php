@@ -115,13 +115,56 @@
 
             {{-- PANEL WEBSITE — isinya sama dengan bagian website di form Request. --}}
             <div class="service-section border border-slate-200 rounded-md p-4" id="section-website" style="display:none;">
-                <h3 class="text-base font-semibold text-slate-800 mb-3">Website Project Requirements</h3>
+                <h3 class="text-base font-semibold text-slate-800 mb-3">Kebutuhan Proyek Website</h3>
                 <div class="space-y-3">
-                    <div>
-                        <label for="websiteType" class="text-xs font-semibold text-slate-600 block mb-1">Website Type <span
-                                class="text-red-700">*</span></label>
-                        <input type="text" id="websiteType" name="type" value="{{ old('type', $project->type) }}"
-                            class="{{ $control }} conditional-required">
+                    {{-- Kategori resmi dari config/website_categories.php. Jenis website lama
+                         yang diketik bebas tetap ditampilkan sebagai pilihan "(data lama)". --}}
+                    @php
+                        $websiteCategories = config('website_categories', []);
+                        $currentCategory = old('website_category', $project->website_category ?? '');
+                        $currentType = old('type', $project->type ?? '');
+                    @endphp
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3"
+                        x-data="{
+                            types: @js(collect($websiteCategories)->map(fn ($category) => $category['types'])),
+                            category: @js($currentCategory),
+                            type: @js($currentType),
+                            legacyType: @js($currentType),
+                            options() {
+                                const list = [...(this.types[this.category] || [])];
+                                if (this.legacyType && !list.includes(this.legacyType)) list.push(this.legacyType);
+                                return list;
+                            },
+                        }">
+                        <div>
+                            <label for="websiteCategory" class="text-xs font-semibold text-slate-600 block mb-1">Kategori Website <span
+                                    class="text-red-700">*</span></label>
+                            <select id="websiteCategory" name="website_category" x-model="category"
+                                class="{{ $control }} conditional-required">
+                                <option value="">-- Pilih Kategori --</option>
+                                @foreach ($websiteCategories as $categoryKey => $category)
+                                    <option value="{{ $categoryKey }}" @selected($currentCategory === $categoryKey)>{{ $category['label'] }}</option>
+                                @endforeach
+                            </select>
+                            @error('website_category')
+                                <p class="text-xs text-red-700 mt-1">{{ $message }}</p>
+                            @enderror
+                        </div>
+                        <div>
+                            <label for="websiteType" class="text-xs font-semibold text-slate-600 block mb-1">Jenis Website <span
+                                    class="text-red-700">*</span></label>
+                            <select id="websiteType" name="type" x-model="type"
+                                class="{{ $control }} conditional-required">
+                                <option value="">-- Pilih Jenis Website --</option>
+                                <template x-for="option in options()" :key="option">
+                                    <option :value="option" :selected="option === type"
+                                        x-text="option === legacyType && !(types[category] || []).includes(option) ? option + ' (data lama)' : option"></option>
+                                </template>
+                            </select>
+                            @error('type')
+                                <p class="text-xs text-red-700 mt-1">{{ $message }}</p>
+                            @enderror
+                        </div>
                     </div>
                     <div>
                         <label for="userStory" class="text-xs font-semibold text-slate-600 block mb-1">Main Goal of This

@@ -89,6 +89,7 @@ it('creates the client and project through the CRM request workflow', function (
             'website_features' => 'Beranda, produk, kontak.',
             'has_client_assets' => '1',
             'target_market' => 'Perusahaan lokal.',
+            'website_category' => 'corporate',
             'website_type' => 'Company Profile',
         ])
         ->assertRedirect();

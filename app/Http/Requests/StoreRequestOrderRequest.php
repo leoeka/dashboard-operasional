@@ -78,6 +78,7 @@ class StoreRequestOrderRequest extends FormRequest
             'has_client_assets' => [Rule::requiredIf($wantsWebsite), 'nullable', 'boolean'],
             'client_asset_files' => ['nullable', 'array'],
             'client_asset_files.*' => ['file', 'max:20480'],
+            'website_category' => [Rule::requiredIf($wantsWebsite), 'nullable', Rule::in(array_keys(config('website_categories', [])))],
             'website_type' => [Rule::requiredIf($wantsWebsite), 'nullable', 'string', 'max:255'],
             'target_market' => ['nullable', 'string'],
             'design_reference_type' => ['nullable', Rule::in(['none', 'image', 'zip', 'url'])],

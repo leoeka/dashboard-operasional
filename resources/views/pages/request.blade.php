@@ -133,12 +133,45 @@
             <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 shadow-sm service-section" id="section-website" style="display:none;">
                 <h3 class="flex items-center gap-3 text-base font-semibold text-slate-900 dark:text-slate-100 mb-5"><span class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-600 text-sm text-white">3</span>Kebutuhan Proyek Website</h3>
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div class="md:col-span-2">
-                        <label for="website_type" class="block text-sm font-semibold text-slate-800 dark:text-slate-200">Jenis Website <span
-                                class="text-red-700">*</span></label>
-                        <input type="text" id="website_type" name="website_type" value="{{ old('website_type') }}"
-                            placeholder="Contoh: company profile, toko online, atau landing page"
-                            class="mt-1 block w-full min-h-11 border border-slate-500 rounded-md p-2 focus:ring-brand-500 focus:border-brand-500 conditional-required">
+                    {{-- Kategori resmi dari config/website_categories.php; jenis website mengikuti kategori. --}}
+                    @php
+                        $websiteCategories = config('website_categories', []);
+                    @endphp
+                    <div class="md:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-4"
+                        x-data="{
+                            types: @js(collect($websiteCategories)->map(fn ($category) => $category['types'])),
+                            category: @js(old('website_category', '')),
+                            type: @js(old('website_type', '')),
+                        }">
+                        <div>
+                            <label for="website_category" class="block text-sm font-semibold text-slate-800 dark:text-slate-200">Kategori Website <span
+                                    class="text-red-700">*</span></label>
+                            <select id="website_category" name="website_category" x-model="category" @change="type = ''"
+                                class="mt-1 block w-full min-h-11 border border-slate-500 rounded-md p-2 focus:ring-brand-500 focus:border-brand-500 conditional-required">
+                                <option value="">-- Pilih Kategori --</option>
+                                @foreach ($websiteCategories as $categoryKey => $category)
+                                    <option value="{{ $categoryKey }}" @selected(old('website_category') === $categoryKey)>{{ $category['label'] }}</option>
+                                @endforeach
+                            </select>
+                            @error('website_category')
+                                <p class="text-xs text-red-700 mt-1">{{ $message }}</p>
+                            @enderror
+                        </div>
+                        <div>
+                            <label for="website_type" class="block text-sm font-semibold text-slate-800 dark:text-slate-200">Jenis Website <span
+                                    class="text-red-700">*</span></label>
+                            <select id="website_type" name="website_type" x-model="type" :disabled="!category"
+                                class="mt-1 block w-full min-h-11 border border-slate-500 rounded-md p-2 focus:ring-brand-500 focus:border-brand-500 disabled:opacity-60 conditional-required">
+                                <option value="">-- Pilih Jenis Website --</option>
+                                <template x-for="option in (types[category] || [])" :key="option">
+                                    <option :value="option" x-text="option" :selected="option === type"></option>
+                                </template>
+                            </select>
+                            <p x-show="!category" class="text-xs text-slate-500 mt-1">Pilih kategori dulu.</p>
+                            @error('website_type')
+                                <p class="text-xs text-red-700 mt-1">{{ $message }}</p>
+                            @enderror
+                        </div>
                     </div>
 
                     <div class="md:col-span-2">

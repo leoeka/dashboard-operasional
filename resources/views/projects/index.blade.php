@@ -33,7 +33,7 @@
     <x-card padding="p-4" class="mb-4">
         <div class="flex flex-wrap gap-2 mb-4">
             @foreach (['' => 'Semua Jenis Proyek', 'request' => 'Request', 'in_progress' => 'In Progress', 'completed' => 'Selesai'] as $filterStatus => $filterLabel)
-                <a href="{{ route('pages.projects', array_filter(['status' => $filterStatus, 'search' => request('search')])) }}"
+                <a href="{{ route('pages.projects', array_filter(['status' => $filterStatus, 'search' => request('search'), 'category' => request('category')])) }}"
                     class="inline-flex min-h-9 items-center px-3 rounded-full text-xs font-semibold transition {{ request('status', '') === $filterStatus ? 'bg-brand-600 text-white' : 'bg-slate-50 text-slate-600 hover:bg-brand-50' }}">{{ $filterLabel }}</a>
             @endforeach
         </div>
@@ -44,6 +44,13 @@
                     placeholder="Cari nama proyek atau klien..."
                     class="bg-transparent outline-none text-sm w-full min-h-11 text-slate-600">
             </div>
+            <select name="category" onchange="this.form.submit()" aria-label="Filter kategori website"
+                class="min-h-11 bg-slate-50 text-slate-600 text-sm rounded-md px-3 py-2 outline-none">
+                <option value="">Semua Kategori</option>
+                @foreach (config('website_categories', []) as $categoryKey => $category)
+                    <option value="{{ $categoryKey }}" @selected(request('category') === $categoryKey)>{{ $category['label'] }}</option>
+                @endforeach
+            </select>
             <select name="status" onchange="this.form.submit()"
                 class="min-h-11 bg-slate-50 text-slate-600 text-sm rounded-md px-3 py-2 outline-none">
                 <option value="">Semua Status</option>
@@ -64,6 +71,18 @@
                 </div>
                 <a href="{{ route('pages.projects.show', $project) }}" class="font-bold text-slate-900 hover:text-brand-600">{{ $project->name }}</a>
                 <p class="text-xs text-slate-500 mt-1"><i class='bx bx-buildings mr-1'></i>{{ $project->client_name }} · {{ $project->serviceTypeLabel() }}</p>
+                @if ($project->websiteCategoryLabel())
+                    <a href="{{ route('pages.projects', array_filter(['category' => $project->website_category, 'status' => request('status')])) }}"
+                        class="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-600 hover:text-brand-700">
+                        <i class='bx {{ $project->websiteCategoryIcon() }} text-sm' aria-hidden="true"></i>
+                        {{ $project->websiteCategoryLabel() }}@if ($project->type) · {{ $project->type }}@endif
+                    </a>
+                @elseif (in_array('website', $project->serviceTypes(), true))
+                    <a href="{{ route('pages.projects.edit', $project) }}"
+                        class="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-amber-50 px-2.5 py-1 text-xs font-medium text-amber-700 hover:underline">
+                        <i class='bx bx-error-circle text-sm' aria-hidden="true"></i> Kategori belum diisi
+                    </a>
+                @endif
                 <div class="mt-5">
                     <div class="flex items-center justify-between text-xs text-slate-500 mb-2"><span>Status pengerjaan</span><strong class="text-slate-700">{{ ['request' => 'Permintaan', 'in_progress' => 'Dalam Proses', 'completed' => 'Selesai'][$project->status] ?? $project->statusLabel() }}</strong></div>
                 </div>

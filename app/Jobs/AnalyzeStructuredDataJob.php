@@ -121,6 +121,11 @@ class AnalyzeStructuredDataJob implements ShouldQueue
             return true;
         }
 
+        $category = $this->project->website_category;
+        if ($category && config("website_categories.{$category}.local") === true) {
+            return true;
+        }
+
         $type = strtolower((string) ($this->project->type ?? ''));
         foreach (['shop', 'store', 'toko', 'restaurant', 'resto', 'cafe', 'kafe', 'clinic', 'klinik', 'salon', 'bengkel', 'hotel', 'gym'] as $needle) {
             if (str_contains($type, $needle)) {

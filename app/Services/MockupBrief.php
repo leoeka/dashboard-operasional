@@ -96,7 +96,7 @@ class MockupBrief
     public static function dataProyek(Project $project): array
     {
         $baris = [
-            'Proyek: ' . $project->name . ' (jenis: ' . ($project->type ?: 'website') . ')',
+            'Proyek: ' . $project->name . ' (' . ($project->websiteCategoryLabel() ? 'kategori: ' . $project->websiteCategoryLabel() . ', ' : '') . 'jenis: ' . ($project->type ?: 'website') . ')',
             'Klien: ' . $project->client_name,
         ];
 

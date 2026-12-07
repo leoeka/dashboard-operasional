@@ -29,6 +29,7 @@ class ProjectController extends Controller
                     ->orWhere('client_name', 'like', "%{$request->search}%");
             })
             ->when($request->status, fn($q) => $q->where('status', $request->status))
+            ->when($request->category, fn($q) => $q->where('website_category', $request->category))
             ->latest()
             ->paginate(10)
             ->withQueryString();

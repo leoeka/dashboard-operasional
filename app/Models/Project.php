@@ -65,6 +65,7 @@ class Project extends Model
         'name',
         'client_name',
         'type',
+        'website_category',
         'website_features',
         'has_client_assets',
         'website_name',
@@ -239,6 +240,24 @@ class Project extends Model
             $this->wants_seo ? 'seo' : null,
             $this->wants_backlink ? 'backlink' : null,
         ]));
+    }
+
+    /**
+     * Label kategori website resmi (config/website_categories.php), atau null
+     * untuk proyek lama yang belum diberi kategori.
+     */
+    public function websiteCategoryLabel(): ?string
+    {
+        if (! $this->website_category) {
+            return null;
+        }
+
+        return config("website_categories.{$this->website_category}.label");
+    }
+
+    public function websiteCategoryIcon(): string
+    {
+        return (string) config("website_categories.{$this->website_category}.icon", 'bx-globe');
     }
 
     public function serviceTypeLabel(): string

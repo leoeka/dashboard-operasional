@@ -16,6 +16,10 @@
 
     <div class="space-y-4 text-sm">
         <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">Kategori Website</p>
+            <p class="font-semibold text-slate-700">{{ $project->websiteCategoryLabel() ?? '-' }}</p>
+        </div>
+        <div>
             <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">Jenis Website</p>
             <p class="font-semibold text-slate-700">{{ $project->type ?? '-' }}</p>
         </div>

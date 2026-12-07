@@ -59,6 +59,8 @@ class UpdateProjectRequest extends FormRequest
 
             // Bagian website: wajib jika tile "Create Website" dicentang
             'type' => [Rule::requiredIf($wantsWebsite), 'nullable', 'string', 'max:255'],
+            // Opsional saat edit: proyek lama dibuat sebelum ada kategori resmi.
+            'website_category' => ['nullable', Rule::in(array_keys(config('website_categories', [])))],
             'user_story' => [Rule::requiredIf($wantsWebsite), 'nullable', 'string'],
             'target_market' => ['nullable', 'string'],
             'website_features' => [Rule::requiredIf($wantsWebsite), 'nullable', 'string'],
