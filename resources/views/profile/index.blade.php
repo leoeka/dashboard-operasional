@@ -4,7 +4,10 @@
 @section('content')
 
     <div class="flex items-center justify-between mb-6">
-        <h1 class="text-xl font-bold text-slate-800">Profile</h1>
+        <div>
+            <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Profil</h1>
+            <p class="text-sm text-slate-500 mt-0.5">Informasi akun dan preferensi profil Anda.</p>
+        </div>
 
         <form method="POST" action="{{ route('logout') }}">
             @csrf

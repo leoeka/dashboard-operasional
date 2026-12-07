@@ -12,6 +12,6 @@
     ];
 @endphp
 
-<span {{ $attributes->merge(['class' => 'text-xs px-2 py-1 rounded-md ' . ($colors[$color] ?? $colors['slate'])]) }}>
+<span {{ $attributes->merge(['class' => 'rounded-md px-2.5 py-1 text-xs font-semibold ' . ($colors[$color] ?? $colors['slate'])]) }}>
     {{ $slot }}
 </span>

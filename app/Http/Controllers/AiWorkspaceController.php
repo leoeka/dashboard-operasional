@@ -19,6 +19,7 @@ class AiWorkspaceController extends Controller
         $clientProposal = null;
         $wpBuild = null;
         $codexStatus = null;
+        $seoReport = null;
         if ($request->project) {
             $project = Project::find($request->project);
             if ($project && in_array('website', $project->serviceTypes())) {
@@ -34,9 +35,13 @@ class AiWorkspaceController extends Controller
                     $codexStatus['alive'] = $codexState->sedangDiproses($project);
                 }
             }
+
+            if ($project && ($project->wants_seo || $project->wants_backlink)) {
+                $seoReport = app(\App\Services\SeoSxoGeoReportService::class)->assemble($project);
+            }
         }
 
-        return view('pages.project-workspace', compact('projects', 'project', 'mockupSet', 'clientProposal', 'wpBuild', 'codexStatus'));
+        return view('pages.project-workspace', compact('projects', 'project', 'mockupSet', 'clientProposal', 'wpBuild', 'codexStatus', 'seoReport'));
     }
 
     public function proposalWorkshop(Request $request)

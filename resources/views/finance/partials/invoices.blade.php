@@ -25,7 +25,7 @@
 
         {{-- Sisi Kanan: Filter Status Pembayaran --}}
         <div class="sm:text-right">
-            <label class="block text-xs font-semibold text-slate-500 mb-1.5 uppercase tracking-wider">Status Pembayaran</label>
+            <label class="block text-xs font-semibold text-slate-500 mb-1.5 uppercase tracking-wider">Status Tagihan</label>
             <div class="inline-flex rounded-lg border border-slate-200 p-0.5 bg-slate-50">
                 @php
                     $activeStatus = request('status');
@@ -58,11 +58,9 @@
                     <tr class="text-left text-xs text-slate-600 bg-slate-50 border-b border-slate-100">
                         <th class="px-6 py-3 font-semibold">No. Invoice</th>
                         <th class="px-6 py-3 font-semibold">Client</th>
-                        <th class="px-6 py-3 font-semibold">Untuk</th>
-                        <th class="px-6 py-3 font-semibold">Jenis</th>
-                        <th class="px-6 py-3 font-semibold text-right">Terbit</th>
-                        <th class="px-6 py-3 font-semibold text-right">Jatuh Tempo</th>
-                        <th class="px-6 py-3 font-semibold text-right">Nominal</th>
+                        <th class="px-6 py-3 font-semibold">Kategori Jasa</th>
+                        <th class="px-6 py-3 font-semibold">Tanggal</th>
+                        <th class="px-6 py-3 font-semibold text-right">Nominal (IDR)</th>
                         <th class="px-6 py-3 font-semibold">Status</th>
                         <th class="px-6 py-3 font-semibold text-right">Aksi</th>
                     </tr>
@@ -73,12 +71,10 @@
                             <td class="px-6 py-4 font-semibold text-slate-700">{{ $invoice->invoice_number }}</td>
 
                             <td class="px-6 py-4 text-slate-600">
-                                {{ $invoice->billableClient()?->company_name ?? '-' }}
-                            </td>
-
-                            <td class="px-6 py-4">
+                                <span class="block font-semibold text-slate-800">{{ $invoice->billableClient()?->company_name ?? '-' }}</span>
+                                <span class="sr-only">{{ $invoice->typeLabel() }}</span>
                                 @if ($invoice->isRenewal())
-                                    <p class="text-slate-700">{{ $invoice->subscription?->name ?? 'Layanan' }}</p>
+                                    <p class="text-xs text-slate-500 mt-1">{{ $invoice->subscription?->name ?? 'Layanan' }}</p>
                                     @if ($invoice->billing_period_start && $invoice->billing_period_end)
                                         <p class="text-xs text-slate-500 font-mono">
                                             {{ $invoice->billing_period_start->translatedFormat('d M Y') }} –
@@ -86,29 +82,22 @@
                                         </p>
                                     @endif
                                 @else
-                                    <p class="text-slate-700">{{ $invoice->project?->name ?? '-' }}</p>
+                                    <p class="text-xs text-slate-500 mt-1">{{ $invoice->project?->name ?? '-' }}</p>
                                     <p class="text-xs text-slate-500">{{ $invoice->typeLabel() }}</p>
                                 @endif
                             </td>
 
                             <td class="px-6 py-4">
                                 @if ($invoice->isRenewal())
-                                    @if ($invoice->subscription?->billing_cycle === 'monthly')
-                                        <x-badge color="purple">Bulanan</x-badge>
-                                    @else
-                                        <x-badge color="blue">Tahunan</x-badge>
-                                    @endif
+                                    <x-badge color="purple">Langganan {{ $invoice->subscription?->service_type ?? 'SEO' }} <span class="sr-only">Perpanjangan</span></x-badge>
+                                @elseif ($invoice->project?->wants_seo)
+                                    <x-badge color="purple">Jasa SEO</x-badge>
                                 @else
-                                    <x-badge color="slate">Project</x-badge>
+                                    <x-badge color="blue">Pembuatan Web</x-badge>
                                 @endif
+                                <span class="block text-xs text-slate-400 mt-1">{{ $invoice->issue_date?->translatedFormat('d M Y') ?? '-' }} · Jatuh tempo {{ $invoice->due_date->translatedFormat('d M Y') }}</span>
                             </td>
-
-                            <td class="px-6 py-4 text-slate-500 font-mono text-right">
-                                {{ $invoice->issue_date?->translatedFormat('d M Y') ?? '-' }}
-                            </td>
-                            <td class="px-6 py-4 text-slate-500 font-mono text-right">{{ $invoice->due_date->translatedFormat('d M Y') }}
-                            </td>
-                            <td class="px-6 py-4 text-slate-700 font-mono text-right">
+                            <td class="px-6 py-4 text-slate-700 font-semibold font-mono text-right">
                                 Rp{{ number_format((float) $invoice->amount, 0, ',', '.') }}</td>
 
                             <td class="px-6 py-4">

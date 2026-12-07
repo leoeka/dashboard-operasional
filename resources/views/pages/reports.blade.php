@@ -1,9 +1,10 @@
 @extends('layouts.app')
-@section('title', 'Reports')
+@section('title', 'Laporan')
 
 @section('content')
 
-    <x-page-header title="Reports">
+    <x-page-header title="Laporan">
+        <x-slot:subtitle>Ringkasan kinerja proyek, klien, dan pemasukan.</x-slot:subtitle>
         <x-slot:actions>
             <div class="flex flex-col sm:flex-row gap-2">
                 <a href="{{ route('pages.reports.download') }}"

@@ -2,8 +2,8 @@
 @section('title', 'Request Order')
 
 @section('content')
-    <div class="max-w-4xl mx-auto bg-white p-4 sm:p-8 rounded-lg shadow-md">
-        <h2 class="text-2xl font-bold mb-6 text-slate-800">Add Client & New Draft Project</h2>
+    <div class="max-w-4xl mx-auto bg-white p-4 sm:p-8 rounded-2xl border border-slate-200 shadow-sm">
+        <h1 class="text-2xl font-bold mb-6 text-slate-900 tracking-tight">Tambah Klien &amp; Draft Proyek</h1>
 
         @if (session('error'))
             <div class="mb-4 p-4 bg-red-100 border border-red-400 text-red-700 rounded-md">

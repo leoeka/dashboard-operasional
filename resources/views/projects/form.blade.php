@@ -22,7 +22,7 @@
 
         <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-6">
             <div class="min-w-0">
-                <h2 class="text-2xl font-bold text-slate-800">Edit Project</h2>
+                <h2 class="text-2xl font-bold text-slate-900">Edit Proyek</h2>
                 <p class="text-sm text-slate-600 truncate">{{ $project->name }}</p>
             </div>
 

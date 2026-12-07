@@ -7,6 +7,7 @@ use App\Models\Client;
 use App\Models\FinanceSubscription;
 use App\Models\Invoice;
 use App\Services\Finance\FinanceCycle;
+use App\Services\SeoSxoGeoReportService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -214,7 +215,7 @@ class requestOrderController extends Controller
     {
         $search = $request->input('search');
 
-        $clients = Client::with(['projects'])
+        $clients = Client::with(['projects.seo'])
             ->when($search, function ($query, $search) {
                 return $query->where('company_name', 'like', "%{$search}%")
                     ->orWhere('contact_name', 'like', "%{$search}%")
@@ -224,6 +225,21 @@ class requestOrderController extends Controller
             ->latest()
             ->paginate(10)
             ->withQueryString();
+
+        $seoReports = app(SeoSxoGeoReportService::class);
+        $clients->getCollection()->each(function (Client $client) use ($seoReports): void {
+            $projects = $client->projects->sortByDesc('updated_at')->values();
+            $seoProject = $projects->first(fn ($project) => $project->wants_seo);
+            $domain = $client->website ?: $projects
+                ->map(fn ($project) => $project->seo_requirements['target_url'] ?? null)
+                ->first(fn ($url) => filled($url));
+
+            $client->setAttribute('ui_domain', $domain);
+            $client->setAttribute('ui_latest_seo_project_id', $seoProject?->id);
+            $client->setAttribute('ui_latest_seo_score', $seoProject
+                ? $seoReports->assemble($seoProject)['scores']['seo']['value']
+                : null);
+        });
 
         return view('pages.crm', compact('clients'));
     }

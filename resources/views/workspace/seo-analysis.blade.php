@@ -1,31 +1,29 @@
 {{-- KARTU ANALISIS AI — keyword & kompetitor otomatis --}}
 <x-card class="mb-6">
     <div class="flex items-center justify-between mb-1">
-        <h2 class="font-semibold text-slate-800">AI Analysis: Keyword & Competitor</h2>
+        <h2 class="font-semibold text-slate-800">Analisa Kata Kunci &amp; Kompetitor</h2>
         @if ($aiRecommendations)
             <span
                 class="inline-flex items-center gap-1 text-xs font-semibold px-2 py-1 rounded-md bg-emerald-100 text-emerald-700">
-                <i class='bx bx-check'></i> Analyzed
+                <i class='bx bx-check'></i> Selesai dianalisa
             </span>
         @endif
     </div>
-    <p class="text-xs text-slate-600 mb-4">Automatic keyword & competitor discovery via AI.</p>
+    <p class="text-xs text-slate-600 mb-4">Temuan kata kunci dan kompetitor otomatis berbantuan AI.</p>
 
     @if (!$resolvedUrl)
         <div class="text-sm text-amber-700 bg-amber-50 border-l-4 border-l-amber-700 rounded-md p-4">
-            The client's website URL has not been filled in. Fill it in first on the
+            URL website klien belum diisi. Lengkapi terlebih dahulu pada
             <a href="{{ route('pages.projects.edit', $project) }}"
-                class="underline font-semibold">Edit
-                Project page</a>
-            The analysis will run automatically once after the URL is saved, or it can be triggered
-            manually here afterward.
+                class="underline font-semibold">halaman Edit Proyek</a>.
+            Analisa akan berjalan otomatis setelah URL disimpan, atau dapat dijalankan ulang dari sini.
         </div>
     @else
         <div id="aiAnalysisBox" data-project-id="{{ $project->id }}">
             <div id="aiIdleState" class="{{ $aiRecommendations ? 'hidden' : '' }}">
                 <button type="button" id="btnStartAnalysis"
                     class="min-h-11 inline-flex items-center gap-2 bg-brand-600 text-white text-xs font-semibold px-4 py-2 rounded-md">
-                    <i class='bx bx-magic-wand'></i> Start AI Analysis
+                    <i class='bx bx-magic-wand'></i> Mulai Analisa AI
                 </button>
             </div>
 
@@ -41,14 +39,14 @@
             <div id="aiErrorState"
                 class="hidden text-sm text-red-700 bg-red-50 border-l-4 border-l-red-700 rounded-md p-4">
                 <p id="aiErrorMessage"></p>
-                <button type="button" id="btnRetryAnalysis"
-                    class="mt-2 text-xs font-semibold text-red-700 underline">Try again</button>
+                    <button type="button" id="btnRetryAnalysis"
+                    class="mt-2 text-xs font-semibold text-red-700 underline">Coba lagi</button>
             </div>
 
             @if ($aiRecommendations)
                 <button type="button" id="btnRerunAnalysis"
                     class="text-xs font-semibold text-brand-600 hover:text-brand-700">
-                    Re-run analysis
+                    Jalankan ulang analisa
                 </button>
             @endif
         </div>
@@ -172,11 +170,13 @@
                             $discoveredCompetitors->take(3)->values()->all();
                         $competitorPagespeed = $seo['competitor_pagespeed'] ?? null;
                     @endphp
-                    <div class="border-t border-slate-100 pt-4">
-                        <p class="text-xs text-slate-600 mb-2">Check up to 3 competitors to analyze:
+                    <div class="border-t border-slate-100 pt-4 grid grid-cols-1 xl:grid-cols-3 gap-4">
+                        <div class="xl:col-span-1 rounded-xl border border-slate-200 bg-slate-50 p-4">
+                        <h3 class="text-sm font-bold text-slate-800 mb-2">Analisa Kompetitor</h3>
+                        <p class="text-xs text-slate-600 mb-2">Pilih hingga 3 kompetitor untuk dianalisa:
                         </p>
 
-                        <form id="competitorSelectForm">
+                        <form id="competitorSelectForm" class="space-y-2">
                             @csrf
                             <ul class="text-sm space-y-1 mb-3">
                                 @foreach ($discoveredCompetitors as $url)
@@ -191,23 +191,23 @@
                             </ul>
 
                             <textarea name="manual_urls" rows="2"
-                                placeholder="Add manually, 1 URL per line: https://other-competitor-example.com/"
+                                placeholder="Tambahkan URL manual, satu per baris: https://domain-kompetitor.com/"
                                 class="min-h-11 w-full text-sm border border-slate-300 rounded-md px-3 py-2 mb-2"></textarea>
 
                             <button type="submit" id="btnSelectCompetitors"
                                 class="min-h-11 inline-flex items-center gap-2 bg-brand-600 text-white text-xs font-semibold px-4 py-2 rounded-md">
                                 <i class='bx bx-refresh'></i>
-                                {{ $competitorPagespeed ? 'Re-select & Analyze' : 'Select & Analyze These Competitors' }}
+                                {{ $competitorPagespeed ? 'Pilih Ulang & Analisa' : 'Pilih & Analisa Kompetitor' }}
                             </button>
                             <span id="compPagespeedSpinner"
-                                class="hidden text-xs text-slate-600 ml-2">Processing (can take
-                                1-2 minutes)...</span>
+                                class="hidden text-xs text-slate-600 ml-2">Sedang diproses (dapat memerlukan 1–2 menit)...</span>
                             <p id="competitorSelectError" class="hidden text-xs text-red-700 mt-2">
                             </p>
                         </form>
+                        </div>
 
                         @if ($competitorPagespeed)
-                            <div class="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-4">
+                            <div class="xl:col-span-2 grid grid-cols-1 sm:grid-cols-2 2xl:grid-cols-3 gap-3">
                                 @foreach ($competitorPagespeed as $comp)
                                     @php $compHost = parse_url($comp['url'], PHP_URL_HOST); @endphp
                                     <div class="text-center">
@@ -406,9 +406,8 @@
                             }));
                         })();
                     </script>
-                @else
-                    <p class="empty-note text-xs text-slate-600">No competitors found for this project
-                        yet.</p>
+                        @else
+                    <p class="xl:col-span-2 empty-note text-xs text-slate-600 rounded-xl border border-dashed border-slate-200 p-6">Belum ada kompetitor untuk proyek ini.</p>
                 @endif
             </div>
         @endif

@@ -73,6 +73,12 @@ class FinanceController extends Controller
     {
         $today = $this->clock->today()->toDateString();
         $in30 = $this->clock->today()->addDays(30)->toDateString();
+        $paidInvoices = Invoice::with(['project:id,wants_seo', 'subscription:id,service_type'])
+            ->where('status', 'paid')
+            ->get(['amount', 'project_id', 'billing_subscription_id']);
+        $isSeoInvoice = static fn (Invoice $invoice): bool => (bool) $invoice->project?->wants_seo
+            || $invoice->subscription?->service_type === 'seo';
+        $unpaidAmount = (float) Invoice::where('status', 'unpaid')->sum('amount');
 
         return [
             'total_clients' => Client::count(),
@@ -81,6 +87,10 @@ class FinanceController extends Controller
                 ->whereDate('next_renewal_date', '>=', $today)
                 ->whereDate('next_renewal_date', '<=', $in30)
                 ->count(),
+            'paid_revenue' => (float) $paidInvoices->sum('amount'),
+            'seo_revenue' => (float) $paidInvoices->filter($isSeoInvoice)->sum('amount'),
+            'web_revenue' => (float) $paidInvoices->reject($isSeoInvoice)->sum('amount'),
+            'pending_amount' => $unpaidAmount,
         ];
     }
 
@@ -101,6 +111,10 @@ class FinanceController extends Controller
                 'countdown' => $this->countdownLabel($days),
                 'tone' => $this->countdownTone($days),
             ]),
+            'invoices' => Invoice::with(['project:id,name,client_id', 'project.client:id,company_name', 'client:id,company_name', 'subscription:id,name,service_type,billing_cycle'])
+                ->latest()
+                ->paginate(15)
+                ->withQueryString(),
         ];
     }
 

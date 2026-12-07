@@ -5,7 +5,10 @@
 @section('content')
 
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-2">
-        <h1 class="text-2xl font-bold text-slate-800">Project Workspace</h1>
+        <div>
+            <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Workspace Proyek</h1>
+            <p class="text-sm text-slate-500 mt-0.5">Kelola mockup, SEO, dan hasil analisis proyek klien.</p>
+        </div>
     </div>
 
     @if (session('success'))
@@ -191,7 +194,7 @@
 
                             'key' => 'kebutuhan',
 
-                            'label' => 'Kebutuhan',
+                            'label' => 'Technical & On-Page Checklist',
 
                             'done' => (bool) $resolvedUrl,
 
@@ -203,7 +206,7 @@
 
                             'key' => 'analisis',
 
-                            'label' => 'Analisis AI',
+                            'label' => 'Peringkat Kata Kunci',
 
                             'done' => (bool) $aiRecommendations,
 
@@ -215,7 +218,7 @@
 
                             'key' => 'performa',
 
-                            'label' => 'Performa',
+                            'label' => 'Rekomendasi Perbaikan',
 
                             'done' => (bool) $pagespeed,
 
@@ -227,7 +230,7 @@
 
                             'key' => 'traffic',
 
-                            'label' => 'Laporan traffic',
+                            'label' => 'Laporan Traffic',
 
                             'done' => (bool) ($searchConsole ?: $ga4),
                             'views' => ['workspace.seo-search-console', 'workspace.seo-ga4', 'workspace.seo-analysis-report'],
@@ -500,6 +503,33 @@
             <div class="flex-1 min-w-0 w-full">
                 {{-- Tombol Download Report (PDF) hanya untuk jalur SEO --}}
                 @if ($project && ($project->wants_seo || $project->wants_backlink))
+                    <div x-show="track === 'seo'" x-cloak class="grid grid-cols-2 xl:grid-cols-4 gap-3 mb-4">
+                        @php
+                            $seoScore = $seoReport['scores']['seo']['value'] ?? null;
+                            $geoScore = $seoReport['scores']['geo']['value'] ?? null;
+                            $speedScore = $seoReport['pagespeed']['scores']['performance'] ?? null;
+                            $organicTraffic = data_get($project->seo_requirements, 'semrush_report.metrics.organic_traffic');
+                            $workspaceScoreCards = [
+                                ['Skor SEO Keseluruhan', $seoScore, 'text-emerald-600', '/ 100'],
+                                ['GEO / AEO Readiness', $geoScore, 'text-purple-600', '/ 100'],
+                                ['Core Web Vitals (Speed)', $speedScore, 'text-sky-600', '/ 100'],
+                                ['Estimasi Trafik Organik', is_numeric($organicTraffic) ? number_format((int) $organicTraffic, 0, ',', '.') : null, 'text-slate-900', 'kunjungan/bulan'],
+                            ];
+                        @endphp
+                        @foreach ($workspaceScoreCards as [$scoreLabel, $scoreValue, $scoreColor, $scoreSuffix])
+                            <x-card padding="p-4">
+                                <p class="text-xs text-slate-500">{{ $scoreLabel }}</p>
+                                <p class="mt-2 text-2xl font-bold {{ $scoreColor }}">{{ $scoreValue ?? '—' }} <span class="text-xs font-normal text-slate-400">{{ $scoreSuffix }}</span></p>
+                            </x-card>
+                        @endforeach
+                    </div>
+                    <div x-show="track === 'seo'" x-cloak class="mb-4 flex flex-wrap gap-2">
+                        @foreach ($tracks['seo']['steps'] as $stage)
+                            <button type="button" @click="show('seo', '{{ $stage['key'] }}')"
+                                :class="step['seo'] === '{{ $stage['key'] }}' ? 'bg-brand-600 text-white shadow-sm' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'"
+                                class="min-h-10 rounded-full px-4 py-2 text-xs font-semibold transition">{{ $stage['label'] }}</button>
+                        @endforeach
+                    </div>
                     <div x-show="track === 'seo'" x-cloak class="mb-4 flex items-center justify-end">
                         <a href="{{ route('pages.projects.seo-backlink.report.download', $project) }}"
                             class="min-h-11 inline-flex items-center gap-2 text-xs font-semibold text-brand-600 hover:text-brand-700 border border-slate-300 hover:bg-brand-50 px-3 py-2 rounded-md transition shadow-xs">

@@ -2,6 +2,10 @@
 
 namespace App\Providers;
 
+use App\Models\Client;
+use App\Models\Project;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -24,6 +28,14 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        View::composer('components.app.sidebar', function ($view): void {
+            $badges = Cache::remember('sidebar.navigation.badges.v2', now()->addMinutes(5), fn () => [
+                'client_count' => Client::count(),
+                'active_project_count' => Project::where('status', 'in_progress')->count(),
+                'seo_project_id' => Project::where('wants_seo', true)->latest('updated_at')->value('id'),
+            ]);
+
+            $view->with('navigationBadges', $badges);
+        });
     }
 }

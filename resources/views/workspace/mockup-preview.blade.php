@@ -21,18 +21,18 @@
         </a>
     </div>
 
-    <nav aria-label="Halaman mockup" class="border-b border-slate-200 bg-white overflow-x-auto">
+    <nav aria-label="Halaman mockup" class="mb-4 overflow-x-auto">
         <ul class="flex gap-1">
             @foreach ($pages as $slug => $page)
                 @php
                     $aktif = $slug === $current;
                     $kelasTab = $aktif
-                        ? 'border-brand-600 text-brand-700'
-                        : 'border-transparent text-slate-600 hover:border-slate-300 hover:text-slate-800';
+                        ? 'bg-white text-brand-700 shadow-sm'
+                        : 'text-slate-600 hover:text-slate-900';
                 @endphp
                 <li>
                     <a href="{{ route('pages.projects.mockup.preview-site', ['candidate' => $candidate, 'page' => $slug]) }}"
-                        class="min-h-11 inline-flex items-center border-b-2 px-3 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 {{ $kelasTab }}"
+                        class="min-h-11 inline-flex items-center rounded-lg px-4 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 {{ $kelasTab }}"
                         @if ($aktif) aria-current="page" @endif>
                         {{ $page['label'] }}
                     </a>

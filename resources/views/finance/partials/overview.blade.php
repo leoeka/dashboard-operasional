@@ -1,4 +1,12 @@
-{{-- The working view: what is about to need money collected for it. --}}
+<div class="mb-3 flex items-center justify-between gap-3">
+    <div>
+        <h2 class="text-base font-bold text-slate-900">Riwayat Invoice Klien</h2>
+        <p class="text-xs text-slate-500 mt-1">Daftar invoice dan status tagihan klien.</p>
+    </div>
+</div>
+@include('finance.partials.invoices')
+
+{{-- Informasi perpanjangan tetap tersedia di bawah riwayat invoice. --}}
 <x-card padding="p-0">
     <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between gap-3">
         <div>

@@ -21,7 +21,12 @@ class SeoUrlAnalysisController extends Controller
 {
     public function create()
     {
-        return view('pages.seo-analysis');
+        $seoProjects = Project::with('client')
+            ->where('wants_seo', true)
+            ->latest('updated_at')
+            ->get();
+
+        return view('pages.seo-analysis', compact('seoProjects'));
     }
 
     public function analyze(Request $request)

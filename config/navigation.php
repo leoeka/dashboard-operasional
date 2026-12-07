@@ -7,17 +7,22 @@ return [
     /*
      * Menu samping aplikasi. Ditambah halaman = tambah satu baris di sini,
      * tidak lagi menyunting layouts/app.blade.php.
+     *
+     * - group  : judul kelompok menu di sidebar (urutan kelompok mengikuti urutan baris pertama).
+     * - route  : nama route tujuan (tidak boleh diubah tanpa mengubah routes/web.php).
+     * - active : pola nama route yang membuat menu ini menyala (opsional, default = route).
      */
 
     'menu' => [
-        ['label' => 'Dashboard', 'route' => 'dashboard', 'icon' => 'bx-grid-alt'],
-        ['label' => 'CRM', 'route' => 'pages.crm', 'icon' => 'bx-group'],
-        ['label' => 'Project', 'route' => 'pages.projects', 'icon' => 'bx-briefcase'],
-        ['label' => 'Request Order', 'route' => 'pages.request', 'icon' => 'bx-list-plus'],
-        ['label' => 'Analisa SEO', 'route' => 'pages.seo-analysis', 'icon' => 'bx-search-alt'],
-        ['label' => 'Workspace', 'route' => 'pages.project-workspace', 'icon' => 'bx-cube'],
-        ['label' => 'Finance', 'route' => 'pages.finance', 'icon' => 'bx-wallet'],
-        ['label' => 'Reports', 'route' => 'pages.reports', 'icon' => 'bx-bar-chart-alt-2'],
+        ['group' => 'Ringkasan', 'label' => 'Dashboard Utama', 'route' => 'dashboard', 'icon' => 'bx-grid-alt'],
+
+        ['group' => 'Klien & Produksi', 'label' => 'Clients & CRM', 'route' => 'pages.crm', 'icon' => 'bx-group', 'active' => ['pages.crm', 'pages.crm-view'], 'badge' => 'clients'],
+        ['group' => 'Klien & Produksi', 'label' => 'Proyek Web & SEO', 'route' => 'pages.projects', 'icon' => 'bx-briefcase', 'active' => ['pages.projects', 'pages.projects.*', 'pages.project-workspace', 'pages.workshop'], 'badge' => 'active_projects'],
+
+        ['group' => 'Project', 'label' => 'Project SEO Exito', 'route' => 'pages.seo-analysis', 'icon' => 'bx-check-shield', 'active' => ['pages.seo-analysis', 'pages.seo-analysis.*'], 'badge' => 'seo_dot'],
+        ['group' => 'Project', 'label' => 'Analisa Kompetitor', 'route' => 'pages.project-workspace', 'icon' => 'bx-target-lock', 'active' => ['__never__'], 'badge' => 'research'],
+
+        ['group' => 'Keuangan Agensi', 'label' => 'Finance & Pemasukan', 'route' => 'pages.finance', 'icon' => 'bx-wallet', 'active' => ['pages.finance', 'pages.finance.*']],
     ],
 
 ];

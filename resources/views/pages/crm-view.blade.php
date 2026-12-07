@@ -10,6 +10,10 @@
     }
 @endphp
 
+<x-page-header title="Clients & CRM">
+    <x-slot:subtitle>Detail klien, proyek, layanan berlangganan, dan tagihan.</x-slot:subtitle>
+</x-page-header>
+
 {{-- Navigasi & Action Bar --}}
 <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
     <div class="flex items-center gap-3">
@@ -153,7 +157,7 @@
 
 {{-- Kartu Ringkasan Statistik --}}
 <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
-    <div class="bg-white border border-slate-200 rounded-xl p-5 flex items-center justify-between">
+    <div class="bg-white border border-slate-200 rounded-2xl p-5 flex items-center justify-between">
         <div>
             <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Project</p>
             <p class="text-2xl font-bold font-mono text-slate-900 mt-1">{{ $client->projects->count() }}</p>
@@ -164,7 +168,7 @@
         </div>
     </div>
 
-    <div class="bg-white border border-slate-200 rounded-xl p-5 flex items-center justify-between">
+    <div class="bg-white border border-slate-200 rounded-2xl p-5 flex items-center justify-between">
         <div>
             <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Langganan Aktif</p>
             <p class="text-2xl font-bold font-mono text-slate-900 mt-1">{{ $subscriptions->where('status', 'active')->count() }}</p>
@@ -175,7 +179,7 @@
         </div>
     </div>
 
-    <div class="bg-white border border-slate-200 rounded-xl p-5 flex items-center justify-between">
+    <div class="bg-white border border-slate-200 rounded-2xl p-5 flex items-center justify-between">
         <div>
             <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Tagihan Terbuka</p>
             <p class="text-2xl font-bold font-mono text-slate-900 mt-1">{{ $invoices->where('status', 'unpaid')->count() }}</p>
@@ -228,7 +232,7 @@
                                 @endif
                             </td>
                             <td class="px-6 py-4">
-                                <span class="text-xs text-slate-600">{{ $project->serviceTypeLabel() }}</span>
+                                <x-badge color="blue">{{ $project->serviceTypeLabel() }}</x-badge>
                             </td>
                             <td class="px-6 py-4">
                                 <span class="text-xs font-mono text-slate-600">
