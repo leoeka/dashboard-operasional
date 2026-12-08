@@ -36,6 +36,7 @@ Route::middleware(['auth'])->group(function () {
 
     Route::get('/seo-analysis', [SeoUrlAnalysisController::class, 'create'])->name('pages.seo-analysis');
     Route::post('/seo-analysis', [SeoUrlAnalysisController::class, 'analyze'])->name('pages.seo-analysis.analyze');
+    Route::post('/projects/{project}/pindah-ke-kompetitor', [SeoUrlAnalysisController::class, 'moveToCompetitor'])->name('pages.projects.move-to-competitor');
 
     // 2. Route Dynamic Parameter (Taruh Paling Bawah)
     Route::get('/clients/{client}', [RequestOrderController::class, 'clientView'])->name('pages.crm-view');

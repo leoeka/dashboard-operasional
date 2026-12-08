@@ -41,6 +41,28 @@
         </div>
     @endif
 
+    @if ($project && ($moveTargets ?? collect())->isNotEmpty() && !($viewingRun ?? null))
+        <details class="mb-4 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-600">
+            <summary class="cursor-pointer font-semibold text-slate-700">Ini sebenarnya website kompetitor? Pindahkan ke Riset Kompetitor</summary>
+            <form method="POST" action="{{ route('pages.projects.move-to-competitor', $project) }}" class="mt-3 flex flex-col sm:flex-row sm:items-end gap-3">
+                @csrf
+                <label class="flex-1 min-w-0">
+                    <span class="block text-xs font-semibold text-slate-600 mb-1">Kompetitor dari klien</span>
+                    <select name="competitor_for_client_id" required class="w-full min-h-11 rounded-md border border-slate-300 bg-white px-3 text-sm">
+                        <option value="">-- Pilih klien Exito --</option>
+                        @foreach ($moveTargets as $target)
+                            <option value="{{ $target->id }}">{{ $target->company_name }}</option>
+                        @endforeach
+                    </select>
+                </label>
+                <button type="submit" class="shrink-0 inline-flex items-center justify-center min-h-11 px-4 rounded-lg bg-amber-500 text-white text-sm font-semibold hover:bg-amber-600 transition">
+                    <i class='bx bx-transfer-alt mr-1.5' aria-hidden="true"></i> Pindahkan
+                </button>
+            </form>
+            <p class="mt-2 text-xs text-slate-500">Hasil analisa dan riwayatnya ikut pindah. Data klien yang otomatis terbentuk dari URL ini dihapus dari Clients &amp; CRM bila tidak dipakai di proyek, langganan, atau invoice lain.</p>
+        </details>
+    @endif
+
     @if ($project && ($viewingRun ?? null))
         <div class="mb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-2xl border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-800">
             <p class="flex items-start gap-2">

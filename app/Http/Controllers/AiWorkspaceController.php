@@ -16,6 +16,7 @@ class AiWorkspaceController extends Controller
     {
         $projects = Project::clientWork()->latest()->get();
         $seoRuns = collect();
+        $moveTargets = collect();
         $viewingRun = null;
         $seoProgress = null;
         $project = null;
@@ -46,10 +47,18 @@ class AiWorkspaceController extends Controller
                 // ?run=ID menampilkan hasil analisa lama (hanya dibaca, tidak disimpan).
                 $viewingRun = $history->applyRun($project, $request->query('run'));
                 $seoReport = app(\App\Services\SeoSxoGeoReportService::class)->assemble($project);
+
+                // Analisa yang terlanjur dibuat sebagai klien bisa dipindah ke riset kompetitor.
+                if (!$project->isCompetitorResearch() && !in_array('website', $project->serviceTypes(), true)) {
+                    $moveTargets = \App\Models\Client::query()
+                        ->when($project->client_id, fn ($q, $id) => $q->whereKeyNot($id))
+                        ->orderBy('company_name')
+                        ->get(['id', 'company_name']);
+                }
             }
         }
 
-        return view('pages.project-workspace', compact('projects', 'project', 'mockupSet', 'clientProposal', 'wpBuild', 'codexStatus', 'seoReport', 'seoRuns', 'viewingRun', 'seoProgress'));
+        return view('pages.project-workspace', compact('projects', 'project', 'mockupSet', 'clientProposal', 'wpBuild', 'codexStatus', 'seoReport', 'seoRuns', 'viewingRun', 'seoProgress', 'moveTargets'));
     }
 
     public function proposalWorkshop(Request $request)

@@ -43,7 +43,11 @@ class ProjectController extends Controller
                 ->where(fn ($query) => $query->where('wants_seo', true)->orWhere('wants_backlink', true))
                 ->with('client')
                 ->latest()
-                ->get();
+                ->get()
+                // Hanya klien yang benar-benar sudah memilih kompetitor pembanding,
+                // supaya proyek klien tidak tampil seolah-olah kompetitor.
+                ->filter(fn (Project $project) => !empty($project->seo_requirements['selected_competitors'] ?? []))
+                ->values();
 
             $competitorProjects = Project::query()
                 ->competitorResearch()

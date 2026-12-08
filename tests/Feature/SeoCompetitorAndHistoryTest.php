@@ -222,3 +222,69 @@ it('highlights Analisa Kompetitor in the sidebar on a competitor workspace and s
         ->and($html)->toMatch('/<a [^>]*aria-current="page"[^>]*>(?:(?!<\/a>).)*Analisa Kompetitor/s')
         ->and($html)->not->toMatch('/<a [^>]*aria-current="page"[^>]*>(?:(?!<\/a>).)*Proyek Web &amp; SEO/s');
 });
+
+it('shows no Exito client project on the competitor page unless it has chosen competitors', function () {
+    $exito = exitoClientWithSeoProject();
+
+    $this->actingAs(User::factory()->create())
+        ->get(route('pages.projects', ['view' => 'kompetitor']))
+        ->assertOk()
+        ->assertDontSee('Exotic Wonders - Analisa SEO')
+        ->assertDontSee('Kompetitor Pembanding di Workspace Klien');
+
+    $exito->update(['seo_requirements' => array_merge($exito->seo_requirements, [
+        'selected_competitors' => ['https://www.balisafari.test/'],
+    ])]);
+
+    $this->get(route('pages.projects', ['view' => 'kompetitor']))
+        ->assertSee('Kompetitor Pembanding di Workspace Klien')
+        ->assertSee('balisafari.test')
+        ->assertDontSee('Exotic Wonders - Analisa SEO');
+});
+
+it('moves an analysis made as a client by mistake into competitor research', function () {
+    Queue::fake();
+    $exito = exitoClientWithSeoProject();
+    $user = User::factory()->create();
+
+    // Tim terlanjur menganalisa website pesaing sebagai "Klien Exito".
+    $this->actingAs($user)->post(route('pages.seo-analysis.analyze'), ['url' => 'balikomodo.test']);
+    $wrong = Project::clientWork()->where('client_name', 'like', 'Balikomodo%')->sole();
+    $autoClientId = $wrong->client_id;
+    expect($autoClientId)->not->toBeNull();
+
+    $this->get(route('pages.project-workspace', ['project' => $wrong->id]))
+        ->assertOk()
+        ->assertSee('Pindahkan ke Riset Kompetitor');
+
+    $this->post(route('pages.projects.move-to-competitor', $wrong), ['competitor_for_client_id' => $exito->client_id])
+        ->assertRedirect(route('pages.project-workspace', ['project' => $wrong->id]));
+
+    $moved = $wrong->fresh();
+    expect($moved->isCompetitorResearch())->toBeTrue()
+        ->and($moved->competitor_for_client_id)->toBe($exito->client_id)
+        ->and($moved->client_id)->toBeNull()
+        ->and($moved->name)->toBe('Balikomodo - Riset Kompetitor')
+        ->and($moved->seo_requirements['target_url'])->toBe('https://balikomodo.test')
+        ->and(Client::find($autoClientId))->toBeNull();
+
+    $this->get(route('pages.projects'))->assertDontSee('Balikomodo - ');
+    $this->get(route('pages.projects', ['view' => 'kompetitor']))
+        ->assertSee('Kompetitor dari Exotic Wonders')
+        ->assertSee('https://balikomodo.test');
+});
+
+it('refuses to move a project with a website service or one that is already competitor research', function () {
+    $exito = exitoClientWithSeoProject();
+    $other = Client::create(['company_name' => 'Lain', 'contact_name' => 'Lain']);
+    $this->actingAs(User::factory()->create());
+
+    $exito->forceFill(['type' => 'company_profile'])->save();
+    $this->post(route('pages.projects.move-to-competitor', $exito), ['competitor_for_client_id' => $other->id])
+        ->assertSessionHas('error');
+    expect($exito->fresh()->isCompetitorResearch())->toBeFalse();
+
+    $exito->forceFill(['type' => null, 'analysis_type' => 'competitor', 'competitor_for_client_id' => $other->id])->save();
+    $this->post(route('pages.projects.move-to-competitor', $exito), ['competitor_for_client_id' => $other->id])
+        ->assertNotFound();
+});

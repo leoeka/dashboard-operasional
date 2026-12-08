@@ -8,6 +8,7 @@ use App\Services\SeoAnalysisHistory;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
@@ -180,6 +181,61 @@ class SeoUrlAnalysisController extends Controller
         }
 
         return $url;
+    }
+
+    /**
+     * Memindahkan analisa yang terlanjur dibuat sebagai "Klien Exito" menjadi riset
+     * kompetitor. Klien otomatis yang ikut terbentuk dihapus bila tidak dipakai di
+     * proyek, langganan, atau invoice lain, sehingga tidak tercatat sebagai klien.
+     */
+    public function moveToCompetitor(Request $request, Project $project)
+    {
+        abort_if($project->isCompetitorResearch(), 404);
+
+        if (in_array('website', $project->serviceTypes(), true) || $project->invoices()->exists()) {
+            return back()->with('error', 'Proyek ini punya layanan website atau invoice, jadi tidak bisa dipindahkan ke riset kompetitor.');
+        }
+
+        $validated = $request->validate([
+            'competitor_for_client_id' => ['required', 'integer', 'exists:clients,id', Rule::notIn(array_filter([$project->client_id]))],
+        ], [
+            'competitor_for_client_id.required' => 'Pilih klien Exito yang menjadi pembanding kompetitor ini.',
+            'competitor_for_client_id.not_in' => 'Pilih klien Exito lain, bukan website ini sendiri.',
+        ]);
+
+        $removedClient = DB::transaction(function () use ($project, $validated) {
+            $oldClient = $project->client;
+            $host = $this->normalizedHost((string) ($project->seo_requirements['target_url'] ?? $project->client?->website ?? ''));
+            $label = $host !== '' ? $this->companyNameFromHost($host) : ($project->client_name ?: $project->name);
+
+            $project->update([
+                'analysis_type' => Project::ANALYSIS_COMPETITOR,
+                'competitor_for_client_id' => $validated['competitor_for_client_id'],
+                'client_id' => null,
+                'client_name' => $label,
+                'name' => $label . ' - Riset Kompetitor',
+            ]);
+
+            $unused = $oldClient
+                && !$oldClient->projects()->exists()
+                && !$oldClient->subscriptions()->exists()
+                && !$oldClient->invoices()->exists();
+
+            if ($unused) {
+                $oldClient->delete();
+            }
+
+            return $unused ? $oldClient->company_name : null;
+        });
+
+        Cache::forget('sidebar.navigation.badges.v3');
+
+        $message = 'Analisa dipindahkan ke Riset Kompetitor dan tidak lagi tercampur dengan data klien.';
+        if ($removedClient) {
+            $message .= " Data klien otomatis \"{$removedClient}\" juga dihapus dari Clients & CRM.";
+        }
+
+        return redirect()->route('pages.project-workspace', ['project' => $project->id])->with('success', $message);
     }
 
     private function normalizedHost(string $url): string

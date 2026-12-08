@@ -69,25 +69,30 @@
             </x-card>
         @endforelse
 
-        {{-- 2. Pembanding yang dipilih di dalam Workspace klien (fitur lama, tetap ada). --}}
-        <div class="mt-8 mb-3">
-            <h2 class="text-base font-bold text-slate-900">Pembanding di Workspace Klien</h2>
-            <p class="text-xs text-slate-500 mt-0.5">Kompetitor yang dipilih sebagai pembanding di tab Peringkat Kata Kunci. Dipakai di SEO Proposal klien.</p>
-        </div>
-        <div class="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-3 gap-4 mb-5">
-            @forelse ($seoProjects as $project)
-                <x-card class="p-5 hover:shadow-md transition">
-                    <p class="font-bold text-slate-900 break-words">{{ $project->name }}</p>
-                    <p class="text-xs text-slate-500 mt-1 break-words"><i class='bx bx-buildings mr-1'></i>{{ $project->client_name }} · {{ $project->serviceTypeLabel() }}</p>
-                    <a href="{{ route('pages.project-workspace', ['project' => $project->id]) }}#analisis"
-                        class="mt-5 min-h-11 inline-flex items-center justify-center gap-2 rounded-xl bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700 transition">
-                        <i class='bx bx-target-lock'></i> Lihat Kompetitor
-                    </a>
-                </x-card>
-            @empty
-                <x-card class="md:col-span-2 2xl:col-span-3 py-10 text-center text-slate-500">Belum ada proyek SEO atau Backlink.</x-card>
-            @endforelse
-        </div>
+        {{-- 2. Kompetitor pembanding yang dipilih di workspace klien (fitur lama). Hanya tampil
+             bila sudah ada pilihan, dan yang ditampilkan adalah daftar kompetitornya, bukan proyek klien. --}}
+        @if ($seoProjects->isNotEmpty())
+            <div class="mt-8 mb-3">
+                <h2 class="text-base font-bold text-slate-900">Kompetitor Pembanding di Workspace Klien</h2>
+                <p class="text-xs text-slate-500 mt-0.5">Kompetitor yang dipilih di tab Peringkat Kata Kunci milik klien dan dipakai di SEO Proposal klien.</p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-3 gap-4 mb-5">
+                @foreach ($seoProjects as $project)
+                    <x-card class="p-5 hover:shadow-md transition">
+                        <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Kompetitor dari {{ $project->client?->company_name ?? $project->client_name }}</p>
+                        <ul class="mt-2 space-y-1 text-sm text-slate-800">
+                            @foreach ((array) $project->seo_requirements['selected_competitors'] as $competitorUrl)
+                                <li class="break-all"><i class='bx bx-target-lock text-amber-500 mr-1' aria-hidden="true"></i>{{ preg_replace('#^https?://(www\.)?#', '', rtrim((string) $competitorUrl, '/')) }}</li>
+                            @endforeach
+                        </ul>
+                        <a href="{{ route('pages.project-workspace', ['project' => $project->id]) }}#analisis"
+                            class="mt-4 min-h-11 inline-flex items-center justify-center gap-2 rounded-xl bg-white border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition">
+                            Buka workspace klien
+                        </a>
+                    </x-card>
+                @endforeach
+            </div>
+        @endif
     @else
     <x-card padding="p-4" class="mb-4">
         <div class="flex flex-wrap gap-2 mb-4">
