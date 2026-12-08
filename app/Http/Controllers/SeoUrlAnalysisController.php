@@ -2,38 +2,52 @@
 
 namespace App\Http\Controllers;
 
-use App\Jobs\AnalyzeAiCrawlerAccessJob;
-use App\Jobs\AnalyzeAeoJob;
-use App\Jobs\AnalyzeContentExtractabilityJob;
-use App\Jobs\AnalyzeOnPageJob;
-use App\Jobs\AnalyzePageSpeedJob;
-use App\Jobs\AnalyzeStructuredDataJob;
-use App\Jobs\AnalyzeTechnicalSeoJob;
-use App\Jobs\GenerateKeywordRecommendationsJob;
 use App\Models\Client;
 use App\Models\Project;
+use App\Services\SeoAnalysisHistory;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 
 class SeoUrlAnalysisController extends Controller
 {
-    public function create()
+    public function create(Request $request)
     {
         $seoProjects = Project::with('client')
+            ->clientWork()
             ->where('wants_seo', true)
             ->latest('updated_at')
             ->get();
 
-        return view('pages.seo-analysis', compact('seoProjects'));
+        $clients = Client::orderBy('company_name')->get(['id', 'company_name', 'website']);
+
+        $analysisType = $request->query('type') === Project::ANALYSIS_COMPETITOR
+            ? Project::ANALYSIS_COMPETITOR
+            : Project::ANALYSIS_CLIENT;
+        $competitorForClientId = $request->integer('client') ?: null;
+
+        return view('pages.seo-analysis', compact('seoProjects', 'clients', 'analysisType', 'competitorForClientId'));
     }
 
-    public function analyze(Request $request)
+    public function analyze(Request $request, SeoAnalysisHistory $history)
     {
         $data = $request->validate([
             'url' => ['required', 'string', 'max:2048'],
+            'analysis_type' => ['nullable', Rule::in([Project::ANALYSIS_CLIENT, Project::ANALYSIS_COMPETITOR])],
+            'competitor_for_client_id' => [
+                Rule::requiredIf($request->input('analysis_type') === Project::ANALYSIS_COMPETITOR),
+                'nullable',
+                'integer',
+                Rule::exists('clients', 'id'),
+            ],
+        ], [
+            'competitor_for_client_id.required' => 'Pilih klien Exito yang menjadi pembanding kompetitor ini.',
         ]);
+
+        $isCompetitor = ($data['analysis_type'] ?? Project::ANALYSIS_CLIENT) === Project::ANALYSIS_COMPETITOR;
+        $competitorForClientId = $isCompetitor ? (int) $data['competitor_for_client_id'] : null;
 
         $url = $this->normalizeUrl($data['url']);
         if (!$url || !filter_var($url, FILTER_VALIDATE_URL) || !$this->isPublicWebsiteUrl($url)) {
@@ -43,7 +57,14 @@ class SeoUrlAnalysisController extends Controller
         }
 
         $host = $this->normalizedHost($url);
-        $project = Project::with('client')->latest()->get()->first(function (Project $candidate) use ($host) {
+
+        // Cocokkan hanya dengan proyek sejenis: URL klien tidak pernah memakai
+        // proyek riset kompetitor, dan sebaliknya.
+        $candidates = $isCompetitor
+            ? Project::competitorResearch()->where('competitor_for_client_id', $competitorForClientId)
+            : Project::clientWork();
+
+        $project = $candidates->with('client')->latest()->get()->first(function (Project $candidate) use ($host) {
             $urls = [
                 $candidate->seo_requirements['target_url'] ?? null,
                 $candidate->backlink_requirements['target_url'] ?? null,
@@ -59,7 +80,24 @@ class SeoUrlAnalysisController extends Controller
             return false;
         });
 
-        if (!$project) {
+        if (!$project && $isCompetitor) {
+            // Riset kompetitor sengaja TIDAK membuat baris klien, supaya kompetitor
+            // tidak pernah muncul di Clients & CRM maupun hitungan klien.
+            $competitorName = $this->companyNameFromHost($host);
+            $project = Project::create([
+                'name' => $competitorName . ' - Riset Kompetitor',
+                'client_name' => $competitorName,
+                'status' => 'request',
+                'analysis_type' => Project::ANALYSIS_COMPETITOR,
+                'competitor_for_client_id' => $competitorForClientId,
+                'wants_seo' => true,
+                'wants_backlink' => false,
+                'seo_requirements' => [
+                    'target_url' => $url,
+                    'cms_platform' => 'lainnya',
+                ],
+            ]);
+        } elseif (!$project) {
             $client = Client::query()->get()->first(fn ($candidate) =>
                 filled($candidate->website) && $this->normalizedHost($candidate->website) === $host
             );
@@ -77,6 +115,7 @@ class SeoUrlAnalysisController extends Controller
                 'name' => $client->company_name . ' - Analisa SEO',
                 'client_name' => $client->contact_name,
                 'status' => 'request',
+                'analysis_type' => Project::ANALYSIS_CLIENT,
                 'wants_seo' => true,
                 'wants_backlink' => false,
                 'seo_requirements' => [
@@ -85,6 +124,11 @@ class SeoUrlAnalysisController extends Controller
                 ],
             ]);
         } else {
+            // Proyek sudah pernah dianalisa: simpan hasil lama ke riwayat dan
+            // kosongkan dulu, supaya yang tampil selalu hasil analisa baru.
+            $history->archiveAndReset($project, Auth::id());
+
+            $project = $project->fresh();
             $seo = $project->seo_requirements ?? [];
             $seo['target_url'] = $url;
             $seo['cms_platform'] = $seo['cms_platform'] ?? 'lainnya';
@@ -92,24 +136,14 @@ class SeoUrlAnalysisController extends Controller
                 'wants_seo' => true,
                 'seo_requirements' => $seo,
             ]);
-            if ($project->client && blank($project->client->website)) {
+            if (!$isCompetitor && $project->client && blank($project->client->website)) {
                 $project->client->update(['website' => $url]);
             }
         }
 
         $project = $project->fresh();
-        $jobs = [
-            GenerateKeywordRecommendationsJob::class,
-            AnalyzePageSpeedJob::class,
-            AnalyzeAiCrawlerAccessJob::class,
-            AnalyzeStructuredDataJob::class,
-            AnalyzeOnPageJob::class,
-            AnalyzeTechnicalSeoJob::class,
-            AnalyzeContentExtractabilityJob::class,
-            AnalyzeAeoJob::class,
-        ];
 
-        foreach ($jobs as $jobClass) {
+        foreach (SeoAnalysisHistory::ANALYSIS_JOBS as $jobClass) {
             Cache::put($jobClass::cacheKey($project->id), [
                 'status' => 'queued',
                 'progress' => 0,
@@ -118,11 +152,15 @@ class SeoUrlAnalysisController extends Controller
             $jobClass::dispatch($project);
         }
 
-        $project->logActivity('Analisa SEO / SXO / GEO dimulai dari URL website');
+        $project->logActivity($isCompetitor
+            ? 'Riset kompetitor SEO dimulai dari URL website'
+            : 'Analisa SEO / SXO / GEO dimulai dari URL website');
 
         return redirect()
             ->route('pages.project-workspace', ['project' => $project->id])
-            ->with('success', 'Project analisa sudah disiapkan dan pemeriksaan berjalan.');
+            ->with('success', $isCompetitor
+                ? 'Riset kompetitor sudah disiapkan dan pemeriksaan berjalan. Hasilnya terpisah dari data klien.'
+                : 'Project analisa sudah disiapkan dan pemeriksaan berjalan.');
     }
 
     private function normalizeUrl(string $url): ?string

@@ -24,9 +24,10 @@ class ProjectController extends Controller
     public function index(Request $request)
     {
         $projects = Project::query()
+            ->clientWork()
             ->when($request->search, function ($q) use ($request) {
-                $q->where('name', 'like', "%{$request->search}%")
-                    ->orWhere('client_name', 'like', "%{$request->search}%");
+                $q->where(fn ($search) => $search->where('name', 'like', "%{$request->search}%")
+                    ->orWhere('client_name', 'like', "%{$request->search}%"));
             })
             ->when($request->status, fn($q) => $q->where('status', $request->status))
             ->when($request->category, fn($q) => $q->where('website_category', $request->category))
@@ -35,15 +36,24 @@ class ProjectController extends Controller
             ->withQueryString();
 
         $seoProjects = collect();
+        $competitorProjects = collect();
         if ($request->query('view') === 'kompetitor') {
             $seoProjects = Project::query()
+                ->clientWork()
                 ->where(fn ($query) => $query->where('wants_seo', true)->orWhere('wants_backlink', true))
                 ->with('client')
                 ->latest()
                 ->get();
+
+            $competitorProjects = Project::query()
+                ->competitorResearch()
+                ->with('competitorForClient')
+                ->when($request->integer('client'), fn ($q, $clientId) => $q->where('competitor_for_client_id', $clientId))
+                ->latest('updated_at')
+                ->get();
         }
 
-        return view('projects.index', compact('projects', 'seoProjects'));
+        return view('projects.index', compact('projects', 'seoProjects', 'competitorProjects'));
     }
 
     public function show(Project $project)

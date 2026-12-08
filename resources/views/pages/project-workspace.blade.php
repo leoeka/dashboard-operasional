@@ -29,6 +29,39 @@
 
     @endif
 
+    @if ($project && $project->isCompetitorResearch())
+        <div class="mb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+            <p class="flex items-start gap-2">
+                <i class='bx bx-target-lock text-lg shrink-0' aria-hidden="true"></i>
+                <span><strong>Riset Kompetitor</strong>@if ($project->competitorForClient) untuk klien <strong>{{ $project->competitorForClient->company_name }}</strong>@endif.
+                    Hasil ini terpisah dan tidak masuk ke Clients &amp; CRM, daftar proyek, dashboard, maupun laporan klien.</span>
+            </p>
+            <a href="{{ route('pages.projects', array_filter(['view' => 'kompetitor', 'client' => $project->competitor_for_client_id])) }}"
+                class="shrink-0 inline-flex items-center min-h-9 px-3 rounded-lg bg-white border border-amber-200 text-xs font-semibold hover:bg-amber-100 transition">Semua riset kompetitor</a>
+        </div>
+    @endif
+
+    @if ($project && ($viewingRun ?? null))
+        <div class="mb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-2xl border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-800">
+            <p class="flex items-start gap-2">
+                <i class='bx bx-history text-lg shrink-0' aria-hidden="true"></i>
+                <span>Anda melihat <strong>riwayat analisa {{ $viewingRun->label() }}</strong>. Tombol pemeriksaan di halaman ini tetap menjalankan analisa pada data terbaru.</span>
+            </p>
+            <a href="{{ route('pages.project-workspace', ['project' => $project->id]) }}"
+                class="shrink-0 inline-flex items-center min-h-9 px-3 rounded-lg bg-white border border-blue-200 text-xs font-semibold hover:bg-blue-100 transition">Kembali ke hasil terbaru</a>
+        </div>
+    @elseif ($project && ($seoProgress['running'] ?? false))
+        <div class="mb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-2xl border border-brand-100 bg-brand-50 px-4 py-3 text-sm text-brand-800">
+            <p class="flex items-start gap-2">
+                <i class='bx bx-loader-alt bx-spin text-lg shrink-0' aria-hidden="true"></i>
+                <span><strong>Analisa baru sedang berjalan</strong>: {{ $seoProgress['done'] }} dari {{ $seoProgress['total'] }} pemeriksaan selesai{{ $seoProgress['failed'] ? ', ' . $seoProgress['failed'] . ' gagal' : '' }}.
+                    @if (($seoRuns ?? collect())->isNotEmpty()) Hasil sebelumnya sudah disimpan di Riwayat Analisa, jadi angka yang tampil di bawah hanya hasil baru. @endif Muat ulang halaman untuk melihat hasil terbaru.</span>
+            </p>
+            <a href="{{ route('pages.project-workspace', ['project' => $project->id]) }}"
+                class="shrink-0 inline-flex items-center min-h-9 px-3 rounded-lg bg-white border border-brand-100 text-xs font-semibold hover:bg-brand-100 transition">Muat ulang</a>
+        </div>
+    @endif
+
    
     @if (!$project)
 
@@ -412,8 +445,23 @@
                             </x-card>
                         @endforeach
                     </div>
-                    <div x-show="track === 'seo'" x-cloak class="mb-4 flex items-center justify-end">
-                        <a href="{{ route('pages.projects.seo-backlink.report.download', $project) }}"
+                    <div x-show="track === 'seo'" x-cloak class="mb-4 flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <label for="seo-history" class="text-xs font-semibold text-slate-600 inline-flex items-center gap-1">
+                                <i class='bx bx-history text-sm' aria-hidden="true"></i> Riwayat Analisa
+                            </label>
+                            <select id="seo-history" onchange="window.location.href = this.value"
+                                class="min-h-11 min-w-0 rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-700">
+                                <option value="{{ route('pages.project-workspace', ['project' => $project->id]) }}" @selected(! ($viewingRun ?? null))>Terbaru</option>
+                                @foreach ($seoRuns ?? [] as $seoRun)
+                                    <option value="{{ route('pages.project-workspace', ['project' => $project->id, 'run' => $seoRun->id]) }}" @selected(($viewingRun->id ?? null) === $seoRun->id)>{{ $seoRun->label() }}</option>
+                                @endforeach
+                            </select>
+                            @if (($seoRuns ?? collect())->isEmpty())
+                                <span class="text-xs text-slate-500">Belum ada riwayat. Riwayat tersimpan otomatis setiap kali analisa diulang.</span>
+                            @endif
+                        </div>
+                        <a href="{{ route('pages.projects.seo-backlink.report.download', array_filter(['project' => $project->id, 'run' => $viewingRun->id ?? null])) }}"
                             class="min-h-11 inline-flex items-center gap-2 text-xs font-semibold text-brand-600 hover:text-brand-700 border border-slate-300 hover:bg-brand-50 px-3 py-2 rounded-md transition shadow-xs">
                             <i class='bx bx-download text-sm' aria-hidden="true"></i> Download Report (PDF)
                         </a>

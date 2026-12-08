@@ -5,15 +5,19 @@ namespace App\Http\Controllers;
 use App\Models\ClientProposal;
 use App\Models\Project;
 use App\Models\WpBuild;
+use App\Services\SeoAnalysisHistory;
 use App\Support\MockupCodexState;
 use App\Support\MockupGate;
 use Illuminate\Http\Request;
 
 class AiWorkspaceController extends Controller
 {
-    public function aiWorkspace(Request $request, MockupGate $gate)
+    public function aiWorkspace(Request $request, MockupGate $gate, SeoAnalysisHistory $history)
     {
-        $projects = Project::latest()->get();
+        $projects = Project::clientWork()->latest()->get();
+        $seoRuns = collect();
+        $viewingRun = null;
+        $seoProgress = null;
         $project = null;
         $mockupSet = collect();
         $clientProposal = null;
@@ -37,11 +41,15 @@ class AiWorkspaceController extends Controller
             }
 
             if ($project && ($project->wants_seo || $project->wants_backlink)) {
+                $seoRuns = $project->seoAnalysisRuns()->get(['id', 'project_id', 'analyzed_at', 'archived_at']);
+                $seoProgress = $history->progress($project);
+                // ?run=ID menampilkan hasil analisa lama (hanya dibaca, tidak disimpan).
+                $viewingRun = $history->applyRun($project, $request->query('run'));
                 $seoReport = app(\App\Services\SeoSxoGeoReportService::class)->assemble($project);
             }
         }
 
-        return view('pages.project-workspace', compact('projects', 'project', 'mockupSet', 'clientProposal', 'wpBuild', 'codexStatus', 'seoReport'));
+        return view('pages.project-workspace', compact('projects', 'project', 'mockupSet', 'clientProposal', 'wpBuild', 'codexStatus', 'seoReport', 'seoRuns', 'viewingRun', 'seoProgress'));
     }
 
     public function proposalWorkshop(Request $request)

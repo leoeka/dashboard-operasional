@@ -14,7 +14,7 @@
 <html>
 <head>
 <meta charset="UTF-8">
-<title>Laporan SEO / SXO / GEO / AEO - {{ $project->client_name }}</title>
+<title>{{ $project->isCompetitorResearch() ? 'Riset Kompetitor' : 'Laporan' }} SEO / SXO / GEO / AEO - {{ $project->client_name }}</title>
 <style>
     @page { margin: 32px 34px 40px; }
     body { font-family: Helvetica, Arial, sans-serif; color: #2f3945; font-size: 11px; line-height: 1.6; margin: 0; }
@@ -46,12 +46,18 @@
 </head>
 <body>
 
-<h1>Laporan SEO / SXO / GEO / AEO</h1>
+<h1>{{ $project->isCompetitorResearch() ? 'Riset Kompetitor: ' : 'Laporan ' }}SEO / SXO / GEO / AEO</h1>
 <div class="head-meta">
     {{ $project->client_name }} &middot; Proyek {{ $project->code }}
     @php $url = $project->seo_requirements['target_url'] ?? $project->backlink_requirements['target_url'] ?? null; @endphp
     @if ($url) &middot; {{ $url }} @endif
     &middot; Dibuat {{ $generatedAt }}
+@if ($project->isCompetitorResearch())
+    <br><strong>Riset Kompetitor</strong>@if ($project->competitorForClient) untuk klien {{ $project->competitorForClient->company_name }}@endif &middot; bukan laporan klien
+@endif
+@if (! empty($historyRun))
+    <br><strong>Riwayat analisa {{ $historyRun->label() }}</strong> &middot; bukan hasil terbaru
+@endif
 </div>
 
 @if ($analysedNothing)

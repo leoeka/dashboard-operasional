@@ -15,6 +15,12 @@
         </button>
     </div>
 
+    @php
+        // Workspace riset kompetitor menyorot menu Analisa Kompetitor, bukan Proyek Web & SEO.
+        $isCompetitorView = request('view') === 'kompetitor'
+            || (request()->routeIs('pages.project-workspace') && filled(request('project'))
+                && \App\Models\Project::competitorResearch()->whereKey(request('project'))->exists());
+    @endphp
     <nav class="flex-1 px-3 py-4 overflow-y-auto" aria-label="Menu utama">
         @foreach (collect(config('navigation.menu'))->groupBy(fn ($item) => $item['group'] ?? '') as $group => $items)
             <div class="{{ $loop->first ? '' : 'mt-5' }}">
@@ -25,7 +31,6 @@
                     @foreach ($items as $item)
                         @php
                             $isCompetitorMenu = ($item['badge'] ?? null) === 'research';
-                            $isCompetitorView = request('view') === 'kompetitor';
                             $isActive = $isCompetitorMenu
                                 ? $isCompetitorView
                                 : (request()->routeIs(...($item['active'] ?? [$item['route']])) && !(($item['route'] ?? null) === 'pages.projects' && $isCompetitorView));

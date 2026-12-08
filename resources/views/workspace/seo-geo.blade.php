@@ -86,7 +86,7 @@
             class="min-h-11 geo-btn text-xs font-semibold px-3 py-2 rounded-md border border-slate-300 bg-white hover:bg-slate-50 text-slate-600 disabled:opacity-50">
             <i class='bx bx-message-square-dots'></i> Audit AEO
         </button>
-        <a href="{{ route('pages.projects.seo-sxo-geo.report.download', $project) }}"
+        <a href="{{ route('pages.projects.seo-sxo-geo.report.download', array_filter(['project' => $project->id, 'run' => request('run')])) }}"
             class="min-h-11 text-xs font-semibold px-3 py-2 rounded-md border border-slate-300 text-slate-700 hover:bg-slate-50">
             <i class='bx bx-download'></i> Download laporan SEO/SXO/GEO/AEO
         </a>

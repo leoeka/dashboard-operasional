@@ -41,19 +41,66 @@
                 <p class="mt-2 text-sm text-slate-600">
                     Masukkan URL website publik. Sistem akan membuat atau mencocokkan project berdasarkan domain,
                     menjalankan pemeriksaan SEO teknis/on-page, SXO berbasis performa, GEO, dan kesiapan Answer Engine (AEO), lalu menyimpan hasilnya di Workspace.
+                    Kalau URL sudah pernah dianalisa, hasil sebelumnya otomatis disimpan di <strong>Riwayat Analisa</strong> dan Workspace hanya menampilkan hasil baru.
                 </p>
             </div>
 
             @if ($errors->any())
                 <div class="mb-5 rounded-md border-l-4 border-red-600 bg-red-50 p-4 text-sm text-red-700">
-                    {{ $errors->first('url') }}
+                    {{ $errors->first() }}
                 </div>
             @endif
 
-            <form method="POST" action="{{ route('pages.seo-analysis.analyze') }}" class="space-y-4">
+            <form method="POST" action="{{ route('pages.seo-analysis.analyze') }}" class="space-y-4"
+                x-data="{ type: @js(old('analysis_type', $analysisType ?? 'client')) }">
                 @csrf
+
+                {{-- Pemisah analisa klien dan riset kompetitor. Riset kompetitor tidak
+                     membuat data klien dan tidak masuk daftar/laporan klien. --}}
+                <fieldset>
+                    <legend class="block text-sm font-semibold text-slate-800 mb-2">Jenis Analisa</legend>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <label class="flex items-start gap-3 rounded-xl border p-4 cursor-pointer transition"
+                            :class="type === 'client' ? 'border-brand-600 bg-brand-50' : 'border-slate-300 hover:border-slate-400'">
+                            <input type="radio" name="analysis_type" value="client" x-model="type" class="mt-1 h-4 w-4 text-brand-600">
+                            <span>
+                                <span class="flex items-center gap-1.5 text-sm font-semibold text-slate-900"><i class='bx bx-check-shield text-brand-600' aria-hidden="true"></i> Klien Exito</span>
+                                <span class="block text-xs text-slate-500 mt-1">Website milik klien. Dicatat di Clients &amp; CRM dan masuk laporan klien.</span>
+                            </span>
+                        </label>
+                        <label class="flex items-start gap-3 rounded-xl border p-4 cursor-pointer transition"
+                            :class="type === 'competitor' ? 'border-amber-500 bg-amber-50' : 'border-slate-300 hover:border-slate-400'">
+                            <input type="radio" name="analysis_type" value="competitor" x-model="type" class="mt-1 h-4 w-4 text-amber-600">
+                            <span>
+                                <span class="flex items-center gap-1.5 text-sm font-semibold text-slate-900"><i class='bx bx-target-lock text-amber-600' aria-hidden="true"></i> Kompetitor (riset)</span>
+                                <span class="block text-xs text-slate-500 mt-1">Website pesaing klien. Disimpan terpisah dan tidak masuk daftar maupun laporan klien.</span>
+                            </span>
+                        </label>
+                    </div>
+                </fieldset>
+
+                <div x-show="type === 'competitor'" x-cloak>
+                    <label for="competitor-for-client" class="block text-sm font-semibold text-slate-800">Kompetitor dari klien</label>
+                    <select id="competitor-for-client" name="competitor_for_client_id"
+                        :required="type === 'competitor'" :disabled="type !== 'competitor'"
+                        class="mt-1 block min-h-12 w-full rounded-md border border-slate-400 px-3 py-2 text-sm text-slate-800 focus:border-brand-600 focus:ring-brand-500">
+                        <option value="">-- Pilih klien Exito --</option>
+                        @foreach ($clients ?? [] as $exitoClient)
+                            <option value="{{ $exitoClient->id }}" @selected((int) old('competitor_for_client_id', $competitorForClientId ?? 0) === $exitoClient->id)>{{ $exitoClient->company_name }}</option>
+                        @endforeach
+                    </select>
+                    @if (($clients ?? collect())->isEmpty())
+                        <p class="mt-1 text-xs text-amber-700">Belum ada klien. Tambahkan klien atau jalankan analisa klien terlebih dahulu.</p>
+                    @else
+                        <p class="mt-1 text-xs text-slate-500">Hasil riset dikelompokkan di menu Analisa Kompetitor per klien ini.</p>
+                    @endif
+                </div>
+
                 <div>
-                    <label for="website-url" class="block text-sm font-semibold text-slate-800">URL website client</label>
+                    <label for="website-url" class="block text-sm font-semibold text-slate-800">
+                        <span x-show="type !== 'competitor'">URL website client</span>
+                        <span x-show="type === 'competitor'" x-cloak>URL website kompetitor</span>
+                    </label>
                     <input id="website-url" type="text" name="url" value="{{ old('url') }}"
                         placeholder="https://contohwebsite.com" required autocomplete="url"
                         class="mt-1 block min-h-12 w-full rounded-md border border-slate-400 px-3 py-2 text-sm text-slate-800 focus:border-brand-600 focus:ring-brand-500">

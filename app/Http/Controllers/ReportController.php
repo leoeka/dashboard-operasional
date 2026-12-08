@@ -80,7 +80,7 @@ class ReportController extends Controller
     private function gatherData(): array
     {
         // ===== RINGKASAN PROJECT =====
-        $projectByStatus = Project::selectRaw('status, count(*) as total')
+        $projectByStatus = Project::clientWork()->selectRaw('status, count(*) as total')
             ->groupBy('status')
             ->pluck('total', 'status');
 
@@ -126,7 +126,7 @@ class ReportController extends Controller
         // ===== PERFORMA =====
         // 'completed' is the status the pipeline actually writes; 'done' never
         // matched a row, so the average below silently reported 0 days.
-        $doneProjects = Project::where('status', 'completed')->get();
+        $doneProjects = Project::clientWork()->where('status', 'completed')->get();
         $completedProjectCount = $doneProjects->count();
         $avgDuration = $doneProjects->isNotEmpty()
             ? round($doneProjects->avg(fn($p) => $p->created_at->diffInDays($p->updated_at)))

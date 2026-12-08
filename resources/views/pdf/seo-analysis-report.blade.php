@@ -41,8 +41,15 @@
 </style>
 </head>
 <body>
-<h1>Analysis SEO Page</h1>
-<div class="meta">{{ $project->client_name }} · {{ $project->name }} · {{ $targetUrl ?? 'URL belum diisi' }}<br>Periode GA4: {{ $ga4['period']['start'] ?? '—' }} s.d. {{ $ga4['period']['end'] ?? '—' }} · GSC: {{ $gsc['period']['start'] ?? '—' }} s.d. {{ $gsc['period']['end'] ?? '—' }}<br>Dibuat {{ $generatedAt }}</div>
+<h1>{{ $project->isCompetitorResearch() ? 'Riset Kompetitor: ' : '' }}Analysis SEO Page</h1>
+<div class="meta">{{ $project->client_name }} · {{ $project->name }} · {{ $targetUrl ?? 'URL belum diisi' }}<br>Periode GA4: {{ $ga4['period']['start'] ?? '—' }} s.d. {{ $ga4['period']['end'] ?? '—' }} · GSC: {{ $gsc['period']['start'] ?? '—' }} s.d. {{ $gsc['period']['end'] ?? '—' }}<br>Dibuat {{ $generatedAt }}
+@if ($project->isCompetitorResearch())
+    <br><strong>Riset Kompetitor</strong>@if ($project->competitorForClient) untuk klien {{ $project->competitorForClient->company_name }}@endif &middot; bukan laporan klien
+@endif
+@if (! empty($historyRun))
+    <br><strong>Riwayat analisa {{ $historyRun->label() }}</strong> &middot; bukan hasil terbaru
+@endif
+</div>
 
 @if (!$hasAnyData)
     <p class="empty">Belum ada data laporan. Jalankan analisis GA4 dan Search Console, lalu unggah screenshot serta isi metrik Semrush.</p>

@@ -71,6 +71,8 @@ class Project extends Model
         'website_name',
         'value',
         'status',
+        'analysis_type',
+        'competitor_for_client_id',
         'description', // sebelumnya: 'ai_generated_content'
         'design_reference_type',
         'design_reference_url',
@@ -80,6 +82,13 @@ class Project extends Model
         'wants_backlink',
         'seo_requirements',
         'backlink_requirements',
+    ];
+
+    public const ANALYSIS_CLIENT = 'client';
+    public const ANALYSIS_COMPETITOR = 'competitor';
+
+    protected $attributes = [
+        'analysis_type' => self::ANALYSIS_CLIENT,
     ];
 
     protected $casts = [
@@ -93,6 +102,37 @@ class Project extends Model
     public function client()
     {
         return $this->belongsTo(Client::class);
+    }
+
+    /**
+     * Klien Exito yang menjadi pembanding, hanya untuk riset kompetitor.
+     */
+    public function competitorForClient()
+    {
+        return $this->belongsTo(Client::class, 'competitor_for_client_id');
+    }
+
+    /** Riwayat analisa SEO yang diarsipkan, terbaru di atas. */
+    public function seoAnalysisRuns()
+    {
+        return $this->hasMany(SeoAnalysisRun::class)->latest('archived_at')->latest('id');
+    }
+
+    public function isCompetitorResearch(): bool
+    {
+        return $this->analysis_type === self::ANALYSIS_COMPETITOR;
+    }
+
+    /** Proyek klien Exito (bukan riset kompetitor). Dipakai di semua daftar & hitungan. */
+    public function scopeClientWork($query)
+    {
+        return $query->where(fn ($q) => $q->where('analysis_type', self::ANALYSIS_CLIENT)->orWhereNull('analysis_type'));
+    }
+
+    /** Hanya riset kompetitor. */
+    public function scopeCompetitorResearch($query)
+    {
+        return $query->where('analysis_type', self::ANALYSIS_COMPETITOR);
     }
 
     public function seo()

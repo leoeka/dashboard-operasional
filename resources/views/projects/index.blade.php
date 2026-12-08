@@ -6,8 +6,14 @@
     <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between mb-6 gap-4">
         <div>
             <h1 class="text-2xl font-bold text-slate-900 tracking-tight">{{ request('view') === 'kompetitor' ? 'Analisa Kompetitor' : 'Proyek Web & SEO' }}</h1>
-            <p class="text-sm text-slate-500 mt-0.5">{{ request('view') === 'kompetitor' ? 'Pilih proyek SEO untuk membuka analisa kata kunci dan kompetitornya.' : 'Pelacakan tahapan pengerjaan proyek klien secara transparan.' }}</p>
+            <p class="text-sm text-slate-500 mt-0.5">{{ request('view') === 'kompetitor' ? 'Riset SEO website pesaing, terpisah dari data dan laporan klien.' : 'Pelacakan tahapan pengerjaan proyek klien secara transparan.' }}</p>
         </div>
+        @if (request('view') === 'kompetitor')
+            <a href="{{ route('pages.seo-analysis', array_filter(['type' => 'competitor', 'client' => request('client')])) }}#generate-audit"
+                class="inline-flex items-center justify-center gap-2 min-h-11 px-4 rounded-xl bg-amber-500 text-sm font-semibold text-white hover:bg-amber-600 transition whitespace-nowrap">
+                <i class='bx bx-plus text-lg' aria-hidden="true"></i> Riset Kompetitor Baru
+            </a>
+        @endif
     </div>
 
     @if (session('success'))
@@ -15,6 +21,59 @@
     @endif
 
     @if (request('view') === 'kompetitor')
+        {{-- 1. Riset kompetitor mandiri (dibuat dari Project SEO Exito -> Kompetitor). --}}
+        <div class="flex flex-wrap items-end justify-between gap-3 mb-3">
+            <div>
+                <h2 class="text-base font-bold text-slate-900">Riset Kompetitor</h2>
+                <p class="text-xs text-slate-500 mt-0.5">Analisa SEO website pesaing, dikelompokkan per klien Exito.</p>
+            </div>
+            @if ($competitorProjects->isNotEmpty() || request('client'))
+                <form method="GET" class="flex items-center gap-2">
+                    <input type="hidden" name="view" value="kompetitor">
+                    <select name="client" onchange="this.form.submit()" aria-label="Filter klien"
+                        class="min-h-11 rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-700">
+                        <option value="">Semua klien</option>
+                        @foreach (\App\Models\Client::whereIn('id', \App\Models\Project::competitorResearch()->select('competitor_for_client_id'))->orderBy('company_name')->get(['id', 'company_name']) as $filterClient)
+                            <option value="{{ $filterClient->id }}" @selected((int) request('client') === $filterClient->id)>{{ $filterClient->company_name }}</option>
+                        @endforeach
+                    </select>
+                </form>
+            @endif
+        </div>
+
+        @forelse ($competitorProjects->groupBy(fn ($competitor) => $competitor->competitorForClient?->company_name ?? 'Tanpa klien') as $clientName => $competitors)
+            <div class="mb-5">
+                <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">Kompetitor dari {{ $clientName }}</p>
+                <div class="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-3 gap-4">
+                    @foreach ($competitors as $competitor)
+                        <x-card class="p-5 hover:shadow-md transition">
+                            <div class="flex items-start justify-between gap-2">
+                                <p class="font-bold text-slate-900 break-words">{{ $competitor->client_name }}</p>
+                                <span class="shrink-0 rounded-md bg-amber-100 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-amber-700">Kompetitor</span>
+                            </div>
+                            <p class="text-xs text-slate-500 mt-1 break-all">{{ $competitor->seo_requirements['target_url'] ?? '-' }}</p>
+                            <p class="text-xs text-slate-400 mt-1">Diperbarui {{ $competitor->updated_at->locale('id')->translatedFormat('d M Y H.i') }}</p>
+                            <a href="{{ route('pages.project-workspace', ['project' => $competitor->id]) }}"
+                                class="mt-4 min-h-11 inline-flex items-center justify-center gap-2 rounded-xl bg-amber-500 px-4 py-2 text-sm font-semibold text-white hover:bg-amber-600 transition">
+                                <i class='bx bx-bar-chart-alt-2'></i> Buka Riset
+                            </a>
+                        </x-card>
+                    @endforeach
+                </div>
+            </div>
+        @empty
+            <x-card class="mb-6 py-10 text-center text-sm text-slate-500">
+                Belum ada riset kompetitor.
+                <a href="{{ route('pages.seo-analysis', ['type' => 'competitor']) }}#generate-audit" class="text-brand-600 font-semibold hover:underline">Mulai riset kompetitor</a>
+                dari Project SEO Exito dengan memilih <strong>Kompetitor (riset)</strong>.
+            </x-card>
+        @endforelse
+
+        {{-- 2. Pembanding yang dipilih di dalam Workspace klien (fitur lama, tetap ada). --}}
+        <div class="mt-8 mb-3">
+            <h2 class="text-base font-bold text-slate-900">Pembanding di Workspace Klien</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Kompetitor yang dipilih sebagai pembanding di tab Peringkat Kata Kunci. Dipakai di SEO Proposal klien.</p>
+        </div>
         <div class="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-3 gap-4 mb-5">
             @forelse ($seoProjects as $project)
                 <x-card class="p-5 hover:shadow-md transition">

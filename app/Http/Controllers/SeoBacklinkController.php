@@ -431,10 +431,20 @@ class SeoBacklinkController extends Controller
 
     public function downloadSeoAnalysisReport(Project $project, \App\Services\SeoAnalysisReportService $service)
     {
-        $pdf = Pdf::loadView('pdf.seo-analysis-report', $service->assemble($project));
-        $clientSlug = Str::slug($project->client_name);
+        // ?run=ID mengunduh laporan dari riwayat analisa lama.
+        $run = app(\App\Services\SeoAnalysisHistory::class)->applyRun($project, request()->query('run'));
+        $pdf = Pdf::loadView('pdf.seo-analysis-report', array_merge($service->assemble($project), ['historyRun' => $run]));
 
-        return $pdf->download("Analysis-SEO-{$clientSlug}-{$project->code}.pdf");
+        return $pdf->download($this->reportFileName('Analysis-SEO', $project, $run));
+    }
+
+    private function reportFileName(string $prefix, Project $project, ?\App\Models\SeoAnalysisRun $run): string
+    {
+        $prefix = $project->isCompetitorResearch() ? "Riset-Kompetitor-{$prefix}" : $prefix;
+        $clientSlug = Str::slug($project->client_name);
+        $suffix = $run ? '-riwayat-' . ($run->analyzed_at ?? $run->archived_at)->copy()->timezone(config('finance.timezone', 'Asia/Makassar'))->format('Ymd-Hi') : '';
+
+        return "{$prefix}-{$clientSlug}-{$project->code}{$suffix}.pdf";
     }
 
     public function analyzeCompetitorPageSpeed(Project $project)
@@ -647,12 +657,13 @@ class SeoBacklinkController extends Controller
 
     public function downloadSeoSxoGeoReport(Project $project, \App\Services\SeoSxoGeoReportService $service)
     {
-        $data = $service->assemble($project);
+        // ?run=ID mengunduh laporan dari riwayat analisa lama.
+        $run = app(\App\Services\SeoAnalysisHistory::class)->applyRun($project, request()->query('run'));
+        $data = array_merge($service->assemble($project), ['historyRun' => $run]);
 
         $pdf = Pdf::loadView('pdf.seo-sxo-geo-report', $data);
-        $clientSlug = Str::slug($project->client_name);
 
-        return $pdf->download("Laporan-SEO-SXO-GEO-AEO-{$clientSlug}-{$project->code}.pdf");
+        return $pdf->download($this->reportFileName('Laporan-SEO-SXO-GEO-AEO', $project, $run));
     }
 
     public function competitorPageSpeedStatus(Project $project)

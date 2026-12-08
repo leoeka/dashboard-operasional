@@ -29,10 +29,11 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         View::composer('components.app.sidebar', function ($view): void {
-            $badges = Cache::remember('sidebar.navigation.badges.v2', now()->addMinutes(5), fn () => [
+            $badges = Cache::remember('sidebar.navigation.badges.v3', now()->addMinutes(5), fn () => [
                 'client_count' => Client::count(),
-                'active_project_count' => Project::where('status', 'in_progress')->count(),
-                'seo_project_id' => Project::where('wants_seo', true)->latest('updated_at')->value('id'),
+                'active_project_count' => Project::clientWork()->where('status', 'in_progress')->count(),
+                'seo_project_id' => Project::clientWork()->where('wants_seo', true)->latest('updated_at')->value('id'),
+                'competitor_research_count' => Project::competitorResearch()->count(),
             ]);
 
             $view->with('navigationBadges', $badges);

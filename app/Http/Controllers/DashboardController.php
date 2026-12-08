@@ -14,12 +14,12 @@ class DashboardController extends Controller
     {
         $today = today()->toDateString();
 
-        $totalProject = Project::count();
-        $projectByStatus = Project::selectRaw('status, count(*) as total')
+        $totalProject = Project::clientWork()->count();
+        $projectByStatus = Project::clientWork()->selectRaw('status, count(*) as total')
             ->groupBy('status')
             ->pluck('total', 'status');
-        $requestProjectCount = Project::where('status', 'request')->count();
-        $activeProjectCount = Project::where('status', 'in_progress')->count();
+        $requestProjectCount = Project::clientWork()->where('status', 'request')->count();
+        $activeProjectCount = Project::clientWork()->where('status', 'in_progress')->count();
 
         $overdueInvoices = Invoice::where('status', 'unpaid')->whereDate('due_date', '<', $today);
         $overdueInvoiceCount = (clone $overdueInvoices)->count();
@@ -47,7 +47,7 @@ class DashboardController extends Controller
         $pendingInvoiceCount = (clone $unpaidInvoices)->count();
         $pendingInvoiceAmount = (clone $unpaidInvoices)->sum('amount');
 
-        $activeProjects = Project::whereIn('status', ['request', 'in_progress'])
+        $activeProjects = Project::clientWork()->whereIn('status', ['request', 'in_progress'])
             ->get(['client_id', 'client_name', 'wants_seo', 'type']);
         $clientIdentity = static fn ($project) => $project->client_id
             ? 'client:' . $project->client_id
@@ -67,6 +67,7 @@ class DashboardController extends Controller
 
         $seoReportService = app(SeoSxoGeoReportService::class);
         $storedSeoScores = Project::with('seo')
+            ->clientWork()
             ->where('wants_seo', true)
             ->whereHas('seo')
             ->get()
@@ -106,12 +107,18 @@ class DashboardController extends Controller
             });
         $revenueChart = $chartMonthsByKey->values();
 
-        $attentionProjects = Project::whereIn('status', ['request', 'in_progress'])
+        $attentionProjects = Project::clientWork()->whereIn('status', ['request', 'in_progress'])
             ->latest()
             ->take(6)
             ->get();
 
-        $recentActivities = ActivityLog::latest()->take(6)->get();
+        // Aktivitas riset kompetitor tidak ditampilkan di dashboard klien.
+        $recentActivities = ActivityLog::query()
+            ->where(fn ($query) => $query->whereNull('project_id')
+                ->orWhereNotIn('project_id', Project::competitorResearch()->select('id')))
+            ->latest()
+            ->take(6)
+            ->get();
 
         return view('dashboard.index', compact(
             'totalProject',

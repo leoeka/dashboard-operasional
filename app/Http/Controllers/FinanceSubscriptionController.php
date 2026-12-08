@@ -99,7 +99,7 @@ class FinanceSubscriptionController extends Controller
     {
         return [
             'clients' => Client::orderBy('company_name')->get(['id', 'company_name']),
-            'projects' => Project::orderBy('name')->get(['id', 'name', 'client_id']),
+            'projects' => Project::clientWork()->orderBy('name')->get(['id', 'name', 'client_id']),
         ];
     }
 }
