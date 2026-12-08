@@ -77,11 +77,24 @@
             <p class="flex items-start gap-2">
                 <i class='bx bx-loader-alt bx-spin text-lg shrink-0' aria-hidden="true"></i>
                 <span><strong>Analisa baru sedang berjalan</strong>: {{ $seoProgress['done'] }} dari {{ $seoProgress['total'] }} pemeriksaan selesai{{ $seoProgress['failed'] ? ', ' . $seoProgress['failed'] . ' gagal' : '' }}.
-                    @if (($seoRuns ?? collect())->isNotEmpty()) Hasil sebelumnya sudah disimpan di Riwayat Analisa, jadi angka yang tampil di bawah hanya hasil baru. @endif Muat ulang halaman untuk melihat hasil terbaru.</span>
+                    @if (($seoRuns ?? collect())->isNotEmpty()) Hasil sebelumnya sudah disimpan di Riwayat Analisa, jadi angka yang tampil di bawah hanya hasil baru. @endif Halaman ini memperbarui sendiri setiap 20 detik sampai semua pemeriksaan selesai.</span>
             </p>
             <a href="{{ route('pages.project-workspace', ['project' => $project->id]) }}"
                 class="shrink-0 inline-flex items-center min-h-9 px-3 rounded-lg bg-white border border-brand-100 text-xs font-semibold hover:bg-brand-100 transition">Muat ulang</a>
         </div>
+        <script>
+            // Muat ulang otomatis selama analisa berjalan, kecuali saat pengguna sedang mengisi form.
+            (function () {
+                function refresh() {
+                    var el = document.activeElement;
+                    if (el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) {
+                        return setTimeout(refresh, 20000);
+                    }
+                    window.location.reload();
+                }
+                setTimeout(refresh, 20000);
+            })();
+        </script>
     @endif
 
    
