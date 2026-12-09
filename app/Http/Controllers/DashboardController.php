@@ -27,10 +27,12 @@ class DashboardController extends Controller
 
         $failedReminderCount = FinanceReminderLog::where('status', FinanceReminderLog::FAILED)->count();
 
-        $currentMonthStart = now()->startOfMonth();
-        $currentMonthEnd = now()->endOfMonth();
-        $previousMonthStart = now()->subMonthNoOverflow()->startOfMonth();
-        $previousMonthEnd = now()->subMonthNoOverflow()->endOfMonth();
+        // Bulan mengikuti kalender periode di topbar (default bulan berjalan).
+        $period = \App\Support\Period::start();
+        $currentMonthStart = $period->copy()->startOfMonth();
+        $currentMonthEnd = $period->copy()->endOfMonth();
+        $previousMonthStart = $period->copy()->subMonthNoOverflow()->startOfMonth();
+        $previousMonthEnd = $period->copy()->subMonthNoOverflow()->endOfMonth();
 
         $paidRevenue = Invoice::where('status', 'paid')
             ->whereBetween('paid_at', [$currentMonthStart->toDateString(), $currentMonthEnd->toDateString()])
@@ -77,10 +79,10 @@ class DashboardController extends Controller
             ? (int) round($storedSeoScores->avg())
             : null;
 
-        $chartStart = now()->startOfMonth()->subMonths(5);
-        $chartEnd = now()->endOfMonth();
-        $chartMonths = collect(range(5, 0))->map(function ($monthsAgo) {
-            $month = now()->startOfMonth()->subMonths($monthsAgo);
+        $chartStart = $period->copy()->startOfMonth()->subMonths(5);
+        $chartEnd = $period->copy()->endOfMonth();
+        $chartMonths = collect(range(5, 0))->map(function ($monthsAgo) use ($period) {
+            $month = $period->copy()->startOfMonth()->subMonths($monthsAgo);
 
             return [
                 'key' => $month->format('Y-m'),

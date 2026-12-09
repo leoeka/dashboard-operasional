@@ -36,6 +36,7 @@ Route::middleware(['auth'])->group(function () {
 
     Route::get('/seo-analysis', [SeoUrlAnalysisController::class, 'create'])->name('pages.seo-analysis');
     Route::post('/seo-analysis', [SeoUrlAnalysisController::class, 'analyze'])->name('pages.seo-analysis.analyze');
+    Route::get('/periode', [\App\Http\Controllers\PeriodController::class, 'update'])->name('period.update');
     Route::post('/projects/{project}/pindah-ke-kompetitor', [SeoUrlAnalysisController::class, 'moveToCompetitor'])->name('pages.projects.move-to-competitor');
 
     // 2. Route Dynamic Parameter (Taruh Paling Bawah)

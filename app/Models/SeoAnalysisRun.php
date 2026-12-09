@@ -41,6 +41,6 @@ class SeoAnalysisRun extends Model
         return ($this->analyzed_at ?? $this->archived_at)->copy()
             ->timezone(config('finance.timezone', 'Asia/Makassar'))
             ->locale('id')
-            ->translatedFormat('d M Y H.i');
+            ->translatedFormat('d M Y H.i') . ' WITA';
     }
 }

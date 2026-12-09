@@ -285,7 +285,7 @@
             </div>
 
             <div class="border-t border-slate-200 mt-6 pt-4 flex items-center justify-between gap-3">
-                <p class="text-sm text-slate-600">Omzet bulan ini</p>
+                <p class="text-sm text-slate-600">Omzet {{ \App\Support\Period::isCurrentMonth() ? 'bulan ini' : \App\Support\Period::label() }}</p>
                 <a href="{{ route('pages.reports') }}"
                     class="inline-flex items-center px-1 min-h-11 gap-2 text-sm font-semibold text-brand-600 hover:text-brand-700 hover:underline">
                     <span class="tabular-nums">Rp {{ number_format((float) $monthlyRevenue, 0, ',', '.') }}</span>

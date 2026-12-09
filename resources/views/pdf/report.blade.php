@@ -34,7 +34,7 @@
         </div>
     </div>
 
-    <h1>Operational Report</h1>
+    <h1>Operational Report &middot; {{ $periodLabel }}</h1>
     <p class="sub">Generated on {{ now()->locale('id')->translatedFormat('d M Y, H:i') }}</p>
 
     <h2>Project Summary</h2>
@@ -51,7 +51,7 @@
 
     <h2>Financial Summary</h2>
     <div class="stat-box">
-        <div class="stat-label">Received This Month</div>
+        <div class="stat-label">Received in {{ $periodLabel }}</div>
         <div class="stat-value">Rp{{ number_format($paidThisMonth, 0, ',', '.') }}</div>
     </div>
     <div class="stat-box">
@@ -62,7 +62,7 @@
         <p style="color:#b91c1c; margin-top:8px;">{{ $overdueInvoiceCount }} invoice(s) overdue.</p>
     @endif
 
-    <h2>Income - Last 6 Months</h2>
+    <h2>Income - 6 Months up to {{ $periodLabel }}</h2>
     <table>
         <thead>
             <tr><th>Month</th><th>Total</th></tr>
@@ -75,7 +75,7 @@
     </table>
 
     <h2>Most Active Clients</h2>
-    <p>{{ $newClientsThisMonth }} new client(s) this month.</p>
+    <p>{{ $newClientsThisMonth }} new client(s) in {{ $periodLabel }}.</p>
     <table>
         <thead>
             <tr><th>Company</th><th>Project Count</th></tr>

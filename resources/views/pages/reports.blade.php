@@ -4,14 +4,14 @@
 @section('content')
 
     <x-page-header title="Laporan">
-        <x-slot:subtitle>Ringkasan kinerja proyek, klien, dan pemasukan.</x-slot:subtitle>
+        <x-slot:subtitle>Ringkasan kinerja proyek, klien, dan pemasukan &middot; periode {{ $periodLabel }}.</x-slot:subtitle>
         <x-slot:actions>
             <div class="flex flex-col sm:flex-row gap-2">
-                <a href="{{ route('pages.reports.download') }}"
+                <a href="{{ route('pages.reports.download', ['bulan' => $period->format('Y-m')]) }}"
                     class="bg-brand-600 text-white text-sm font-semibold px-4 py-3 rounded-md flex items-center justify-center gap-2 hover:bg-brand-700 transition">
                     <i class='bx bx-file-blank'></i> Unduh PDF
                 </a>
-                <a href="{{ route('pages.reports.download-excel') }}"
+                <a href="{{ route('pages.reports.download-excel', ['bulan' => $period->format('Y-m')]) }}"
                     class="border border-slate-300 bg-white text-slate-700 text-sm font-semibold px-4 py-3 rounded-md hover:bg-slate-50 flex items-center justify-center gap-2 transition">
                     <i class='bx bx-spreadsheet'></i> Unduh Excel
                 </a>
@@ -39,7 +39,7 @@
             <h2 class="font-semibold text-slate-800 mb-4">Ringkasan Keuangan</h2>
             <div class="grid grid-cols-2 gap-3 mb-4">
                 <div class="bg-emerald-50 rounded-md p-4">
-                    <p class="text-xs text-emerald-700">Terima bulan ini</p>
+                    <p class="text-xs text-emerald-700">Terima {{ \App\Support\Period::isCurrentMonth() ? 'bulan ini' : \App\Support\Period::label() }}</p>
                     <p class="text-base font-bold text-emerald-700 break-words font-mono">
                         Rp{{ number_format($paidThisMonth, 0, ',', '.') }}</p>
                 </div>
@@ -109,7 +109,7 @@
         <x-card>
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 mb-4">
                 <h2 class="font-semibold text-slate-800">Client Paling Aktif</h2>
-                <span class="text-xs text-slate-500">{{ $newClientsThisMonth }} client baru bulan ini</span>
+                <span class="text-xs text-slate-500">{{ $newClientsThisMonth }} client baru {{ \App\Support\Period::isCurrentMonth() ? 'bulan ini' : \App\Support\Period::label() }}</span>
             </div>
             <div class="divide-y divide-slate-100">
                 @forelse ($topClients as $client)
@@ -145,5 +145,34 @@
             </div>
         </x-card>
     </div>
+
+    {{-- ARSIP LAPORAN BULANAN: unduh laporan bulan-bulan sebelumnya tanpa mengganti periode. --}}
+    <x-card class="mt-6">
+        <div class="flex flex-wrap items-end justify-between gap-2 mb-4">
+            <div>
+                <h2 class="font-semibold text-slate-800">Arsip Laporan Bulanan</h2>
+                <p class="text-xs text-slate-500 mt-0.5">Laporan 12 bulan terakhir. Unduh langsung, atau klik nama bulan untuk melihatnya di halaman ini.</p>
+            </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
+            @foreach ($monthlyArchive as $archiveMonth)
+                @php $archiveKey = $archiveMonth->format('Y-m'); @endphp
+                <div class="flex items-center justify-between gap-3 rounded-xl border px-4 py-3 {{ $archiveKey === $period->format('Y-m') ? 'border-brand-300 bg-brand-50' : 'border-slate-200' }}">
+                    <a href="{{ route('period.update', ['bulan' => $archiveKey]) }}" class="min-w-0 text-sm font-semibold text-slate-800 hover:text-brand-600 truncate">
+                        {{ $archiveMonth->copy()->locale('id')->translatedFormat('F Y') }}
+                        @if ($loop->first)<span class="ml-1 text-[11px] font-medium text-slate-500">(berjalan)</span>@endif
+                    </a>
+                    <div class="flex items-center gap-1 shrink-0">
+                        <a href="{{ route('pages.reports.download', ['bulan' => $archiveKey]) }}" class="inline-flex items-center gap-1 min-h-9 px-2.5 rounded-lg text-xs font-semibold text-brand-700 hover:bg-brand-50" aria-label="Unduh PDF {{ $archiveKey }}">
+                            <i class='bx bx-file-blank' aria-hidden="true"></i> PDF
+                        </a>
+                        <a href="{{ route('pages.reports.download-excel', ['bulan' => $archiveKey]) }}" class="inline-flex items-center gap-1 min-h-9 px-2.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100" aria-label="Unduh Excel {{ $archiveKey }}">
+                            <i class='bx bx-spreadsheet' aria-hidden="true"></i> Excel
+                        </a>
+                    </div>
+                </div>
+            @endforeach
+        </div>
+    </x-card>
 
 @endsection
