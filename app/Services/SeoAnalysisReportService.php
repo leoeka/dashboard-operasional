@@ -17,7 +17,7 @@ class SeoAnalysisReportService
 
         return [
             'project' => $project,
-            'generatedAt' => now()->format('d F Y H:i'),
+            'generatedAt' => \App\Support\LocalTime::format(null, 'd F Y H.i'),
             'targetUrl' => $seo['target_url'] ?? $project->backlink_requirements['target_url'] ?? null,
             'ga4' => $ga4,
             'gsc' => $gsc,

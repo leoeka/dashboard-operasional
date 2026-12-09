@@ -120,7 +120,7 @@
                 <p class="text-xs text-slate-600 mt-3">
                     Period: {{ $searchConsole['period']['start'] ?? '-' }} to
                     {{ $searchConsole['period']['end'] ?? '-' }}
-                    &middot; Last fetched: {{ $searchConsole['analyzed_at'] ?? '-' }}
+                    &middot; Last fetched: {{ filled($searchConsole['analyzed_at'] ?? null) ? \App\Support\LocalTime::format($searchConsole['analyzed_at']) : '-' }}
                 </p>
             </div>
         @endif

@@ -52,7 +52,7 @@
                                 <span class="shrink-0 rounded-md bg-amber-100 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-amber-700">Kompetitor</span>
                             </div>
                             <p class="text-xs text-slate-500 mt-1 break-all">{{ $competitor->seo_requirements['target_url'] ?? '-' }}</p>
-                            <p class="text-xs text-slate-400 mt-1">Diperbarui {{ $competitor->updated_at->copy()->timezone(config('finance.timezone', 'Asia/Makassar'))->locale('id')->translatedFormat('d M Y H.i') }} WITA</p>
+                            <p class="text-xs text-slate-400 mt-1">Diperbarui {{ \App\Support\LocalTime::format($competitor->updated_at) }}</p>
                             <a href="{{ route('pages.project-workspace', ['project' => $competitor->id]) }}"
                                 class="mt-4 min-h-11 inline-flex items-center justify-center gap-2 rounded-xl bg-amber-500 px-4 py-2 text-sm font-semibold text-white hover:bg-amber-600 transition">
                                 <i class='bx bx-bar-chart-alt-2'></i> Buka Riset

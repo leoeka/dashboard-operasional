@@ -36,7 +36,7 @@ class SeoSxoGeoReportService
 
         return [
             'project' => $project,
-            'generatedAt' => now()->format('d F Y H:i'),
+            'generatedAt' => \App\Support\LocalTime::format(null, 'd F Y H.i'),
             'scores' => [
                 'seo' => $this->seoScore($pagespeed, $structured, $onpage, $technical),
                 'sxo' => $this->sxoScore($pagespeed, $ctr, $scorecard),

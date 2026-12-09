@@ -69,7 +69,7 @@
             </a>
             <span class="text-xs text-slate-500">
                 @if ($clientProposal->sent_at)
-                    Diunduh/dikirim {{ $clientProposal->sent_at->locale('id')->translatedFormat('d M Y H:i') }}
+                    Diunduh/dikirim {{ \App\Support\LocalTime::format($clientProposal->sent_at) }}
                 @else
                     Dokumen sudah dibuat, belum diunduh atau dikirim ke klien.
                 @endif
@@ -203,7 +203,7 @@
                     </form>
                     @if ($clientProposal->sent_at)
                         <span class="text-xs text-emerald-700">Diunduh/dikirim
-                            {{ $clientProposal->sent_at->locale('id')->translatedFormat('d M Y H:i') }}</span>
+                            {{ \App\Support\LocalTime::format($clientProposal->sent_at) }}</span>
                     @endif
                 @else
                     <form method="POST" action="{{ route('pages.projects.proposals.store', $project) }}">

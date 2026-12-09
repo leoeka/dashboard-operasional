@@ -30,12 +30,12 @@
         </div>
         <div class="text-cell">
             <div class="agency">PT. Exito Bali Digital</div>
-            <div class="date">{{ now()->translatedFormat('d/m/Y H:i') }}</div>
+            <div class="date">{{ \App\Support\LocalTime::format(null, 'd/m/Y H.i') }}</div>
         </div>
     </div>
 
     <h1>Operational Report &middot; {{ $periodLabel }}</h1>
-    <p class="sub">Generated on {{ now()->locale('id')->translatedFormat('d M Y, H:i') }}</p>
+    <p class="sub">Generated on {{ \App\Support\LocalTime::format() }}</p>
 
     <h2>Project Summary</h2>
     <table>

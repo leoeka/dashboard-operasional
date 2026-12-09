@@ -129,7 +129,7 @@
                     Property ID: {{ $seo['ga4_property_id'] ?? '-' }}
                     &middot; Period: {{ $ga4['period']['start'] ?? '-' }} to
                     {{ $ga4['period']['end'] ?? '-' }}
-                    &middot; Last fetched: {{ $ga4['analyzed_at'] ?? '-' }}
+                    &middot; Last fetched: {{ filled($ga4['analyzed_at'] ?? null) ? \App\Support\LocalTime::format($ga4['analyzed_at']) : '-' }}
                 </p>
             </div>
         @endif

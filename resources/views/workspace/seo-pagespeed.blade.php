@@ -121,7 +121,7 @@
                     @endif
                 @endforeach
                 <p class="text-xs text-slate-600">Last analyzed:
-                    {{ $pagespeed['analyzed_at'] ?? '-' }}</p>
+                    {{ filled($pagespeed['analyzed_at'] ?? null) ? \App\Support\LocalTime::format($pagespeed['analyzed_at']) : '-' }}</p>
 
                 <div class="border-t border-slate-100 mt-4 pt-4">
                     <p class="text-xs font-semibold text-slate-600 mb-1">Semrush Overview Screenshot

@@ -646,7 +646,7 @@ class SeoBacklinkController extends Controller
             'discoveredCompetitors' => $discoveredCompetitors,
             'competitorPagespeed' => $seo['competitor_pagespeed'] ?? null,
             'pagespeed' => $seo['pagespeed'] ?? null,
-            'generatedAt' => now()->format('d F Y H:i'),
+            'generatedAt' => \App\Support\LocalTime::format(null, 'd F Y H.i'),
         ]);
 
         $clientSlug = Str::slug($project->client_name);
