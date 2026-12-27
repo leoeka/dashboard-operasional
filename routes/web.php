@@ -15,6 +15,14 @@ use App\Http\Controllers\MockupCandidateController;
 use App\Http\Controllers\ClientProposalController;
 use App\Http\Controllers\WpBuildController;
 use App\Http\Controllers\ReportController;
+use App\Http\Controllers\InstagramCleanupController;
+use App\Http\Controllers\InstagramCommentsController;
+use App\Http\Controllers\InstagramCompetitorController;
+use App\Http\Controllers\InstagramMessagesController;
+use App\Http\Controllers\InstagramConnectController;
+use App\Http\Controllers\InstagramPublishController;
+use App\Http\Controllers\InstagramQualityController;
+use App\Http\Controllers\InstagramStudioController;
 
 /*
 |--------------------------------------------------------------------------
@@ -161,6 +169,70 @@ Route::middleware(['auth'])->group(function () {
     // A reminder workspace, not a cash book: payments are settled outside this
     // system. The page reads; the writes are the renewal engine's own reminder
     // retry, the settlement marker below, and the invoice actions.
+    // Instagram Studio (tahap 1): profil brand, konten dengan Claude, rencana mingguan.
+    Route::prefix('instagram')->name('instagram.')->scopeBindings()->controller(InstagramStudioController::class)->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('/brands/create', 'createBrand')->name('brands.create');
+        Route::post('/brands', 'storeBrand')->name('brands.store');
+        Route::get('/brands/{brand}', 'showBrand')->name('brands.show');
+        Route::get('/brands/{brand}/edit', 'editBrand')->name('brands.edit');
+        Route::put('/brands/{brand}', 'updateBrand')->name('brands.update');
+
+        Route::post('/brands/{brand}/drafts', 'generateDraft')->name('drafts.generate');
+        Route::get('/brands/{brand}/drafts/{draft}', 'showDraft')->name('drafts.show');
+        Route::put('/brands/{brand}/drafts/{draft}', 'updateDraft')->name('drafts.update');
+        Route::post('/brands/{brand}/drafts/{draft}/approve', 'approveDraft')->name('drafts.approve');
+        Route::delete('/brands/{brand}/drafts/{draft}', 'destroyDraft')->name('drafts.destroy');
+
+        Route::post('/brands/{brand}/plans', 'generatePlan')->name('plans.generate');
+        Route::get('/brands/{brand}/plans/{plan}', 'showPlan')->name('plans.show');
+        Route::put('/brands/{brand}/plans/{plan}', 'updatePlan')->name('plans.update');
+        Route::post('/brands/{brand}/plans/{plan}/approve', 'approvePlan')->name('plans.approve');
+        Route::post('/brands/{brand}/plans/{plan}/regenerate', 'regeneratePlan')->name('plans.regenerate');
+        Route::post('/brands/{brand}/plans/{plan}/days/{day}/draft', 'planDayToDraft')->whereNumber('day')->name('plans.day-to-draft');
+        Route::post('/brands/{brand}/plans/{plan}/review', 'reviewPlan')->name('plans.review');
+    });
+
+    // Instagram Studio (tahap 2): hubungkan akun lewat Meta (Unified login) dan statistik.
+    // Path callback harus sama persis dengan META_REDIRECT_URI.
+    Route::prefix('instagram')->name('instagram.')->controller(InstagramConnectController::class)->group(function () {
+        Route::get('/callback', 'callback')->name('callback');
+        Route::get('/brands/{brand}/connect', 'connect')->name('connect');
+        Route::post('/brands/{brand}/disconnect', 'disconnect')->name('disconnect');
+        Route::get('/brands/{brand}/insights', 'insights')->name('insights');
+    });
+
+    // Instagram Studio (tahap 2): posting draf yang disetujui dan kelola komentar.
+    Route::prefix('instagram')->name('instagram.')->scopeBindings()->group(function () {
+        Route::post('/brands/{brand}/drafts/{draft}/publish', [InstagramPublishController::class, 'publish'])->name('drafts.publish');
+        Route::post('/brands/{brand}/drafts/{draft}/publish/retry', [InstagramPublishController::class, 'retry'])->name('drafts.publish.retry');
+        Route::post('/brands/{brand}/drafts/{draft}/publish/cancel', [InstagramPublishController::class, 'cancelSchedule'])->name('drafts.publish.cancel');
+
+        Route::delete('/brands/{brand}', [InstagramCleanupController::class, 'destroyBrand'])->name('brands.destroy');
+        Route::delete('/brands/{brand}/plans', [InstagramCleanupController::class, 'destroyPlans'])->name('plans.bulk-destroy');
+        Route::delete('/brands/{brand}/plans/{plan}', [InstagramCleanupController::class, 'destroyPlan'])->name('plans.destroy');
+
+        Route::post('/brands/{brand}/drafts/{draft}/hooks/score', [InstagramQualityController::class, 'scoreHooks'])->name('drafts.hooks.score');
+        Route::post('/brands/{brand}/drafts/{draft}/caption/check', [InstagramQualityController::class, 'checkCaption'])->name('drafts.caption.check');
+        Route::post('/brands/{brand}/insights/analyze', [InstagramQualityController::class, 'analyzePerformance'])->name('insights.analyze');
+
+        Route::get('/brands/{brand}/competitors', [InstagramCompetitorController::class, 'index'])->name('competitors');
+        Route::post('/brands/{brand}/competitors', [InstagramCompetitorController::class, 'store'])->name('competitors.store');
+        Route::post('/brands/{brand}/competitors/analyze', [InstagramCompetitorController::class, 'analyze'])->name('competitors.analyze');
+        Route::post('/brands/{brand}/competitors/{competitor}/refresh', [InstagramCompetitorController::class, 'refresh'])->name('competitors.refresh');
+        Route::delete('/brands/{brand}/competitors/{competitor}', [InstagramCompetitorController::class, 'destroy'])->name('competitors.destroy');
+
+        Route::get('/brands/{brand}/messages', [InstagramMessagesController::class, 'index'])->name('messages');
+        Route::post('/brands/{brand}/messages/send', [InstagramMessagesController::class, 'send'])->name('messages.send');
+        Route::post('/brands/{brand}/messages/suggest', [InstagramMessagesController::class, 'suggest'])->name('messages.suggest');
+
+        Route::get('/brands/{brand}/comments', [InstagramCommentsController::class, 'index'])->name('comments');
+        Route::post('/brands/{brand}/comments/reply', [InstagramCommentsController::class, 'reply'])->name('comments.reply');
+        Route::post('/brands/{brand}/comments/hide', [InstagramCommentsController::class, 'hide'])->name('comments.hide');
+        Route::post('/brands/{brand}/comments/delete', [InstagramCommentsController::class, 'destroy'])->name('comments.destroy');
+        Route::post('/brands/{brand}/comments/suggest', [InstagramCommentsController::class, 'suggest'])->name('comments.suggest');
+    });
+
     Route::get('/finance', [FinanceController::class, 'index'])->name('pages.finance');
 
     // Invoice detail. The one thing an operator records here is that a bill

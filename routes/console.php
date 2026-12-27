@@ -14,6 +14,9 @@ Artisan::command('inspire', function () {
 //
 // The timezone is stated explicitly so 09:00 means 09:00 where the business
 // actually is. The application itself stays on UTC — see config/billing.php.
+// Instagram Studio: posting draf terjadwal yang sudah waktunya.
+Schedule::command('instagram:publish-scheduled')->everyMinute()->withoutOverlapping();
+
 Schedule::command('finance:process-renewals')
     ->dailyAt('09:00')
     ->timezone(config('finance.timezone'));

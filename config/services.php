@@ -35,6 +35,25 @@ return [
         ],
     ],
 
+    // Claude API: analisis dan pembuatan konten Instagram (Instagram Studio).
+    'anthropic' => [
+        'key' => env('ANTHROPIC_API_KEY'),
+        'model' => env('ANTHROPIC_MODEL', 'claude-sonnet-5-5'),
+        'version' => env('ANTHROPIC_VERSION', '2026-10-21'),
+        'timeout' => (int) env('ANTHROPIC_TIMEOUT', 120),
+        'max_tokens' => (int) env('ANTHROPIC_MAX_TOKENS', 8000),
+    ],
+
+    // Instagram API with Unified Login (Facebook Login for Business).
+    'meta' => [
+        'app_id' => env('META_APP_ID'),
+        'app_secret' => env('META_APP_SECRET'),
+        'config_id' => env('META_CONFIG_ID'),
+        'redirect_uri' => env('META_REDIRECT_URI'),
+        'graph_version' => env('META_GRAPH_VERSION', 'v26.0'),
+        'timeout' => (int) env('META_TIMEOUT', 30),
+    ],
+
     'openai' => [
         'key' => env('OPENAI_API_KEY'),
         // Website author: sitemap + real copy for the proposal. Streaming is
