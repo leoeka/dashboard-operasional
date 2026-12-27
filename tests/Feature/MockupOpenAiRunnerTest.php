@@ -136,6 +136,41 @@ it('makes one Responses API request and only marks a validated candidate ready f
         && $request['tools'][0]['model'] === 'gpt-image-2.5-sunburst');
 });
 
+it('ignores note files the old brief asks the model to write', function () {
+    $payload = openAiResponsePayload();
+    $body = json_decode($payload['output_text'], true);
+    $body['files'][] = ['path' => 'desain-referensi.txt', 'content' => "design: gambar-model.png\n"];
+    $body['files'][] = ['path' => 'foto-slot.txt', 'content' => "hero: salah.png\n"];
+    $payload['output_text'] = json_encode($body, JSON_UNESCAPED_SLASHES);
+
+    Http::fake([
+        'api.openai.com/v1/responses' => Http::response($payload, 200),
+    ]);
+    Http::preventStrayRequests();
+    $this->mock(PageSnapshot::class)
+        ->shouldReceive('captureFile')
+        ->once()
+        ->andReturnUsing(function (string $html, string $png): string {
+            file_put_contents($png, 'preview');
+
+            return $png;
+        });
+
+    $project = openAiMockupProject();
+    $candidate = openAiMockupCandidate($project, 1);
+    $this->openAiCandidate = $candidate;
+
+    expect(app(MockupOpenAiRunner::class)->run($project))->toBe(0);
+
+    $candidate->refresh();
+    $directory = app(MockupWorkspace::class)->candidatePath($candidate);
+
+    expect($candidate->status)->toBe(MockupCandidate::STATUS_AWAITING_REVIEW)
+        ->and(file_get_contents($directory . '/desain-referensi.txt'))->toContain('design-reference/generated-reference.png')
+        ->and(file_get_contents($directory . '/foto-slot.txt'))->toContain('hero: hero.png')
+        ->and(file_get_contents($directory . '/foto-slot.txt'))->not->toContain('salah.png');
+});
+
 it('leaves a candidate failed when the generated image count does not match the manifest', function () {
     $response = openAiResponsePayload();
     $response['output'] = [$response['output'][0]];

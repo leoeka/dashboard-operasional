@@ -26,7 +26,7 @@ class ElementorPageMapper
 
     private const HEADINGS = ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'];
 
-    private const TEXT_BLOCKS = ['p', 'ul', 'ol', 'blockquote', 'pre', 'hr', 'dl', 'address'];
+    private const TEXT_BLOCKS = ['p', 'ul', 'ol', 'blockquote', 'pre', 'hr', 'dl', 'address', 'figcaption'];
 
     private const INLINE = [
         'a', 'b', 'strong', 'em', 'i', 'span', 'small', 'code', 'sup', 'sub',

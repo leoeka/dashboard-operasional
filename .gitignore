@@ -25,14 +25,18 @@ Homestead.json
 Homestead.yaml
 Thumbs.db
 
-# Local agent skills and anti-slop review notes
-/.agents/skills/antislop*/
-/.claude/skills/antislop*/
-/.codex/skills/antislop*/
-/.cursor/skills/antislop*/
+# Local agent tools/skills (keep AGENTS.md & DESIGN.md & .docs/*.md as rules/design notes)
+/.agents/
+/.claude/
+/.codex/
+/.cursor/
 /anti-slop/
 /manual-book/
-AGENTS.md
+/laporan/
+/release/
+/__pycache__/
+/.docs/laporan-gambar/
 CLAUDE.md
+MANUAL_BOOK*.docx
 # Snapshot manual fitur lama (dibuat oleh scripts/backup-mockup-feature.php)
 backup_fitur_*.zip

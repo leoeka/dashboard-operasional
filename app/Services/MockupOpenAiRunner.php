@@ -383,13 +383,23 @@ class MockupOpenAiRunner
             $allowedPaths[] = 'pages/' . $slug . '.html';
         }
 
-        $written = [];
+        // Brief masih menyebut dua berkas catatan milik alur lama; aplikasi
+        // menulisnya sendiri, jadi isi dari model diabaikan.
+        $managedPaths = ['desain-referensi.txt', 'foto-slot.txt'];
+        $files = array_values(array_filter(
+            $files,
+            fn (array $file) => !in_array($file['path'], $managedPaths, true),
+        ));
 
         foreach ($files as $file) {
             if (!in_array($file['path'], $allowedPaths, true)) {
                 throw new RuntimeException('OpenAI mengembalikan berkas yang tidak diminta: ' . $file['path'] . '.');
             }
+        }
 
+        $written = [];
+
+        foreach ($files as $file) {
             $path = $dir . '/' . $file['path'];
             File::ensureDirectoryExists(dirname($path));
 

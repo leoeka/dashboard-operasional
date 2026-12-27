@@ -257,7 +257,7 @@ HTML;
 
     $themeDir = (new MockupWorkspace())->buildPath($build);
 
-    expect(file_get_contents($themeDir . '/header.php'))->toContain('href="#kontak"');
+    expect(file_get_contents($themeDir . '/header.php'))->toContain("home_url('/#kontak')");
 });
 
 it('drops a contact anchor when no real section carries that id', function () {
@@ -459,6 +459,7 @@ HTML);
         ->and($functionsContent)->toContain("'#6EC1E4'")
         ->and($functionsContent)->toContain("current_user_can('manage_options')")
         ->and($functionsContent)->toContain("get_option('siteflow_nav_item_ids'")
+        ->and($functionsContent)->toContain("delete_post_meta(\$page_id, '_elementor_element_cache')")
         ->and($functionsContent)->toContain("add_option('siteflow_import_lock'");
 
     $meta = json_decode((string) file_get_contents($themeDir . '/content/halaman.json'), true);
@@ -581,6 +582,196 @@ HTML);
         ->and($styleContent)->toContain('position:static')
         ->and($styleContent)->toContain('.siteflow-photo.siteflow-photo-galeri-1::after')
         ->and($styleContent)->toContain('content:none');
+});
+
+it('keeps a photo caption as editable text instead of failing the build', function () {
+    $client = wpTestClient();
+    $project = wpTestProject($client);
+
+    $html = <<<HTML
+<!DOCTYPE html>
+<html>
+<head><style>
+    body { color: #26312d; }
+    .photo { margin: 0; }
+    figcaption { font-size: 13px; color: #5a6b64; }
+</style></head>
+<body>
+    <header><nav>Navigasi</nav></header>
+    <main>
+        <figure class="photo">
+            <img src="__EXITO_IMAGE:slot-hero" alt="Ruang perawatan">
+            <figcaption>Ilustrasi suasana nyaman; bukan dokumentasi ruang klinik.</figcaption>
+        </figure>
+    </main>
+    <footer><p>Footer</p></footer>
+</body>
+</html>
+HTML;
+
+    $candidate = wpTestCandidate($project, $html);
+    $build = WpBuild::create([
+        'project_id' => $project->id,
+        'mockup_candidate_id' => $candidate->id,
+    ]);
+
+    (new WpThemeBuilder())->build($build);
+
+    $themeDir = (new MockupWorkspace())->buildPath($build);
+    $frontContent = file_get_contents($themeDir . '/content/beranda.html');
+    $payload = json_decode((string) file_get_contents($themeDir . '/content/beranda.json'), true);
+
+    expect($frontContent)->toContain('<figcaption>Ilustrasi suasana nyaman')
+        ->and(json_encode($payload))->toContain('text-editor');
+});
+
+it('keeps a hero photo out of the flow when its own class is absolutely positioned', function () {
+    $client = wpTestClient();
+    $project = wpTestProject($client);
+
+    $html = <<<HTML
+<!DOCTYPE html>
+<html>
+<head><style>
+    .hero { position: relative; min-height: 620px; }
+    .hero-image { position: absolute; inset: 0; height: 100%; object-fit: cover; }
+</style></head>
+<body>
+    <header><nav>Tentang</nav></header>
+    <main>
+        <section class="hero">
+            <img class="hero-image" src="__EXITO_IMAGE:hero" alt="Ruang perawatan">
+            <div class="container"><h1>Senyum sehat</h1></div>
+        </section>
+    </main>
+    <footer><p>Footer</p></footer>
+</body>
+</html>
+HTML;
+
+    $candidate = wpTestCandidate($project, $html);
+    $candidateDir = (new MockupWorkspace())->candidatePath($candidate);
+    file_put_contents($candidateDir . '/hero.png', wpTestPngBytes());
+
+    $build = WpBuild::create([
+        'project_id' => $project->id,
+        'mockup_candidate_id' => $candidate->id,
+    ]);
+
+    (new WpThemeBuilder())->build($build);
+
+    $style = file_get_contents((new MockupWorkspace())->buildPath($build) . '/style.css');
+
+    // Pembungkus foto tidak boleh lagi memakan kolom di dalam baris flex.
+    expect($style)->toContain(
+        '.siteflow-page.siteflow-page .siteflow-photo.siteflow-photo-hero,.elementor-edit-area.elementor-edit-area .siteflow-photo.siteflow-photo-hero{position:absolute;inset:0;width:100%;height:100%'
+    );
+});
+
+it('moves the skip link to the theme header instead of the page content', function () {
+    $client = wpTestClient();
+    $project = wpTestProject($client);
+
+    $html = <<<HTML
+<!DOCTYPE html>
+<html>
+<head><style>body { color: #26312d; }</style></head>
+<body>
+<a class="skip" href="#utama">Lewati ke konten</a>
+<header><nav>Tentang</nav></header>
+<main id="utama"><h1>Isi halaman</h1></main>
+<footer><p>Footer</p></footer>
+</body>
+</html>
+HTML;
+
+    $candidate = wpTestCandidate($project, $html);
+    $candidateDir = (new MockupWorkspace())->candidatePath($candidate);
+    mkdir($candidateDir . '/pages', 0775, true);
+
+    file_put_contents($candidateDir . '/pages/tentang.html', <<<HTML
+<!DOCTYPE html>
+<html>
+<head><title>Tentang</title><style>body { color: #26312d; }</style></head>
+<body>
+<a class="skip" href="#utama">Lewati ke konten</a>
+<main id="utama"><h1>Tentang Kami</h1></main>
+</body>
+</html>
+HTML);
+
+    $build = WpBuild::create([
+        'project_id' => $project->id,
+        'mockup_candidate_id' => $candidate->id,
+    ]);
+
+    (new WpThemeBuilder())->build($build);
+
+    $themeDir = (new MockupWorkspace())->buildPath($build);
+    $headerContent = file_get_contents($themeDir . '/header.php');
+    $frontContent = file_get_contents($themeDir . '/content/beranda.html');
+    $aboutContent = file_get_contents($themeDir . '/content/tentang.html');
+
+    expect($headerContent)->toContain('<a class="skip" href="#utama">Lewati ke konten</a>')
+        ->and($frontContent)->not->toContain('Lewati ke konten')
+        ->and($aboutContent)->not->toContain('Lewati ke konten');
+});
+
+it('lets wordpress decide the current nav page and keeps section links on the home page', function () {
+    $client = wpTestClient();
+    $project = wpTestProject($client);
+
+    $html = <<<HTML
+<!DOCTYPE html>
+<html>
+<head><style>body { color: #26312d; }</style></head>
+<body>
+<header class="header"><div class="header-inner">
+    <a class="brand" href="__EXITO_PAGE_URL:beranda">Arunika</a>
+    <nav class="nav">
+        <a href="__EXITO_PAGE_URL:beranda" aria-current="page">Beranda</a>
+        <a href="__EXITO_PAGE_URL:tentang">Tentang Kami</a>
+        <a href="#layanan">Layanan</a>
+    </nav>
+</div></header>
+<main><h1>Beranda</h1></main>
+<footer><nav class="footer-nav"><a href="#kunjungan">Kunjungan</a></nav></footer>
+</body>
+</html>
+HTML;
+
+    $candidate = wpTestCandidate($project, $html);
+    $candidateDir = (new MockupWorkspace())->candidatePath($candidate);
+    mkdir($candidateDir . '/pages', 0775, true);
+
+    file_put_contents($candidateDir . '/pages/tentang.html', <<<HTML
+<!DOCTYPE html>
+<html>
+<head><title>Tentang Arunika</title><style>body { color: #26312d; }</style></head>
+<body>
+<main><h1>Tentang Kami</h1></main>
+</body>
+</html>
+HTML);
+
+    $build = WpBuild::create([
+        'project_id' => $project->id,
+        'mockup_candidate_id' => $candidate->id,
+    ]);
+
+    (new WpThemeBuilder())->build($build);
+
+    $themeDir = (new MockupWorkspace())->buildPath($build);
+    $headerContent = file_get_contents($themeDir . '/header.php');
+    $footerContent = file_get_contents($themeDir . '/footer.php');
+    $functionsContent = file_get_contents($themeDir . '/functions.php');
+
+    expect($headerContent)->not->toContain('aria-current="page">Beranda')
+        ->and($headerContent)->toContain("is_front_page() ? ' aria-current=\"page\"' : '';")
+        ->and($headerContent)->toContain("siteflow_nav_current('tentang');")
+        ->and($headerContent)->toContain("home_url('/#layanan')")
+        ->and($footerContent)->toContain("home_url('/#kunjungan')")
+        ->and($functionsContent)->toContain('function siteflow_nav_current(string $slug): string');
 });
 
 it('reads menu and links written as plain relative pages from the codex path', function () {
@@ -998,6 +1189,52 @@ it('rejects an svg image from the candidate with a clear message', function () {
 
     expect(fn () => (new WpThemeBuilder())->build($build))
         ->toThrow(RuntimeException::class, 'berformat .svg');
+});
+
+it('stacks a cover photo below the text on phones when the source css says so', function () {
+    $client = wpTestClient();
+    $project = wpTestProject($client);
+
+    $html = <<<HTML
+<!DOCTYPE html>
+<html>
+<head><style>
+    :root { --ink: #26312d; }
+    body { color: #26312d; }
+    .hero { position: relative; display: flex; align-items: center; height: 620px; }
+    .hero-image { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    @media (max-width: 700px) {
+        .hero { flex-direction: column; align-items: stretch; height: auto; }
+        .hero-image { position: static; order: 2; height: 300px; }
+    }
+</style></head>
+<body>
+    <header><nav>Tentang</nav></header>
+    <main><section class="hero"><div class="container"><h1>Kargo</h1></div><img class="hero-image" src="__EXITO_IMAGE:hero" alt="Truk di pelabuhan"></section></main>
+    <footer><p>Footer</p></footer>
+</body>
+</html>
+HTML;
+
+    $candidate = wpTestCandidate($project, $html);
+    $candidateDir = (new MockupWorkspace())->candidatePath($candidate);
+    file_put_contents($candidateDir . '/hero.png', wpTestPngBytes());
+
+    $build = WpBuild::create([
+        'project_id' => $project->id,
+        'mockup_candidate_id' => $candidate->id,
+    ]);
+
+    (new WpThemeBuilder())->build($build);
+
+    $style = file_get_contents((new MockupWorkspace())->buildPath($build) . '/style.css');
+
+    // Di layar lebar foto tetap menjadi latar blok.
+    expect($style)->toContain('.siteflow-photo.siteflow-photo-hero{position:absolute;inset:0;width:100%;height:100%');
+
+    // Di layar kecil wadah foto ikut turun ke alur, dengan tinggi dan urutan
+    // yang sama seperti aturan aslinya.
+    expect($style)->toMatch('/@media\(max-width:\s*700px\)\{[^@]*siteflow-photo\.siteflow-photo-hero\{[^}]*position:static[^}]*height:300px[^}]*order:2/');
 });
 
 it('keeps a full-bleed photo as the block background and stretches the page wrapper', function () {

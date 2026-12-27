@@ -98,9 +98,11 @@ class WpThemeBuilder
         $this->copyCandidateAssets($candidateDir, $themeDir, $imagesDir);
 
         [$frontSource, $frontCssBlocks] = $this->extractStyles($html);
+        [$frontSource, $skipLink] = $this->extractSkipLink($frontSource);
 
         $frontHtml = $this->replaceThemeMarkers($frontSource, $client, $imageFiles, $contentSlugs);
         $frontHtml = $this->convertHeaderNavToMenu($frontHtml);
+        $frontHtml = $this->rewriteChromeLinks($frontHtml);
 
         $pageMarkup = [
             self::HOME_SLUG => $this->tagPhotoContainers($this->unwrapMainWrapper($this->replaceContentMarkers(
@@ -113,8 +115,12 @@ class WpThemeBuilder
         $pageTitles = [self::HOME_SLUG => $this->pageTitle($frontSource, 'Beranda')];
 
         foreach ($contentPages as $slug => $page) {
+            // Header tema sudah membawa tautan lewati-ke-konten; salinan di
+            // halaman isi akan tampil sebagai pita di dalam kanvas Elementor.
+            [$pageHtml] = $this->extractSkipLink($page['html']);
+
             $pageMarkup[$slug] = $this->wrapPageScope($slug, $this->tagPhotoContainers($this->unwrapMainWrapper(
-                $this->replaceContentMarkers($page['html'], $contentSlugs, $client, $imageFiles)
+                $this->replaceContentMarkers($pageHtml, $contentSlugs, $client, $imageFiles)
             )));
             $pageTitles[$slug] = $page['title'];
         }
@@ -143,9 +149,19 @@ class WpThemeBuilder
             $imageAlts = array_merge($imageAlts, $compiled['image_alts']);
         }
 
-        $this->writeStyleCss($frontCss, $contentCss, $themeDir, $project, $imageFiles, $buttonClasses, $imageClasses, $headingClasses);
+        $this->writeStyleCss(
+            $frontCss,
+            $contentCss,
+            $themeDir,
+            $project,
+            $imageFiles,
+            $buttonClasses,
+            $imageClasses,
+            $headingClasses,
+            implode("\n", $pageMarkup)
+        );
         $this->writeFunctionsPhp($themeDir, $project);
-        $this->writeTemplateFiles($frontHtml, $themeDir);
+        $this->writeTemplateFiles($frontHtml, $themeDir, $skipLink);
         $this->writeContent($themeDir, $project, $pageMarkup, $pageTitles, $elementorData, $navItems, $imageFiles, $imageAlts);
         $this->assertNoRemainingMarkers($themeDir);
 
@@ -562,6 +578,56 @@ class WpThemeBuilder
         }, $html);
     }
 
+    /**
+     * Satu header dipakai semua halaman, jadi dua hal harus dihitung
+     * WordPress saat halaman dibuka, bukan ditempel saat build:
+     * tautan bagian (`#layanan`) menunjuk ke halaman depan, bukan halaman
+     * isi yang sedang dibuka; dan tanda "halaman aktif" hanya untuk halaman
+     * yang benar-benar sedang dilihat.
+     */
+    private function rewriteChromeLinks(string $html): string
+    {
+        // Atribut bisa berisi kode PHP (href yang dibuat dari fungsi PHP).
+        // Pola tag biasa yang berhenti di kurung tutup tag akan terpotong di
+        // akhir blok PHP, jadi nilai berkutip dilewati utuh.
+        $tag = "(?:[^>\"']|\"[^\"]*\"|'[^']*')*";
+
+        return (string) preg_replace_callback('/<(header|footer)\b' . $tag . '>.*?<\/\1>/is', function (array $chrome) use ($tag): string {
+            $block = (string) preg_replace_callback('/<nav\b' . $tag . '>.*?<\/nav>/is', function (array $nav) use ($tag): string {
+                return (string) preg_replace_callback('/<a\b' . $tag . '>/i', function (array $matched): string {
+                    $anchor = (string) preg_replace('/\s+aria-current\s*=\s*(["\'])page\1/i', '', $matched[0]);
+                    $current = '';
+
+                    if (preg_match('/(?<![-\w:])href\s*=\s*(["\'])(.*?)\1/is', $anchor, $href) === 1) {
+                        if (str_contains($href[2], 'home_url(')) {
+                            $current = "<?php echo is_front_page() ? ' aria-current=\"page\"' : ''; ?>";
+                        } elseif (preg_match('/siteflow_page_url\(\'([a-z0-9-]+)\'\)/i', $href[2], $slug) === 1) {
+                            $current = in_array($slug[1], ['home', 'beranda'], true)
+                                ? "<?php echo is_front_page() ? ' aria-current=\"page\"' : ''; ?>"
+                                : "<?php echo siteflow_nav_current('" . $slug[1] . "'); ?>";
+                        }
+                    }
+
+                    if ($current === '') {
+                        return $anchor;
+                    }
+
+                    return (string) preg_replace('/>\s*$/', '', $anchor) . ' ' . $current . '>';
+                }, $nav[0]);
+            }, $chrome[0]);
+
+            return (string) preg_replace_callback(
+                '/(?<![-\w:])href\s*=\s*(["\'])#([A-Za-z][\w-]*)\1/i',
+                function (array $anchor): string {
+                    $url = "<?php echo esc_url(home_url('/#{$anchor[2]}')); ?>";
+
+                    return 'href="' . $url . '"';
+                },
+                $block
+            );
+        }, $html);
+    }
+
     private function classAttribute(string $attributes): string
     {
         if (preg_match('/class\s*=\s*(["\'])(.*?)\1/i', $attributes, $match)) {
@@ -613,6 +679,25 @@ class WpThemeBuilder
         $html = (string) preg_replace('/<header\b[^>]*>.*?<\/header>/is', '', $html, 1);
 
         return (string) preg_replace('/<footer\b[^>]*>.*?<\/footer>\s*$/is', '', $html, 1);
+    }
+
+    /**
+     * Tautan "lewati ke konten" adalah chrome, bukan isi halaman. Di dalam
+     * Elementor ia menjadi elemen di kontainer berposisi sehingga muncul
+     * sebagai pita di atas halaman; dipindah ke header.php supaya perilaku
+     * aslinya (tersembunyi sampai fokus keyboard) tetap sama.
+     *
+     * @return array{0: string, 1: string}
+     */
+    private function extractSkipLink(string $html): array
+    {
+        $pattern = '/<a\b[^>]*class\s*=\s*(["\'])[^"\']*\bskip\b[^"\']*\1[^>]*>.*?<\/a>\s*/is';
+
+        if (preg_match($pattern, $html, $match) !== 1) {
+            return [$html, ''];
+        }
+
+        return [(string) preg_replace($pattern, '', $html, 1), trim($match[0])];
     }
 
     /**
@@ -762,7 +847,8 @@ class WpThemeBuilder
         array $imageFiles,
         array $buttonClasses = [],
         array $imageClasses = [],
-        array $headingClasses = []
+        array $headingClasses = [],
+        string $pageMarkup = ''
     ): void {
         $frontCss = $this->substituteImageTokens($frontCss, $imageFiles);
         $contentCss = $this->substituteImageTokens($contentCss, $imageFiles);
@@ -820,7 +906,7 @@ CSS;
             . ($inherit !== '' ? "\n\n" . $inherit : '')
             . ($bridge !== '' ? "\n\n" . $bridge : '')
             . "\n\n" . $this->pageScopeBaselineCss()
-            . "\n\n" . $this->photoBaselineCss($frontCss . "\n" . $contentCss)
+            . "\n\n" . $this->photoBaselineCss($frontCss . "\n" . $contentCss, $pageMarkup)
             . "\n"
         );
     }
@@ -1109,13 +1195,13 @@ CSS;
      * jembatan Elementor supaya aturan tampilan tiap halaman tidak lagi
      * menentukan tinggi piksel atau memotong foto dengan bingkai dekoratif.
      */
-    private function photoBaselineCss(string $sourceCss = ''): string
+    private function photoBaselineCss(string $sourceCss = '', string $markup = ''): string
     {
         $lines = [
             '/* Foto klien: satu peran, satu rasio, satu titik fokus (rancangan 2026-11-02). */',
         ];
 
-        $cover = $this->coverPhotoSlots($sourceCss);
+        $cover = $this->coverPhotoSlots($sourceCss, $markup);
 
         foreach (self::PHOTO_RATIOS as $slot => $ratio) {
             $isCover = in_array($slot, $cover, true);
@@ -1136,7 +1222,67 @@ CSS;
             $lines[] = $this->photoSelectors($slot, ' .photo-caption') . ',' . $this->photoSelectors($slot, ' figcaption') . '{position:static;inset:auto;display:block;width:auto;max-width:none;margin:10px 0 0;padding:10px 0 0;background:none;border:0;border-top:1px solid rgba(0,0,0,.16);border-top-color:color-mix(in srgb,currentColor 22%,transparent);border-radius:0;box-shadow:none;font-size:13px;line-height:1.5;letter-spacing:0;text-align:left;color:var(--siteflow-meta,var(--tinta,var(--ink,currentColor)))}';
         }
 
+        $flow = $this->coverPhotoFlowCss($sourceCss, $markup, $cover);
+
+        if ($flow !== '') {
+            $lines[] = $flow;
+        }
+
         return implode("\n", $lines) . "\n";
+    }
+
+    /**
+     * Foto latar yang di layar kecil dikembalikan ke alur oleh CSS aslinya
+     * (hero bertumpuk: teks di atas, foto di bawah) harus ikut berubah di
+     * wadah Elementor. Tanpa ini wadahnya tetap menutupi seluruh blok dan
+     * teks jatuh menimpa foto.
+     *
+     * Tinggi, urutan, dan titik hentinya diambil dari aturan aslinya sendiri,
+     * jadi tidak ada angka baru yang dikarang di sini.
+     */
+    private function coverPhotoFlowCss(string $css, string $markup, array $cover): string
+    {
+        if ($cover === [] || trim($css) === '') {
+            return '';
+        }
+
+        $kelas = $this->imageSlotClasses($markup);
+        $rules = [];
+
+        foreach (preg_match_all('/@media([^{]+)\{((?:[^{}]*\{[^{}]*\})*)\s*\}/i', $css, $media, PREG_SET_ORDER) ? $media : [] as $blok) {
+            $syarat = trim($blok[1]);
+
+            foreach (preg_match_all('/([^{}]+)\{([^{}]*)\}/', $blok[2], $isi, PREG_SET_ORDER) ? $isi : [] as $aturan) {
+                $pemilih = trim((string) preg_replace('/\s+/', ' ', $aturan[1]));
+
+                if (preg_match('/(?:^|;)\s*position\s*:\s*(?:static|relative)\b/i', $aturan[2]) !== 1) {
+                    continue;
+                }
+
+                foreach ($kelas as $nama => $slot) {
+                    if (!in_array($slot, $cover, true)
+                        || preg_match('/(?<![-\w])\.' . preg_quote((string) $nama, '/') . '(?![-\w])/', $pemilih) !== 1) {
+                        continue;
+                    }
+
+                    $tinggi = preg_match('/(?:^|;)\s*height\s*:\s*([^;]+)/i', $aturan[2], $cocokTinggi) === 1
+                        ? trim($cocokTinggi[1])
+                        : 'auto';
+                    $urutan = preg_match('/(?:^|;)\s*order\s*:\s*([^;]+)/i', $aturan[2], $cocokUrutan) === 1
+                        ? ';order:' . trim($cocokUrutan[1])
+                        : '';
+
+                    $deklarasi = 'position:static;inset:auto;width:auto;height:' . $tinggi . ';max-height:none;overflow:visible' . $urutan;
+
+                    $rules[$syarat . '|' . $slot . '|' . $deklarasi] = '@media' . $syarat . '{'
+                        . $this->photoSelectors($slot) . '{' . $deklarasi . '}'
+                        . ($tinggi === 'auto' ? $this->photoSelectors($slot, ' img') . '{height:auto}' : '')
+                        . '}';
+                }
+            }
+        }
+
+        return implode("\n", array_values($rules));
     }
 
     /**
@@ -1145,14 +1291,20 @@ CSS;
      * Aturan dasar foto tidak boleh memulangkannya ke alur biasa, kalau tidak
      * bloknya kehilangan gambarnya dan lapisan di atasnya jadi percuma.
      *
+     * Letak absolut bisa ditulis lewat induk (".hero>img") atau lewat kelas
+     * foto itu sendiri (".hero-image"). Kelas yang kedua hanya bisa dikenali
+     * kalau markahnya ikut dibaca: kelas itu harus memang menempel pada <img>
+     * yang memakai penanda slot.
+     *
      * @return list<string>
      */
-    private function coverPhotoSlots(string $css): array
+    private function coverPhotoSlots(string $css, string $markup = ''): array
     {
         if (trim($css) === '') {
             return [];
         }
 
+        $imageClasses = $this->imageSlotClasses($markup);
         $slots = [];
 
         foreach (preg_match_all('/([^{}]+)\{([^{}]*)\}/', $css, $cocok, PREG_SET_ORDER) ? $cocok : [] as $rule) {
@@ -1162,24 +1314,62 @@ CSS;
                 continue;
             }
 
-            if (preg_match('/(?:^|[\s>+~])img$/i', $selector) !== 1) {
+            if (preg_match('/(?:^|[\s>+~])img$/i', $selector) === 1) {
+                $induk = (string) preg_replace('/(?:\s+|>)\s*img$/i', '', $selector);
+
+                if (preg_match_all('/\.([a-zA-Z_][a-zA-Z0-9_-]*)/', $induk, $kelas) < 1) {
+                    continue;
+                }
+
+                $pemilik = (string) end($kelas[1]);
+
+                if (isset(self::PHOTO_RATIOS[$pemilik])) {
+                    $slots[$pemilik] = true;
+                }
+
                 continue;
             }
 
-            $induk = (string) preg_replace('/(?:\s+|>)\s*img$/i', '', $selector);
-
-            if (preg_match_all('/\.([a-zA-Z_][a-zA-Z0-9_-]*)/', $induk, $kelas) < 1) {
-                continue;
-            }
-
-            $pemilik = (string) end($kelas[1]);
-
-            if (isset(self::PHOTO_RATIOS[$pemilik])) {
-                $slots[$pemilik] = true;
+            foreach (preg_match_all('/\.([a-zA-Z_][a-zA-Z0-9_-]*)/', $selector, $kelas) ? $kelas[1] : [] as $kelasImg) {
+                if (isset($imageClasses[$kelasImg])) {
+                    $slots[$imageClasses[$kelasImg]] = true;
+                }
             }
         }
 
         return array_keys($slots);
+    }
+
+    /**
+     * @return array<string, string> kelas pada <img> penanda slot -> nama slot
+     */
+    private function imageSlotClasses(string $markup): array
+    {
+        if (trim($markup) === '') {
+            return [];
+        }
+
+        $map = [];
+
+        foreach (preg_match_all('/<img\b([^>]*)>/i', $markup, $gambar, PREG_SET_ORDER) ? $gambar : [] as $tag) {
+            $slot = $this->photoSlotFromTag($tag[1]);
+
+            if ($slot === null || !isset(self::PHOTO_RATIOS[$slot])) {
+                continue;
+            }
+
+            if (preg_match('/class\s*=\s*(["\'])(.*?)\1/is', $tag[1], $kelas) !== 1) {
+                continue;
+            }
+
+            foreach (preg_split('/\s+/', trim($kelas[2])) ?: [] as $nama) {
+                if ($nama !== '') {
+                    $map[$nama] = $slot;
+                }
+            }
+        }
+
+        return $map;
     }
 
     /**
@@ -1309,6 +1499,15 @@ function siteflow_page_url(string $slug): string
     $id = siteflow_page_id($slug);
 
     return $id > 0 ? (string) get_permalink($id) : home_url('/');
+}
+
+// Tanda halaman aktif di navigasi dihitung WordPress tiap permintaan; satu
+// header dipakai semua halaman, jadi statusnya tidak boleh dikunci saat build.
+function siteflow_nav_current(string $slug): string
+{
+    $active = in_array($slug, ['home', 'beranda'], true) ? is_front_page() : is_page($slug);
+
+    return $active ? ' aria-current="page"' : '';
 }
 
 // Token di data Elementor bisa berdiri sendiri (image.url) atau terselip di
@@ -1859,6 +2058,11 @@ function siteflow_import_pages(): int
                 if (defined('ELEMENTOR_VERSION')) {
                     update_post_meta($page_id, '_elementor_version', ELEMENTOR_VERSION);
                 }
+
+                // Elementor menyimpan HTML jadi per elemen. Tanpa dibuang,
+                // halaman terus menampilkan markah build sebelumnya.
+                delete_post_meta($page_id, '_elementor_element_cache');
+                delete_post_meta($page_id, '_elementor_page_element_cache');
             }
         }
 
@@ -1876,6 +2080,17 @@ function siteflow_import_pages(): int
             && isset(\Elementor\Plugin::$instance->files_manager)
             && method_exists(\Elementor\Plugin::$instance->files_manager, 'clear_cache')) {
             \Elementor\Plugin::$instance->files_manager->clear_cache();
+        }
+
+        // Berkas CSS per halaman biasanya dibuat saat halaman disimpan dari
+        // editor; impor tidak lewat editor. Dibuatkan sesudah pembersihan di
+        // atas, sebab pembersihan itu menghapus seluruh berkas CSS halaman.
+        if (class_exists('\Elementor\Core\Files\CSS\Post')) {
+            foreach ($page_ids as $slug => $page_id) {
+                if (!isset($preserved[$slug])) {
+                    \Elementor\Core\Files\CSS\Post::create($page_id)->update();
+                }
+            }
         }
     }
 
@@ -1968,7 +2183,7 @@ add_action('admin_notices', function () {
 PHP;
     }
 
-    private function writeTemplateFiles(string $html, string $themeDir): void
+    private function writeTemplateFiles(string $html, string $themeDir, string $skipLink = ''): void
     {
         $headerMarkup = '';
         $footerMarkup = '';
@@ -1998,6 +2213,7 @@ PHP;
 </head>
 <body <?php body_class(); ?>>
 <?php wp_body_open(); ?>
+{$skipLink}
 {$headerMarkup}
 
 PHP;
