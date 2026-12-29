@@ -37,6 +37,11 @@ class InstagramPublishController extends Controller
             'confirm' => ['accepted'],
             'when' => ['nullable', 'in:now,schedule'],
             'scheduled_at' => ['required_if:when,schedule', 'nullable', 'date_format:Y-m-d\\TH:i'],
+            'crosspost' => ['nullable', 'array'],
+            'crosspost.*' => ['in:1'],
+            'tiktok_privacy' => ['nullable', 'in:PUBLIC_TO_EVERYONE,MUTUAL_FOLLOW_FRIENDS,FOLLOWER_OF_CREATOR,SELF_ONLY'],
+            'tiktok_promote_own' => ['nullable', 'boolean'],
+            'youtube_privacy' => ['nullable', 'in:public,unlisted,private'],
         ], [
             'scheduled_at.required_if' => 'Isi tanggal dan jam posting.',
             'media.required' => 'Unggah minimal satu gambar atau video.',
@@ -71,6 +76,16 @@ class InstagramPublishController extends Controller
             'ig_container_id' => null,
             'published_by' => Auth::id(),
         ])->save();
+
+        // Platform lain yang dipilih; diposting otomatis setelah Instagram tayang.
+        app(\App\Services\Social\CrosspostManager::class)->prepare($draft, collect(array_keys((array) $request->input('crosspost', [])))
+            ->filter(fn ($p) => in_array($p, \App\Models\SocialAccount::PLATFORMS, true))
+            ->mapWithKeys(fn ($p) => [$p => match ($p) {
+                'tiktok' => ['privacy_level' => (string) $request->input('tiktok_privacy', ''), 'promote_own_business' => $request->boolean('tiktok_promote_own', true)],
+                'youtube' => ['privacy' => (string) $request->input('youtube_privacy', 'public')],
+                default => [],
+            }])
+            ->all());
 
         if ($scheduleAt) {
             return redirect()->route('instagram.drafts.show', [$brand, $draft])

@@ -62,6 +62,10 @@
                         class="inline-flex items-center gap-2 min-h-11 px-4 rounded-xl border border-slate-300 bg-white text-sm font-semibold text-slate-700 hover:bg-slate-50 transition">
                         <i class='bx bx-search-alt' aria-hidden="true"></i> Riset kompetitor
                     </a>
+                    <a href="{{ route('instagram.channels', $brand) }}"
+                        class="inline-flex items-center gap-2 min-h-11 px-4 rounded-xl border border-slate-300 bg-white text-sm font-semibold text-slate-700 hover:bg-slate-50 transition">
+                        <i class='bx bx-share-alt' aria-hidden="true"></i> Kanal posting
+                    </a>
                     <a href="{{ route('instagram.connect', $brand) }}"
                         class="inline-flex items-center min-h-11 px-4 rounded-xl border border-slate-300 bg-white text-sm font-semibold text-slate-700 hover:bg-slate-50 transition">Hubungkan ulang</a>
                     <form method="POST" action="{{ route('instagram.disconnect', $brand) }}" onsubmit="return confirm('Putuskan koneksi Instagram brand ini?')">
@@ -143,6 +147,7 @@
                     <i class='bx bx-calendar-week' aria-hidden="true"></i> Buat Rencana
                 </button>
             </form>
+
             @if ($plans->isNotEmpty())
                 <div class="mt-5 border-t border-slate-100 pt-4 space-y-2">
                     @foreach ($plans as $plan)

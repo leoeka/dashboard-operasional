@@ -77,6 +77,14 @@ class ReminderTimeline
             ];
         }
 
+        if ($log?->wasRejected()) {
+            return ['rejected', 'Tidak dikirim (dibatalkan admin)', 'slate'];
+        }
+
+        if ($log?->isAwaitingApproval()) {
+            return ['awaiting', 'Menunggu persetujuan admin', 'amber'];
+        }
+
         if ($log) {
             return ['pending', 'Menunggu kirim', 'amber'];
         }

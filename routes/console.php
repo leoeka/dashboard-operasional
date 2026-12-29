@@ -20,3 +20,22 @@ Schedule::command('instagram:publish-scheduled')->everyMinute()->withoutOverlapp
 Schedule::command('finance:process-renewals')
     ->dailyAt('09:00')
     ->timezone(config('finance.timezone'));
+
+// Renewal & Maintenance: pipeline, reminder internal, maintenance, SSL, ringkasan email (pagi, sebelum
+// jadwal reminder Finance jam 09.00 supaya invoice baru langsung masuk pipeline keesokan harinya).
+Schedule::command('renewal:daily')
+    ->dailyAt('08:00')
+    ->timezone(config('finance.timezone'))
+    ->withoutOverlapping();
+
+// Setelah Finance membuat invoice & reminder, sinkron lagi supaya antrean persetujuan langsung lengkap.
+Schedule::command('renewal:daily --no-ssl')
+    ->dailyAt('09:15')
+    ->timezone(config('finance.timezone'))
+    ->withoutOverlapping();
+
+// Monitoring uptime website klien.
+Schedule::command('websites:check-uptime')->everyTenMinutes()->withoutOverlapping();
+
+// Token Threads (60 hari) diperpanjang otomatis.
+Schedule::command('social:refresh-tokens')->dailyAt('03:30')->timezone(config('finance.timezone'))->withoutOverlapping();

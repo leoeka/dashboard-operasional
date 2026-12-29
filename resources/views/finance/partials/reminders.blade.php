@@ -90,6 +90,11 @@
                                         <p class="text-xs text-slate-500 mt-1 max-w-xs">
                                             {{ \Illuminate\Support\Str::limit($log->error_message, 120) }}</p>
                                     @endif
+                                @elseif ($log->wasRejected())
+                                    <x-badge color="slate">Dibatalkan admin</x-badge>
+                                @elseif ($log->isAwaitingApproval())
+                                    <x-badge color="amber">Menunggu persetujuan</x-badge>
+                                    <a href="{{ route('renewal.approvals.show', $log) }}" class="block text-xs text-brand-600 font-semibold mt-1">Periksa & kirim</a>
                                 @else
                                     <x-badge color="amber">Menunggu</x-badge>
                                 @endif

@@ -123,4 +123,14 @@ class InstagramBrand extends Model
             ->map(fn ($value, $label) => "- {$label}: " . trim((string) $value))
             ->implode("\n");
     }
+
+    public function socialAccounts()
+    {
+        return $this->hasMany(SocialAccount::class);
+    }
+
+    public function socialAccount(string $platform): ?SocialAccount
+    {
+        return $this->socialAccounts->firstWhere('platform', $platform);
+    }
 }

@@ -22,6 +22,11 @@ class FinanceReminderLog extends Model
 
     public const MAX_ATTEMPTS = 3;
 
+    // Persetujuan admin sebelum email ke klien (Renewal & Maintenance).
+    public const AWAITING_APPROVAL = 'awaiting';
+    public const APPROVED = 'approved';
+    public const REJECTED = 'rejected';
+
     protected $fillable = [
         'invoice_id',
         'billing_subscription_id',
@@ -33,6 +38,12 @@ class FinanceReminderLog extends Model
         'error_message',
         'attempts',
         'whatsapp_sent_at',
+        'approval_status',
+        'approved_by',
+        'approved_at',
+        'email_subject',
+        'email_intro',
+        'rejection_reason',
     ];
 
     protected $attributes = [
@@ -46,6 +57,7 @@ class FinanceReminderLog extends Model
         'days_before' => 'integer',
         'attempts' => 'integer',
         'whatsapp_sent_at' => 'datetime',
+        'approved_at' => 'datetime',
     ];
 
     public function invoice()
@@ -56,6 +68,21 @@ class FinanceReminderLog extends Model
     public function subscription()
     {
         return $this->belongsTo(FinanceSubscription::class, 'billing_subscription_id');
+    }
+
+    public function approver()
+    {
+        return $this->belongsTo(User::class, 'approved_by');
+    }
+
+    public function isAwaitingApproval(): bool
+    {
+        return $this->approval_status === self::AWAITING_APPROVAL && !$this->wasSent();
+    }
+
+    public function wasRejected(): bool
+    {
+        return $this->approval_status === self::REJECTED;
     }
 
     public function wasSent(): bool

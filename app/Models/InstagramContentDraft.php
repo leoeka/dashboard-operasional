@@ -101,4 +101,9 @@ class InstagramContentDraft extends Model
     {
         return $this->status === self::STATUS_APPROVED;
     }
+
+    public function crossposts()
+    {
+        return $this->hasMany(SocialCrosspost::class)->orderBy('id');
+    }
 }

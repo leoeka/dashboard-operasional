@@ -15,9 +15,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
+        // Email ke klien lewat pintu persetujuan admin (config renewal.client_email_mode).
         $this->app->bind(
             \App\Services\Finance\ReminderDispatcher::class,
-            \App\Services\Finance\MailReminderDispatcher::class
+            \App\Services\Finance\ApprovalReminderDispatcher::class
         );
 
         $this->app->singleton(\App\Services\Finance\FinanceClock::class);

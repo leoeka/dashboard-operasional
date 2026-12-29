@@ -19,10 +19,15 @@ class FinanceSubscription extends Model
     public const CYCLE_MONTHLY = 'monthly';
     public const CYCLE_YEARLY = 'yearly';
 
-    public const SERVICE_TYPES = ['hosting', 'domain', 'website', 'maintenance', 'seo', 'other'];
+    public const SERVICE_TYPES = ['hosting', 'domain', 'ssl', 'website', 'maintenance', 'seo', 'other'];
+
+    public const SERVICE_LABELS = [
+        'hosting' => 'Hosting', 'domain' => 'Domain', 'ssl' => 'SSL', 'website' => 'Website',
+        'maintenance' => 'Maintenance', 'seo' => 'SEO', 'other' => 'Lainnya',
+    ];
     public const STATUSES = ['active', 'paused', 'cancelled', 'expired'];
 
-    public const YEARLY_SERVICE_TYPES = ['hosting', 'domain'];
+    public const YEARLY_SERVICE_TYPES = ['hosting', 'domain', 'ssl'];
 
     public static function cycleForServiceType(string $serviceType): string
     {
@@ -34,8 +39,10 @@ class FinanceSubscription extends Model
     protected $fillable = [
         'client_id',
         'project_id',
+        'client_website_id',
         'service_package_id',
         'name',
+        'provider',
         'service_type',
         'description',
         'billing_cycle',
@@ -72,6 +79,16 @@ class FinanceSubscription extends Model
     public function project()
     {
         return $this->belongsTo(Project::class);
+    }
+
+    public function website()
+    {
+        return $this->belongsTo(ClientWebsite::class, 'client_website_id');
+    }
+
+    public function serviceLabel(): string
+    {
+        return self::SERVICE_LABELS[$this->service_type] ?? ucfirst((string) $this->service_type);
     }
 
     public function invoices()

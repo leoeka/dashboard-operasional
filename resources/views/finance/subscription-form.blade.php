@@ -25,10 +25,18 @@
             projectId: '{{ old('project_id', $subscription->project_id) }}',
             serviceType: '{{ old('service_type', $subscription->service_type) }}',
             yearlyTypes: {{ Js::from(\App\Models\FinanceSubscription::YEARLY_SERVICE_TYPES) }},
+            schedules: {{ Js::from(collect(\App\Models\FinanceSubscription::SERVICE_TYPES)->mapWithKeys(fn ($type) => [$type => app(\App\Services\Finance\ReminderPolicy::class)->thresholdsForType($type)])) }},
+            websites: {{ Js::from($websites->map->only(['id', 'domain', 'client_id'])->values()) }},
+            websiteId: '{{ old('client_website_id', $subscription->client_website_id ?? request('website')) }}',
             get cycleHint() {
-                return this.yearlyTypes.includes(this.serviceType)
-                    ? 'Tahunan: invoice terbit H-30, reminder H-30 / H-7 / H-3.'
-                    : 'Bulanan: invoice terbit H-7, reminder H-7 / H-3 / H-1.';
+                const days = this.schedules[this.serviceType] || [];
+                const list = days.map(d => 'H-' + d).join(' / ');
+                return (this.yearlyTypes.includes(this.serviceType) ? 'Tahunan' : 'Bulanan')
+                    + ': invoice terbit H-' + (days[0] || '') + ', reminder ' + list + '.';
+            },
+            get clientWebsites() {
+                if (!this.clientId) return [];
+                return this.websites.filter(w => String(w.client_id) === String(this.clientId));
             },
             get clientProjects() {
                 // Narrowing the list is a convenience; the server rejects a
@@ -41,6 +49,9 @@
                 // selected after the client changes.
                 if (!this.clientProjects.some(p => String(p.id) === String(this.projectId))) {
                     this.projectId = '';
+                }
+                if (!this.clientWebsites.some(w => String(w.id) === String(this.websiteId))) {
+                    this.websiteId = '';
                 }
             }
         }">
@@ -85,7 +96,7 @@
                                 class="min-h-11 w-full bg-slate-50 text-slate-700 rounded-md px-3 py-2 text-sm outline-none">
                                 @foreach (\App\Models\FinanceSubscription::SERVICE_TYPES as $type)
                                     <option value="{{ $type }}" @selected(old('service_type', $subscription->service_type) === $type)>
-                                        {{ ucfirst($type) }}</option>
+                                        {{ \App\Models\FinanceSubscription::SERVICE_LABELS[$type] ?? ucfirst($type) }}</option>
                                 @endforeach
                             </select>
                         </div>
@@ -104,6 +115,23 @@
                                 x-cloak>
                                 Client ini belum punya project. Langganan tetap bisa dibuat tanpa project.
                             </p>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs text-slate-500 mb-1">Website <span class="text-slate-500">(opsional)</span></label>
+                            <select name="client_website_id" x-model="websiteId"
+                                class="min-h-11 w-full bg-slate-50 text-slate-700 rounded-md px-3 py-2 text-sm outline-none">
+                                <option value="">-- Tidak terkait website --</option>
+                                <template x-for="website in clientWebsites" :key="website.id">
+                                    <option :value="website.id" x-text="website.domain"></option>
+                                </template>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs text-slate-500 mb-1">Provider <span class="text-slate-500">(opsional)</span></label>
+                            <input type="text" name="provider" value="{{ old('provider', $subscription->provider) }}" placeholder="Niagahoster, Cloudflare, Google Domains…"
+                                class="min-h-11 w-full bg-slate-50 text-slate-700 rounded-md px-3 py-2 text-sm outline-none">
                         </div>
 
                         <div class="sm:col-span-2">

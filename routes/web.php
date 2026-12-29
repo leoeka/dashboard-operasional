@@ -3,7 +3,16 @@
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\AiWorkspaceController;
+use App\Http\Controllers\ClientWebsiteController;
+use App\Http\Controllers\MaintenanceController;
+use App\Http\Controllers\RenewalApprovalController;
+use App\Http\Controllers\RenewalCaseController;
+use App\Http\Controllers\RenewalController;
+use App\Http\Controllers\SeoArticleController;
+use App\Http\Controllers\SocialAccountController;
+use App\Http\Controllers\UptimeController;
 use App\Http\Controllers\SeoBacklinkController;
+use App\Http\Controllers\SeoContentBriefController;
 use App\Http\Controllers\SeoUrlAnalysisController;
 use App\Http\Controllers\requestOrderController;
 use Illuminate\Support\Facades\Route;
@@ -32,6 +41,10 @@ use App\Http\Controllers\InstagramStudioController;
 | Dashboard, Request Project, Proposal AI, Mockup AI, Website Generator,
 | Projects, AI Workspace, QA, Reports, Settings
 */
+// Halaman publik (tanpa login): dibutuhkan Google, Meta, dan TikTok untuk verifikasi app.
+Route::view('/kebijakan-privasi', 'legal.privacy')->name('legal.privacy');
+Route::view('/syarat-layanan', 'legal.terms')->name('legal.terms');
+
 Route::middleware(['auth'])->group(function () {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
 
@@ -197,6 +210,8 @@ Route::middleware(['auth'])->group(function () {
     // Path callback harus sama persis dengan META_REDIRECT_URI.
     Route::prefix('instagram')->name('instagram.')->controller(InstagramConnectController::class)->group(function () {
         Route::get('/callback', 'callback')->name('callback');
+        // Redirect URI Threads/TikTok/YouTube: /instagram/kanal/{platform}/callback
+        Route::get('/kanal/{platform}/callback', [SocialAccountController::class, 'callback'])->whereIn('platform', ['threads', 'tiktok', 'youtube'])->name('channels.callback');
         Route::get('/brands/{brand}/connect', 'connect')->name('connect');
         Route::post('/brands/{brand}/disconnect', 'disconnect')->name('disconnect');
         Route::get('/brands/{brand}/insights', 'insights')->name('insights');
@@ -209,7 +224,6 @@ Route::middleware(['auth'])->group(function () {
         Route::post('/brands/{brand}/drafts/{draft}/publish/cancel', [InstagramPublishController::class, 'cancelSchedule'])->name('drafts.publish.cancel');
 
         Route::delete('/brands/{brand}', [InstagramCleanupController::class, 'destroyBrand'])->name('brands.destroy');
-        Route::delete('/brands/{brand}/plans', [InstagramCleanupController::class, 'destroyPlans'])->name('plans.bulk-destroy');
         Route::delete('/brands/{brand}/plans/{plan}', [InstagramCleanupController::class, 'destroyPlan'])->name('plans.destroy');
 
         Route::post('/brands/{brand}/drafts/{draft}/hooks/score', [InstagramQualityController::class, 'scoreHooks'])->name('drafts.hooks.score');
@@ -221,6 +235,15 @@ Route::middleware(['auth'])->group(function () {
         Route::post('/brands/{brand}/competitors/analyze', [InstagramCompetitorController::class, 'analyze'])->name('competitors.analyze');
         Route::post('/brands/{brand}/competitors/{competitor}/refresh', [InstagramCompetitorController::class, 'refresh'])->name('competitors.refresh');
         Route::delete('/brands/{brand}/competitors/{competitor}', [InstagramCompetitorController::class, 'destroy'])->name('competitors.destroy');
+
+        // Kanal posting lain (Facebook, Threads, TikTok, YouTube).
+        Route::get('/brands/{brand}/kanal', [SocialAccountController::class, 'index'])->name('channels');
+        Route::post('/brands/{brand}/kanal/facebook/pages', [SocialAccountController::class, 'facebookPages'])->name('channels.facebook.pages');
+        Route::post('/brands/{brand}/kanal/facebook', [SocialAccountController::class, 'selectFacebookPage'])->name('channels.facebook.select');
+        Route::get('/brands/{brand}/kanal/{platform}/connect', [SocialAccountController::class, 'connect'])->whereIn('platform', ['threads', 'tiktok', 'youtube'])->name('channels.connect');
+        Route::put('/brands/{brand}/kanal/{socialAccount}', [SocialAccountController::class, 'toggle'])->name('channels.toggle');
+        Route::delete('/brands/{brand}/kanal/{socialAccount}', [SocialAccountController::class, 'disconnect'])->name('channels.disconnect');
+        Route::post('/brands/{brand}/drafts/{draft}/crosspost/{crosspost}/retry', [SocialAccountController::class, 'retry'])->name('drafts.crosspost.retry');
 
         Route::get('/brands/{brand}/messages', [InstagramMessagesController::class, 'index'])->name('messages');
         Route::post('/brands/{brand}/messages/send', [InstagramMessagesController::class, 'send'])->name('messages.send');
@@ -252,6 +275,73 @@ Route::middleware(['auth'])->group(function () {
     Route::patch('/finance/subscriptions/{subscription}/status', [FinanceSubscriptionController::class, 'updateStatus'])->name('pages.finance.subscriptions.status');
     Route::post('/finance/reminders/{reminderLog}/retry', [FinanceController::class, 'retryReminder'])->name('pages.finance.reminders.retry');
     Route::delete('/finance/{invoice}', [InvoiceController::class, 'destroy'])->name('pages.finance.destroy');
+
+    // Article SEO Checker: cek artikel sebelum publish, cek kemiripan, brief & outline, riwayat versi.
+    Route::prefix('artikel-seo')->name('articles.')->scopeBindings()->group(function () {
+        Route::get('/', [SeoArticleController::class, 'index'])->name('index');
+        Route::get('/baru', [SeoArticleController::class, 'create'])->name('create');
+        Route::post('/', [SeoArticleController::class, 'store'])->name('store');
+        Route::post('/ambil-dari-url', [SeoArticleController::class, 'import'])->name('import');
+        Route::post('/saran-meta', [SeoArticleController::class, 'suggestMeta'])->name('suggest-meta');
+
+        Route::get('/brief/baru', [SeoContentBriefController::class, 'create'])->name('briefs.create');
+        Route::post('/brief', [SeoContentBriefController::class, 'store'])->name('briefs.store');
+        Route::get('/brief/{brief}', [SeoContentBriefController::class, 'show'])->name('briefs.show');
+        Route::put('/brief/{brief}', [SeoContentBriefController::class, 'update'])->name('briefs.update');
+        Route::post('/brief/{brief}/jadikan-artikel', [SeoContentBriefController::class, 'toArticle'])->name('briefs.to-article');
+        Route::delete('/brief/{brief}', [SeoContentBriefController::class, 'destroy'])->name('briefs.destroy');
+
+        Route::get('/{article}', [SeoArticleController::class, 'show'])->name('show');
+        Route::get('/{article}/edit', [SeoArticleController::class, 'edit'])->name('edit');
+        Route::put('/{article}', [SeoArticleController::class, 'update'])->name('update');
+        Route::delete('/{article}', [SeoArticleController::class, 'destroy'])->name('destroy');
+        Route::post('/{article}/periksa-ulang', [SeoArticleController::class, 'recheck'])->name('recheck');
+        Route::post('/{article}/cek-link', [SeoArticleController::class, 'checkLinks'])->name('check-links');
+        Route::post('/{article}/cek-kemiripan', [SeoArticleController::class, 'checkSimilarity'])->name('check-similarity');
+        Route::get('/{article}/ekspor', [SeoArticleController::class, 'export'])->name('export');
+        Route::get('/{article}/versi', [SeoArticleController::class, 'versions'])->name('versions');
+        Route::get('/{article}/versi/{version}', [SeoArticleController::class, 'version'])->name('version');
+    });
+
+    // Renewal & Maintenance: jatuh tempo, persetujuan email klien, pipeline, aset website, maintenance, uptime/SSL.
+    Route::prefix('renewal')->name('renewal.')->group(function () {
+        Route::get('/', [RenewalController::class, 'index'])->name('index');
+        Route::get('/notifikasi', [RenewalController::class, 'alerts'])->name('alerts');
+        Route::post('/notifikasi/baca', [RenewalController::class, 'readAlerts'])->name('alerts.read');
+
+        Route::get('/persetujuan', [RenewalApprovalController::class, 'index'])->name('approvals.index');
+        Route::get('/persetujuan/{log}', [RenewalApprovalController::class, 'show'])->name('approvals.show');
+        Route::post('/persetujuan/{log}/kirim', [RenewalApprovalController::class, 'approve'])->name('approvals.approve');
+        Route::post('/persetujuan/{log}/batal', [RenewalApprovalController::class, 'reject'])->name('approvals.reject');
+        Route::post('/persetujuan/{log}/invoice', [RenewalApprovalController::class, 'saveInvoice'])->name('approvals.invoice');
+        Route::get('/invoice/{invoice}/pdf', [RenewalApprovalController::class, 'invoicePdf'])->name('invoice-pdf');
+
+        Route::get('/pipeline', [RenewalCaseController::class, 'index'])->name('cases.index');
+        Route::get('/pipeline/{case}', [RenewalCaseController::class, 'show'])->name('cases.show');
+        Route::put('/pipeline/{case}', [RenewalCaseController::class, 'update'])->name('cases.update');
+        Route::get('/pipeline/{case}/bukti/{event}', [RenewalCaseController::class, 'attachment'])->whereNumber('event')->name('cases.attachment');
+
+        Route::get('/website', [ClientWebsiteController::class, 'index'])->name('websites.index');
+        Route::get('/website/baru', [ClientWebsiteController::class, 'create'])->name('websites.create');
+        Route::post('/website', [ClientWebsiteController::class, 'store'])->name('websites.store');
+        Route::get('/website/{website}', [ClientWebsiteController::class, 'show'])->name('websites.show');
+        Route::get('/website/{website}/edit', [ClientWebsiteController::class, 'edit'])->name('websites.edit');
+        Route::put('/website/{website}', [ClientWebsiteController::class, 'update'])->name('websites.update');
+        Route::delete('/website/{website}', [ClientWebsiteController::class, 'destroy'])->name('websites.destroy');
+        Route::post('/website/{website}/jadwal', [ClientWebsiteController::class, 'storeTask'])->name('websites.tasks.store');
+        Route::put('/website/{website}/jadwal/{task}', [ClientWebsiteController::class, 'updateTask'])->name('websites.tasks.update');
+        Route::delete('/website/{website}/jadwal/{task}', [ClientWebsiteController::class, 'destroyTask'])->name('websites.tasks.destroy');
+        Route::post('/website/{website}/cek-uptime', [UptimeController::class, 'check'])->name('websites.check');
+
+        Route::get('/maintenance', [MaintenanceController::class, 'index'])->name('maintenance');
+        Route::get('/maintenance/ekspor', [MaintenanceController::class, 'export'])->name('maintenance.export');
+        Route::post('/maintenance', [MaintenanceController::class, 'store'])->name('maintenance.store');
+        Route::get('/maintenance/{log}', [MaintenanceController::class, 'show'])->name('maintenance.show');
+        Route::put('/maintenance/{log}', [MaintenanceController::class, 'update'])->name('maintenance.update');
+        Route::get('/maintenance/{log}/lampiran', [MaintenanceController::class, 'attachment'])->name('maintenance.attachment');
+
+        Route::get('/uptime', [UptimeController::class, 'index'])->name('uptime');
+    });
 
     // 9. Reports
     Route::get('/reports', [ReportController::class, 'index'])->name('pages.reports');

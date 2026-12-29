@@ -210,6 +210,8 @@
                             @error('scheduled_at') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
                         </div>
 
+                        @include('instagram._crosspost-options')
+
                         <label class="flex items-start gap-2 text-xs text-slate-700 leading-relaxed rounded-xl bg-slate-50 p-3">
                             <input type="checkbox" name="confirm" value="1" required class="mt-0.5">
                             <span>Isi, caption, dan file sudah saya cek. Konten ini tayang <strong>publik</strong> di {{ '@' . ($brand->ig_connected_username ?? '') }} dan tidak bisa ditarik dari dashboard.</span>
@@ -223,6 +225,8 @@
                     </form>
                 @endif
             </x-card>
+
+            @include('instagram._crosspost-status')
         </aside>
 
         {{-- ═══ KOLOM KIRI: editor ═══ --}}

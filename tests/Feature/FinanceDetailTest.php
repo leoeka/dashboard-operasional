@@ -67,7 +67,7 @@ function fdInvoice(array $attributes): Invoice
         'invoice_number' => 'INV-D-' . fake()->unique()->numberBetween(10000, 99999),
         'type' => 'full',
         'amount' => 1000000,
-        'due_date' => today(),
+        'due_date' => app(\App\Services\Finance\FinanceClock::class)->today()->toDateString(),
     ], $attributes));
 }
 
@@ -758,7 +758,7 @@ it('keeps a threshold still to come as upcoming', function () {
 
 it('does not flag the thresholds an early payment made unnecessary', function () {
     // The case from the spec: renewal 2026-06-01, H-30 sent, client pays on
-    // 2026-05-15, so H-7 (25 May) and H-3 (29 May) are never claimed.
+    // 2026-05-15, so H-14 (18 May), H-7 (25 May) and H-3 (29 May) are never claimed.
     Carbon::setTestNow(Carbon::parse('2026-06-05 10:00:00', config('finance.timezone'))->utc());
 
     $subscription = fdSubscription(fdClient());
@@ -773,8 +773,8 @@ it('does not flag the thresholds an early payment made unnecessary', function ()
         ->assertSee('Terkirim')
         ->assertDontSee('Tidak tercatat');
 
-    // Both remaining thresholds, and only those two.
-    expect(substr_count($response->getContent(), 'Tidak diperlukan'))->toBe(2);
+    // The remaining thresholds, and only those three.
+    expect(substr_count($response->getContent(), 'Tidak diperlukan'))->toBe(3);
 });
 
 it('still reports a threshold that passed before the payment arrived', function () {
@@ -791,9 +791,9 @@ it('still reports a threshold that passed before the payment arrived', function 
         ->assertOk()
         ->assertSee('Tidak tercatat');
 
-    // H-7 and H-3 fall after the payment, so only H-30 is left unexplained.
+    // H-14, H-7 and H-3 fall after the payment, so only H-30 is left unexplained.
     expect(substr_count($response->getContent(), 'Tidak tercatat'))->toBe(1)
-        ->and(substr_count($response->getContent(), 'Tidak diperlukan'))->toBe(2);
+        ->and(substr_count($response->getContent(), 'Tidak diperlukan'))->toBe(3);
 });
 
 it('treats a payment landing exactly on a threshold as settling it', function () {
@@ -806,9 +806,9 @@ it('treats a payment landing exactly on a threshold as settling it', function ()
 
     $response = $this->actingAs(fdUser())->get(route('pages.finance.invoices.show', $invoice))->assertOk();
 
-    // H-7 and H-3 settled; H-30 passed long before the payment.
+    // H-7 and H-3 settled; H-30 and H-14 (18 May) passed before the payment.
     expect(substr_count($response->getContent(), 'Tidak diperlukan'))->toBe(2)
-        ->and(substr_count($response->getContent(), 'Tidak tercatat'))->toBe(1);
+        ->and(substr_count($response->getContent(), 'Tidak tercatat'))->toBe(2);
 });
 
 it('claims nothing about old thresholds when auto reminder is switched off', function () {

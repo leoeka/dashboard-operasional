@@ -15,8 +15,15 @@ class FinanceSubscriptionController extends Controller
 {
     public function create()
     {
+        $subscription = new FinanceSubscription();
+        if ($website = \App\Models\ClientWebsite::find(request('website'))) {
+            $subscription->client_id = $website->client_id;
+            $subscription->client_website_id = $website->id;
+            $subscription->project_id = $website->project_id;
+        }
+
         return view('finance.subscription-form', [
-            'subscription' => new FinanceSubscription(),
+            'subscription' => $subscription,
         ] + $this->formOptions());
     }
 
@@ -77,6 +84,13 @@ class FinanceSubscriptionController extends Controller
                     fn ($query) => $query->where('client_id', $request->input('client_id'))
                 ),
             ],
+            'client_website_id' => [
+                'nullable',
+                Rule::exists('client_websites', 'id')->where(
+                    fn ($query) => $query->where('client_id', $request->input('client_id'))
+                ),
+            ],
+            'provider' => ['nullable', 'string', 'max:255'],
             'name' => ['required', 'string', 'max:255'],
             'service_type' => ['required', Rule::in(FinanceSubscription::SERVICE_TYPES)],
             'description' => ['nullable', 'string'],
@@ -88,6 +102,7 @@ class FinanceSubscriptionController extends Controller
             'auto_reminder' => ['boolean'],
         ], [
             'project_id.exists' => 'Project yang dipilih bukan milik client ini.',
+            'client_website_id.exists' => 'Website yang dipilih bukan milik client ini.',
             'ends_on.after' => 'Tanggal berakhir langganan harus setelah tanggal mulai.',
         ]) + [
             'auto_reminder' => $request->boolean('auto_reminder'),
@@ -100,6 +115,7 @@ class FinanceSubscriptionController extends Controller
         return [
             'clients' => Client::orderBy('company_name')->get(['id', 'company_name']),
             'projects' => Project::clientWork()->orderBy('name')->get(['id', 'name', 'client_id']),
+            'websites' => \App\Models\ClientWebsite::orderBy('domain')->get(['id', 'domain', 'client_id']),
         ];
     }
 }

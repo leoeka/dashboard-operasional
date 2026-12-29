@@ -43,6 +43,11 @@ class Client extends Model
         return $this->hasMany(FinanceSubscription::class);
     }
 
+    public function websites()
+    {
+        return $this->hasMany(ClientWebsite::class);
+    }
+
     public function invoices()
     {
         return $this->hasMany(Invoice::class);

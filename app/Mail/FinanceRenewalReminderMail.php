@@ -39,7 +39,25 @@ class FinanceRenewalReminderMail extends Mailable
             );
     }
 
-    private function subjectLine(): string
+    /** Subjek yang akan dipakai (hasil edit admin bila ada). */
+    public function subjectLine(): string
+    {
+        return filled($this->log->email_subject) ? (string) $this->log->email_subject : $this->defaultSubject();
+    }
+
+    /** Pembuka yang akan dipakai (hasil edit admin bila ada). */
+    public function introText(): string
+    {
+        return filled($this->log->email_intro) ? (string) $this->log->email_intro : $this->intro();
+    }
+
+    /** HTML email tanpa lampiran, untuk pratinjau sebelum disetujui. */
+    public function previewHtml(): string
+    {
+        return view('emails.finance-renewal-reminder', $this->viewData())->render();
+    }
+
+    public function defaultSubject(): string
     {
         $service = $this->serviceName();
         $number = $this->invoice->invoice_number;
@@ -68,7 +86,7 @@ class FinanceRenewalReminderMail extends Mailable
             : 'Pengingat Pembayaran';
     }
 
-    private function intro(): string
+    public function intro(): string
     {
         $days = $this->daysRemaining();
         $service = $this->serviceName();
@@ -143,7 +161,7 @@ class FinanceRenewalReminderMail extends Mailable
             'isOverdue' => $days < 0,
             'isDueSoon' => $days >= 0 && $days <= 1,
             'period' => $this->period(),
-            'intro' => $this->intro(),
+            'intro' => $this->introText(),
             'items' => $this->invoice->items,
             'doc' => app(InvoicePdfService::class)->data($this->invoice),
         ];

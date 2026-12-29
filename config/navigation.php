@@ -22,8 +22,11 @@ return [
         ['group' => 'Project', 'label' => 'Project SEO Exito', 'route' => 'pages.seo-analysis', 'icon' => 'bx-check-shield', 'active' => ['pages.seo-analysis', 'pages.seo-analysis.*'], 'badge' => 'seo_dot'],
         ['group' => 'Project', 'label' => 'Analisa Kompetitor', 'route' => 'pages.project-workspace', 'icon' => 'bx-target-lock', 'active' => ['__never__'], 'badge' => 'research'],
 
+        ['group' => 'Project', 'label' => 'Artikel SEO Checker', 'route' => 'articles.index', 'icon' => 'bx-file-find', 'active' => ['articles.*']],
+
         ['group' => 'Media Sosial', 'label' => 'Instagram Studio', 'route' => 'instagram.index', 'icon' => 'bxl-instagram', 'active' => ['instagram.*']],
 
+        ['group' => 'Keuangan Agensi', 'label' => 'Renewal & Maintenance', 'route' => 'renewal.index', 'icon' => 'bx-calendar-check', 'active' => ['renewal.*']],
         ['group' => 'Keuangan Agensi', 'label' => 'Finance & Pemasukan', 'route' => 'pages.finance', 'icon' => 'bx-wallet', 'active' => ['pages.finance', 'pages.finance.*']],
     ],
 

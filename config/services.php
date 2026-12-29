@@ -54,6 +54,35 @@ return [
         'timeout' => (int) env('META_TIMEOUT', 30),
     ],
 
+    // Halaman Kebijakan Privasi & Syarat Layanan (publik).
+    'legal' => [
+        'company' => env('LEGAL_COMPANY_NAME', 'PT. Exito Bali Digital'),
+        'email' => env('LEGAL_CONTACT_EMAIL', env('MAIL_FROM_ADDRESS', 'hello@example.com')),
+        'effective_date' => env('LEGAL_EFFECTIVE_DATE', '30 Desember 2026'),
+    ],
+
+    // Posting lintas platform (Instagram Studio). Kosongkan bila platform belum dipakai.
+    'threads' => [
+        'app_id' => env('THREADS_APP_ID'),
+        'app_secret' => env('THREADS_APP_SECRET'),
+        'redirect_uri' => env('THREADS_REDIRECT_URI'),
+        'auth_url' => env('THREADS_AUTH_URL', 'https://threads.com/oauth/authorize'),
+        'graph_url' => env('THREADS_GRAPH_URL', 'https://graph.threads.com'),
+        'version' => env('THREADS_API_VERSION', 'v1.0'),
+    ],
+
+    'youtube' => [
+        'client_id' => env('YOUTUBE_CLIENT_ID'),
+        'client_secret' => env('YOUTUBE_CLIENT_SECRET'),
+        'redirect_uri' => env('YOUTUBE_REDIRECT_URI'),
+    ],
+
+    'tiktok' => [
+        'client_key' => env('TIKTOK_CLIENT_KEY'),
+        'client_secret' => env('TIKTOK_CLIENT_SECRET'),
+        'redirect_uri' => env('TIKTOK_REDIRECT_URI'),
+    ],
+
     'openai' => [
         'key' => env('OPENAI_API_KEY'),
         // Website author: sitemap + real copy for the proposal. Streaming is

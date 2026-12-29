@@ -141,6 +141,11 @@ class InstagramStudioController extends Controller
             return back()->with('error', 'Draf ini sedang diposting ke Instagram. Tunggu sampai selesai sebelum menghapus.');
         }
 
+        // File masih dibutuhkan Facebook/Threads/TikTok/YouTube selama posting lintas platform berjalan.
+        if ($draft->crossposts()->whereIn('status', ['queued', 'processing'])->exists()) {
+            return back()->with('error', 'Draf ini sedang diposting ke platform lain. Tunggu sampai selesai sebelum menghapus.');
+        }
+
         $wasPublished = $draft->isPublished();
         $draft->deleteWithMedia();
 

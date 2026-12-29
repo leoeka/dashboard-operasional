@@ -67,6 +67,9 @@ class PublishInstagramDraftJob implements ShouldQueue
         }
 
         $insights->forget($draft->brand);
+
+        // Instagram sudah tayang: lanjut ke Facebook/Threads/TikTok/YouTube yang dipilih.
+        app(\App\Services\Social\CrosspostManager::class)->release($draft->fresh());
     }
 
     public function failed(\Throwable $e): void
