@@ -76,39 +76,8 @@
         <p class="mt-4 text-xs text-slate-500">Skor = persentase poin checklist yang lolos. Skor tinggi tidak menjamin artikel ranking; isi, keahlian, dan kebutuhan pembaca tetap yang utama.</p>
     </x-card>
 
-    <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
-        {{-- Checklist --}}
-        <div class="xl:col-span-2 columns-1 lg:columns-2 gap-4">
-            @foreach ($groups as $group => $checks)
-                <div class="break-inside-avoid mb-4">
-                <x-card padding="p-4">
-                    <div class="flex items-center justify-between">
-                        <p class="font-semibold text-slate-900">{{ $group }}</p>
-                        @php($open = $checks->where('status', 'review')->count())
-                        @if ($open)
-                            <x-badge color="amber">{{ $open }} perlu review</x-badge>
-                        @else
-                            <x-badge color="emerald">Beres</x-badge>
-                        @endif
-                    </div>
-                    <ul class="mt-2 divide-y divide-slate-100">
-                        @foreach ($checks as $check)
-                            <li class="flex gap-3 py-2">
-                                <i class='bx {{ $statusIcon[$check['status']][0] }} {{ $statusIcon[$check['status']][1] }} text-xl shrink-0 mt-0.5' aria-hidden="true"></i>
-                                <div class="min-w-0">
-                                    <p class="text-sm font-semibold text-slate-800">{{ $check['label'] }}</p>
-                                    <p class="text-sm text-slate-600 mt-0.5 break-words">{{ $check['message'] }}</p>
-                                </div>
-                            </li>
-                        @endforeach
-                    </ul>
-                </x-card>
-                </div>
-            @endforeach
-        </div>
-
-        {{-- Aksi pemeriksaan --}}
-        <div class="space-y-4 xl:sticky xl:top-6 xl:self-start">
+    {{-- Aksi pemeriksaan --}}
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6 items-start">
             <x-card padding="p-5">
                 <p class="font-semibold text-slate-900">Cek kemiripan konten</p>
                 <p class="text-sm text-slate-500 mt-0.5">Mencari kalimat artikel di Google lalu menghitung bagian yang sama. Hasilnya indikasi untuk ditinjau, bukan bukti plagiarisme.</p>
@@ -166,7 +135,48 @@
                     <button class="w-full min-h-11 rounded-xl px-4 text-sm font-semibold text-red-600 hover:bg-red-50">Hapus artikel</button>
                 </form>
             </x-card>
-        </div>
+    </div>
+
+    {{-- Checklist: dua kolom seimbang --}}
+    @php($groupList = collect($groups)->map(fn ($checks, $group) => compact('group', 'checks'))->values())
+    @php($columns = [[], []])
+    @php($weight = [0, 0])
+    @foreach ($groupList as $item)
+        @php($target = $weight[0] <= $weight[1] ? 0 : 1)
+        @php($columns[$target][] = $item)
+        @php($weight[$target] += count($item['checks']) + 2)
+    @endforeach
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
+        @foreach ($columns as $column)
+            <div class="space-y-4">
+                @foreach ($column as $item)
+                    @php($group = $item['group'])
+                    @php($checks = $item['checks'])
+                    <x-card padding="p-4">
+                        <div class="flex items-center justify-between">
+                            <p class="font-semibold text-slate-900">{{ $group }}</p>
+                            @php($open = $checks->where('status', 'review')->count())
+                            @if ($open)
+                                <x-badge color="amber">{{ $open }} perlu review</x-badge>
+                            @else
+                                <x-badge color="emerald">Beres</x-badge>
+                            @endif
+                        </div>
+                        <ul class="mt-2 divide-y divide-slate-100">
+                            @foreach ($checks as $check)
+                                <li class="flex gap-3 py-2">
+                                    <i class='bx {{ $statusIcon[$check['status']][0] }} {{ $statusIcon[$check['status']][1] }} text-xl shrink-0 mt-0.5' aria-hidden="true"></i>
+                                    <div class="min-w-0">
+                                        <p class="text-sm font-semibold text-slate-800">{{ $check['label'] }}</p>
+                                        <p class="text-sm text-slate-600 mt-0.5 break-words">{{ $check['message'] }}</p>
+                                    </div>
+                                </li>
+                            @endforeach
+                        </ul>
+                    </x-card>
+                @endforeach
+            </div>
+        @endforeach
     </div>
 
     {{-- Rincian --}}
