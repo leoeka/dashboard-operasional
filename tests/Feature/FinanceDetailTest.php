@@ -669,12 +669,13 @@ it('links an upcoming renewal to its subscription and offers no invoice button',
         ->assertDontSee('Generate Invoice');
 });
 
-it('keeps the summary cards on every tab', function () {
+it('does not show revenue totals, because the tool only sends reminders', function () {
     foreach (['overview', 'subscriptions', 'invoices', 'reminders'] as $tab) {
         $this->actingAs(fdUser())
             ->get(route('pages.finance', ['tab' => $tab]))
             ->assertOk()
-            ->assertSee('Total Klien');
+            ->assertDontSee('Total Pemasukan Diterima')
+            ->assertDontSee('Menunggu Pelunasan');
     }
 });
 

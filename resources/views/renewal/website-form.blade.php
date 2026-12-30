@@ -16,12 +16,12 @@
 
     @include('instagram._flash')
 
-    <form method="POST" action="{{ $website->exists ? route('renewal.websites.update', $website) : route('renewal.websites.store') }}" class="max-w-3xl"
+    <form method="POST" action="{{ $website->exists ? route('renewal.websites.update', $website) : route('renewal.websites.store') }}" class="grid grid-cols-1 xl:grid-cols-3 gap-6 items-start"
         x-data="{ clientId: @js((string) old('client_id', $website->client_id)), projects: @js($projects->map->only(['id', 'name', 'client_id'])->values()) }">
         @csrf
         @if ($website->exists) @method('PUT') @endif
-        <x-card padding="p-6" class="space-y-5">
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <x-card padding="p-6" class="space-y-5 xl:col-span-2">
+            <div class="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-3 gap-5">
                 <div>
                     <label class="{{ $label }}" for="client_id">Klien</label>
                     <select id="client_id" name="client_id" x-model="clientId" required class="{{ $input }}">
@@ -78,6 +78,14 @@
             </label>
             <button class="min-h-11 rounded-xl bg-brand-600 px-5 text-sm font-semibold text-white hover:bg-brand-700">Simpan</button>
         </x-card>
-        <p class="mt-3 text-sm text-slate-500">Domain, hosting, SSL, dan maintenance dicatat sebagai layanan setelah website disimpan, masing-masing dengan tanggal jatuh tempo dan biaya sendiri.</p>
+        <x-card padding="p-5" class="space-y-3 text-sm text-slate-600">
+            <p class="font-semibold text-slate-900">Setelah website disimpan</p>
+            <ol class="list-decimal list-inside space-y-1.5">
+                <li>Di halaman website, tambahkan <b>jadwal maintenance</b> berkala (backup, update plugin, cek keamanan) beserta PIC-nya.</li>
+                <li>Domain, hosting, dan SSL dicatat sebagai <b>langganan di menu Finance</b>, masing-masing dengan tanggal jatuh tempo dan biaya sendiri.</li>
+                <li>Bila "Pantau uptime &amp; SSL" dicentang, website dicek otomatis setiap {{ config('renewal.uptime.interval_minutes') }} menit dan tim diberi tahu bila down.</li>
+            </ol>
+            <p class="text-xs text-slate-500">Jangan menyimpan password panel atau CMS di tools ini.</p>
+        </x-card>
     </form>
 @endsection

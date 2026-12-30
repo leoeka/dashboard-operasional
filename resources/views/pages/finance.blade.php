@@ -4,7 +4,7 @@
 @section('content')
 
     <x-page-header title="Finance & Pemasukan">
-        <x-slot:subtitle>Rekapitulasi pemasukan dari klien Jasa Pembuatan Website dan Jasa SEO PT. Exito Bali Digital.</x-slot:subtitle>
+        <x-slot:subtitle>Langganan klien, invoice, jatuh tempo, dan email pengingat tagihan. Tools ini tidak mencatat uang masuk; status lunas hanya dipakai untuk menghentikan pengingat.</x-slot:subtitle>
         <x-slot:actions>
             <div class="flex flex-wrap gap-2">
                 <a href="{{ route('pages.finance.subscriptions.create') }}"
@@ -35,9 +35,6 @@
         </div>
     @endif
 
-    {{-- SUMMARY — the same six numbers on every tab, so the state of the book is
-         never more than a glance away regardless of what you are looking at. --}}
-    @include('finance.partials.summary', ['summary' => $summary])
 
     {{-- TABS: dipakai bersama halaman Jatuh tempo, Email pengingat, dan Pipeline. --}}
     @include('finance.partials._tabs')
