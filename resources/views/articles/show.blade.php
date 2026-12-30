@@ -78,9 +78,10 @@
 
     <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
         {{-- Checklist --}}
-        <div class="xl:col-span-2 space-y-4">
+        <div class="xl:col-span-2 columns-1 lg:columns-2 gap-4">
             @foreach ($groups as $group => $checks)
-                <x-card padding="p-5">
+                <div class="break-inside-avoid mb-4">
+                <x-card padding="p-4">
                     <div class="flex items-center justify-between">
                         <p class="font-semibold text-slate-900">{{ $group }}</p>
                         @php($open = $checks->where('status', 'review')->count())
@@ -90,9 +91,9 @@
                             <x-badge color="emerald">Beres</x-badge>
                         @endif
                     </div>
-                    <ul class="mt-3 divide-y divide-slate-100">
+                    <ul class="mt-2 divide-y divide-slate-100">
                         @foreach ($checks as $check)
-                            <li class="flex gap-3 py-3">
+                            <li class="flex gap-3 py-2">
                                 <i class='bx {{ $statusIcon[$check['status']][0] }} {{ $statusIcon[$check['status']][1] }} text-xl shrink-0 mt-0.5' aria-hidden="true"></i>
                                 <div class="min-w-0">
                                     <p class="text-sm font-semibold text-slate-800">{{ $check['label'] }}</p>
@@ -102,11 +103,12 @@
                         @endforeach
                     </ul>
                 </x-card>
+                </div>
             @endforeach
         </div>
 
         {{-- Aksi pemeriksaan --}}
-        <div class="space-y-4">
+        <div class="space-y-4 xl:sticky xl:top-6 xl:self-start">
             <x-card padding="p-5">
                 <p class="font-semibold text-slate-900">Cek kemiripan konten</p>
                 <p class="text-sm text-slate-500 mt-0.5">Mencari kalimat artikel di Google lalu menghitung bagian yang sama. Hasilnya indikasi untuk ditinjau, bukan bukti plagiarisme.</p>
