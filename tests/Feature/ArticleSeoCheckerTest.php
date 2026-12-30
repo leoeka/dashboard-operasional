@@ -216,6 +216,23 @@ it('imports a published article from its url', function () {
         ->not->toContain('Hak cipta');
 });
 
+it('imports articles from themes that put sidebar classes on the page wrapper', function () {
+    $this->actingAs(User::factory()->create());
+    $body = '<html><head><title>Jasa Web</title></head><body class="page ast-right-sidebar elementor-page"><header>Menu</header>'
+        . '<div class="site-content has-sidebar"><div data-elementor-type="wp-page" class="elementor"><h1>Jasa Pembuatan Web</h1><p>' . artParagraph(120) . '</p>'
+        . '<div class="share-buttons">Bagikan sekarang</div><h2>Paket</h2><p>' . artParagraph(60) . '</p></div></div>'
+        . '<div id="secondary" class="widget-area">Artikel terbaru lainnya</div><footer>Hak cipta</footer></body></html>';
+    Http::fake(['exitobali.com/*' => Http::response($body, 200, ['Content-Type' => 'text/html'])]);
+
+    $this->post(route('articles.import'), ['url' => 'https://www.exitobali.com/jasa-pembuatan-web-terpercaya/'])->assertRedirect();
+
+    $article = SeoArticle::firstOrFail();
+    expect($article->content_html)->toContain('<h2>Paket</h2>')
+        ->not->toContain('Bagikan sekarang')
+        ->not->toContain('Artikel terbaru lainnya')
+        ->not->toContain('Hak cipta');
+});
+
 it('shows a clear error when the import url cannot be opened', function () {
     $this->actingAs(User::factory()->create());
     Http::fake(['*' => Http::response('nope', 404)]);

@@ -60,11 +60,7 @@ class ArticleImporter
 
     public function fromHtml(string $html, string $url): array
     {
-        $dom = new DOMDocument('1.0', 'UTF-8');
-        $previous = libxml_use_internal_errors(true);
-        $dom->loadHTML('<?xml encoding="UTF-8"?>' . mb_substr($html, 0, 3 * 1024 * 1024), LIBXML_NONET);
-        libxml_clear_errors();
-        libxml_use_internal_errors($previous);
+        $dom = $this->load($html);
         $xpath = new DOMXPath($dom);
 
         $text = fn (string $query) => trim((string) ($xpath->query($query)->item(0)?->textContent ?? ''));
@@ -74,23 +70,12 @@ class ArticleImporter
         $metaDescription = $attr("//meta[@name='description']", 'content') ?: $attr("//meta[@property='og:description']", 'content');
         $h1 = $text('//h1');
 
-        // Buang bagian halaman yang bukan isi artikel sebelum mengambil konten.
-        foreach (['//header', '//footer', '//nav', '//aside', '//script', '//style', '//form',
-            "//*[contains(@class, 'sidebar')]", "//*[contains(@class, 'comments')]", "//*[contains(@class, 'related')]", "//*[contains(@class, 'share')]"] as $query) {
-            foreach (iterator_to_array($xpath->query($query)) as $node) {
-                $node->parentNode?->removeChild($node);
-            }
-        }
-
-        $content = '';
-        foreach (self::CONTENT_SELECTORS as $query) {
-            $node = $xpath->query($query)->item(0);
-            if ($node && TextTools::wordCount($node->textContent) >= 50) {
-                foreach ($node->childNodes as $child) {
-                    $content .= $dom->saveHTML($child);
-                }
-                break;
-            }
+        $content = $this->extractContent($dom, $xpath, true);
+        if ($content === '') {
+            // Tema tertentu menaruh kelas seperti "ast-right-sidebar" di pembungkus halaman.
+            // Ulangi tanpa membuang bagian berdasarkan nama kelas.
+            $dom = $this->load($html);
+            $content = $this->extractContent($dom, new DOMXPath($dom), false);
         }
 
         $path = trim((string) parse_url($url, PHP_URL_PATH), '/');
@@ -105,5 +90,56 @@ class ArticleImporter
             'source_url' => $url,
             'content_html' => $this->sanitizer->clean($content),
         ];
+    }
+
+    private function load(string $html): DOMDocument
+    {
+        $dom = new DOMDocument('1.0', 'UTF-8');
+        $previous = libxml_use_internal_errors(true);
+        $dom->loadHTML('<?xml encoding="UTF-8"?>' . mb_substr($html, 0, 3 * 1024 * 1024), LIBXML_NONET);
+        libxml_clear_errors();
+        libxml_use_internal_errors($previous);
+
+        return $dom;
+    }
+
+    /** Ambil HTML isi artikel; string kosong bila tidak ada pembungkus dengan minimal 50 kata. */
+    private function extractContent(DOMDocument $dom, DOMXPath $xpath, bool $stripByClass): string
+    {
+        foreach (['//header', '//footer', '//nav', '//aside', '//script', '//style', '//noscript', '//form'] as $query) {
+            foreach (iterator_to_array($xpath->query($query)) as $node) {
+                $node->parentNode?->removeChild($node);
+            }
+        }
+
+        if ($stripByClass) {
+            // Cocokkan nama kelas utuh, dan jangan pernah buang html/body/main/article.
+            $noise = '/^(sidebar|widget-area|comments?|comments-area|comment-respond|related|related-posts?|yarpp-related|sharedaddy|share|share-buttons|social-share|sharing)$/i';
+            foreach (iterator_to_array($xpath->query('//*[@class][not(self::html or self::body or self::main or self::article)]')) as $node) {
+                if (!$node instanceof DOMElement || !$node->parentNode) {
+                    continue;
+                }
+                foreach (preg_split('/\s+/', trim($node->getAttribute('class'))) as $class) {
+                    if (preg_match($noise, $class)) {
+                        $node->parentNode->removeChild($node);
+                        break;
+                    }
+                }
+            }
+        }
+
+        foreach (self::CONTENT_SELECTORS as $query) {
+            $node = $xpath->query($query)->item(0);
+            if ($node && TextTools::wordCount($node->textContent) >= 50) {
+                $content = '';
+                foreach ($node->childNodes as $child) {
+                    $content .= $dom->saveHTML($child);
+                }
+
+                return $content;
+            }
+        }
+
+        return '';
     }
 }
