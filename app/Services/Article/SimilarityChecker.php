@@ -226,7 +226,7 @@ class SimilarityChecker
         PROMPT;
 
         try {
-            $data = $this->claude->json($system, $prompt, 2000);
+            $data = $this->claude->json($system, $prompt, 4000);
         } catch (\Throwable $e) {
             Log::info('Cek kemiripan: penilaian Claude dilewati.', ['error' => ProviderException::sanitise($e->getMessage())]);
 

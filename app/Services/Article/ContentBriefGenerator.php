@@ -116,10 +116,10 @@ class ContentBriefGenerator
 
         Buat 3 opsi metadata. Meta title {$titleRange['min']}-{$titleRange['max']} karakter, meta description {$descRange['min']}-{$descRange['max']} karakter,
         keyword dipakai secara natural (tidak dipaksa), sesuai isi artikel, tanpa klaim berlebihan. Slug huruf kecil dengan tanda hubung.
-        Jawab HANYA JSON: {"options":[{"meta_title":"...","meta_description":"...","slug":"..."}]}
+        Jawab HANYA JSON tanpa penjelasan dan tanpa blok kode: {"options":[{"meta_title":"...","meta_description":"...","slug":"..."}]}
         PROMPT;
 
-        $data = $this->claude->json(self::SYSTEM, $prompt, 1500);
+        $data = $this->claude->json(self::SYSTEM, $prompt, 4000);
 
         return collect($data['options'] ?? [])
             ->filter(fn ($o) => is_array($o) && trim((string) ($o['meta_title'] ?? '')) !== '')
