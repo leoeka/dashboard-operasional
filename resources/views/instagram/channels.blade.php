@@ -70,10 +70,9 @@
                                     <button class="{{ $btn }} bg-brand-600 text-white hover:bg-brand-700">Pilih Facebook Page</button>
                                 </form>
                             @endif
-                        @else
-                            <a href="{{ $configured[$platform] ? route('instagram.channels.connect', [$brand, $platform]) : '#setup' }}"
-                                class="mt-3 {{ $btn }} {{ $configured[$platform] ? 'bg-brand-600 text-white hover:bg-brand-700' : 'border border-slate-300 bg-white text-slate-500' }}">
-                                {{ $configured[$platform] ? 'Hubungkan ' . \App\Models\SocialAccount::labelFor($platform) : 'Lihat cara mengatur' }}
+                        @elseif ($configured[$platform])
+                            <a href="{{ route('instagram.channels.connect', [$brand, $platform]) }}" class="mt-3 {{ $btn }} bg-brand-600 text-white hover:bg-brand-700">
+                                Hubungkan {{ \App\Models\SocialAccount::labelFor($platform) }}
                             </a>
                         @endif
 
@@ -94,27 +93,4 @@
             </x-card>
         @endforeach
     </div>
-
-    <x-card class="mt-6" id="setup">
-        <h2 class="font-semibold text-slate-900">Cara mengatur (sekali saja, oleh admin)</h2>
-        <div class="mt-3 grid grid-cols-1 lg:grid-cols-2 gap-5 text-sm text-slate-600">
-            <div>
-                <p class="font-semibold text-slate-800">Facebook Page</p>
-                <p>Di developers.facebook.com → Facebook Login for Business → Configurations, tambahkan aset <b>Facebook Pages</b> dan izin <b>pages_show_list, pages_read_engagement, pages_manage_posts</b>. Lalu klik "Hubungkan ulang" Instagram dan pilih Page-nya.</p>
-            </div>
-            <div>
-                <p class="font-semibold text-slate-800">Threads</p>
-                <p>Tambah use case "Access the Threads API" di app Meta, izin <b>threads_basic, threads_content_publish</b>. Redirect URI: <code class="text-xs">{{ url('/instagram/kanal/threads/callback') }}</code>. Isi THREADS_APP_ID, THREADS_APP_SECRET, THREADS_REDIRECT_URI di .env.</p>
-            </div>
-            <div>
-                <p class="font-semibold text-slate-800">TikTok</p>
-                <p>Buat app di developers.tiktok.com, tambahkan <b>Login Kit</b> dan <b>Content Posting API</b> (aktifkan Direct Post), verifikasi domain <code class="text-xs">{{ parse_url(config('app.url'), PHP_URL_HOST) }}</code> di URL properties. Redirect URI: <code class="text-xs">{{ url('/instagram/kanal/tiktok/callback') }}</code>. Isi TIKTOK_CLIENT_KEY, TIKTOK_CLIENT_SECRET, TIKTOK_REDIRECT_URI. Ajukan audit agar posting bisa publik.</p>
-            </div>
-            <div>
-                <p class="font-semibold text-slate-800">YouTube</p>
-                <p>Di Google Cloud Console: aktifkan <b>YouTube Data API v3</b>, atur OAuth consent screen (status "In production"), buat OAuth client tipe Web dengan redirect URI <code class="text-xs">{{ url('/instagram/kanal/youtube/callback') }}</code>. Isi YOUTUBE_CLIENT_ID, YOUTUBE_CLIENT_SECRET, YOUTUBE_REDIRECT_URI.</p>
-            </div>
-        </div>
-        <p class="mt-4 text-xs text-slate-500">Setelah mengubah .env, jalankan <code>php artisan optimize:clear</code>. Jangan kirim isi .env atau secret ke chat.</p>
-    </x-card>
 @endsection
