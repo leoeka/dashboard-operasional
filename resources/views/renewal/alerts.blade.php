@@ -2,7 +2,7 @@
 @section('title', 'Notifikasi Tim')
 
 @section('content')
-    <x-page-header title="Notifikasi tim">
+    <x-page-header title="Website & Maintenance">
         <x-slot:subtitle>Reminder renewal internal, email yang menunggu persetujuan, website down, SSL, dan maintenance terlambat.</x-slot:subtitle>
         <x-slot:actions>
             <form method="POST" action="{{ route('renewal.alerts.read') }}">@csrf

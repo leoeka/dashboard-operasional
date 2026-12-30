@@ -26,8 +26,9 @@ return [
 
         ['group' => 'Media Sosial', 'label' => 'Instagram Studio', 'route' => 'instagram.index', 'icon' => 'bxl-instagram', 'active' => ['instagram.*']],
 
-        ['group' => 'Keuangan Agensi', 'label' => 'Renewal & Maintenance', 'route' => 'renewal.index', 'icon' => 'bx-calendar-check', 'active' => ['renewal.*']],
-        ['group' => 'Keuangan Agensi', 'label' => 'Finance & Pemasukan', 'route' => 'pages.finance', 'icon' => 'bx-wallet', 'active' => ['pages.finance', 'pages.finance.*']],
+        ['group' => 'Website Klien', 'label' => 'Website & Maintenance', 'route' => 'renewal.websites.index', 'icon' => 'bx-wrench', 'active' => ['renewal.websites.*', 'renewal.maintenance', 'renewal.maintenance.*', 'renewal.uptime', 'renewal.alerts', 'renewal.alerts.*']],
+
+        ['group' => 'Keuangan Agensi', 'label' => 'Finance & Pemasukan', 'route' => 'pages.finance', 'icon' => 'bx-wallet', 'active' => ['pages.finance', 'pages.finance.*', 'renewal.index', 'renewal.approvals.*', 'renewal.cases.*', 'renewal.invoice-pdf']],
     ],
 
 ];

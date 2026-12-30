@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', 'Renewal & Maintenance')
+@section('title', 'Jatuh Tempo · Finance')
 
 @php
     $tz = config('finance.timezone');
@@ -12,26 +12,25 @@
 @endphp
 
 @section('content')
-    <x-page-header title="Renewal & Maintenance">
-        <x-slot:subtitle>Domain, hosting, SSL, dan maintenance website klien: jatuh tempo, persetujuan email ke klien, dan pemantauan website. Zona waktu {{ $tz }} (WITA).</x-slot:subtitle>
+    <x-page-header title="Finance & Pemasukan">
+        <x-slot:subtitle>Jatuh tempo domain, hosting, SSL, dan layanan lain milik klien. Zona waktu {{ $tz }} (WITA).</x-slot:subtitle>
         <x-slot:actions>
-            <a href="{{ route('renewal.websites.create') }}"
+            <a href="{{ route('pages.finance.subscriptions.create') }}"
                 class="inline-flex items-center gap-2 min-h-11 px-4 rounded-xl bg-brand-600 text-sm font-semibold text-white hover:bg-brand-700 transition">
-                <i class='bx bx-plus text-lg' aria-hidden="true"></i> Website klien
+                <i class='bx bx-plus text-lg' aria-hidden="true"></i> Langganan Baru
             </a>
         </x-slot:actions>
     </x-page-header>
 
     @include('instagram._flash')
-    @include('renewal._nav')
+    @include('finance.partials._tabs')
 
     {{-- Hal yang perlu perhatian --}}
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6">
         @foreach ([
             ['Email menunggu persetujuan', $stats['approvals'], route('renewal.approvals.index'), 'amber'],
-            ['Website down', $stats['incidents'], route('renewal.uptime'), 'red'],
-            ['Maintenance terlambat', $stats['overdue_maintenance'], route('renewal.maintenance', ['show' => 'overdue']), 'amber'],
-            ['SSL habis ≤ 30 hari', $stats['ssl_soon'], route('renewal.uptime'), 'amber'],
+            ['Jatuh tempo ≤ 7 hari', $stats['due_soon'], route('renewal.index', ['days' => 7]), 'red'],
+            ['Menunggu pembayaran', $stats['awaiting_payment'], route('renewal.cases.index', ['status' => 'menunggu_pembayaran']), 'amber'],
         ] as [$name, $value, $link, $tone])
             <a href="{{ $link }}" class="rounded-2xl border px-4 py-3 transition hover:shadow-sm {{ $value ? ($tone === 'red' ? 'bg-red-50 border-red-200' : 'bg-amber-50 border-amber-200') : 'bg-white border-slate-200' }}">
                 <p class="text-2xl font-bold {{ $value ? ($tone === 'red' ? 'text-red-700' : 'text-amber-700') : 'text-slate-900' }}">{{ $value }}</p>
@@ -142,7 +141,7 @@
             <x-card padding="p-5" class="text-sm text-slate-600 space-y-2">
                 <p class="font-semibold text-slate-900">Cara kerja</p>
                 <p>Setiap pagi sistem mengecek jatuh tempo. Pada H-30, H-14, H-7, dan H-3 (domain, hosting, SSL) tim mendapat notifikasi internal.</p>
-                <p>Invoice perpanjangan terbit otomatis, tapi <b>email ke klien baru terkirim setelah admin menyetujuinya</b> di menu Persetujuan email.</p>
+                <p>Invoice perpanjangan terbit otomatis, tapi <b>email ke klien baru terkirim setelah admin menyetujuinya</b> di tab <b>Email pengingat</b>.</p>
                 @if (config('renewal.notify_email'))
                     <p>Ringkasan notifikasi juga dikirim ke email tim setiap pagi.</p>
                 @else

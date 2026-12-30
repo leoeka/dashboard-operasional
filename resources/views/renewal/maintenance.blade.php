@@ -7,7 +7,7 @@
 @endphp
 
 @section('content')
-    <x-page-header title="Maintenance website">
+    <x-page-header title="Website & Maintenance">
         <x-slot:subtitle>Daftar tugas dari jadwal berkala dan pekerjaan yang dicatat manual. Semua perubahan status tercatat.</x-slot:subtitle>
         <x-slot:actions>
             <a href="{{ route('renewal.maintenance.export', request()->query()) }}"

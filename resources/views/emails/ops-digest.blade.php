@@ -2,7 +2,7 @@
 <html lang="id">
 <body style="margin:0; padding:24px; background:#f8fafc; font-family:Arial, sans-serif; color:#0f172a;">
     <div style="max-width:620px; margin:0 auto; background:#ffffff; border:1px solid #e2e8f0; border-radius:12px; padding:24px;">
-        <p style="margin:0 0 4px; font-size:12px; color:#64748b;">Notifikasi internal · Renewal & Maintenance</p>
+        <p style="margin:0 0 4px; font-size:12px; color:#64748b;">Notifikasi internal · Finance & Website Klien</p>
         <h1 style="margin:0 0 16px; font-size:18px;">{{ $alerts->count() }} hal perlu perhatian</h1>
         @foreach ($alerts as $alert)
             @php($color = ['danger' => '#dc2626', 'warning' => '#d97706'][$alert->level] ?? '#2563eb')

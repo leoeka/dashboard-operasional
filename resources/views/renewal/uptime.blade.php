@@ -2,7 +2,7 @@
 @section('title', 'Uptime & SSL')
 
 @section('content')
-    <x-page-header title="Uptime & SSL">
+    <x-page-header title="Website & Maintenance">
         <x-slot:subtitle>Website dicek setiap {{ config('renewal.uptime.interval_minutes') }} menit; dianggap down setelah gagal {{ config('renewal.uptime.failures_before_alert') }}× berturut-turut. SSL dicek setiap pagi.</x-slot:subtitle>
     </x-page-header>
 

@@ -67,6 +67,8 @@ function fdInvoice(array $attributes): Invoice
         'invoice_number' => 'INV-D-' . fake()->unique()->numberBetween(10000, 99999),
         'type' => 'full',
         'amount' => 1000000,
+        // Tanggal bisnis (WITA), bukan today() UTC: di antara 00.00–08.00 WITA keduanya berbeda hari
+        // dan invoice yang jatuh tempo "hari ini" akan terbaca terlambat.
         'due_date' => app(\App\Services\Finance\FinanceClock::class)->today()->toDateString(),
     ], $attributes));
 }
@@ -628,10 +630,10 @@ it('stores nothing while deriving the timeline', function () {
 
 // --------------------------------------------------------- compatibility ---
 
-it('offers the four active finance tabs', function () {
+it('offers every finance tab, including the renewal pages', function () {
     $response = $this->actingAs(fdUser())->get(route('pages.finance'))->assertOk();
 
-    foreach (['Overview', 'Langganan', 'Invoice', 'Riwayat Reminder'] as $label) {
+    foreach (['Ringkasan', 'Langganan', 'Invoice', 'Jatuh tempo', 'Email pengingat', 'Pipeline perpanjangan'] as $label) {
         $response->assertSee($label);
     }
 

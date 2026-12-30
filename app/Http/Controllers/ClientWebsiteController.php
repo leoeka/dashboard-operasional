@@ -34,6 +34,12 @@ class ClientWebsiteController extends Controller
             'websites' => $websites,
             'clients' => Client::orderBy('company_name')->get(['id', 'company_name']),
             'cycle' => $cycle,
+            'stats' => [
+                'incidents' => \App\Models\WebsiteIncident::whereNull('resolved_at')->count(),
+                'overdue_maintenance' => \App\Models\MaintenanceLog::whereIn('status', ['todo', 'in_progress'])
+                    ->whereDate('due_on', '<', app(\App\Services\Finance\FinanceClock::class)->today()->toDateString())->count(),
+                'ssl_soon' => ClientWebsite::where('status', 'active')->whereNotNull('ssl_expires_at')->where('ssl_expires_at', '<=', now()->addDays(30))->count(),
+            ],
         ]);
     }
 

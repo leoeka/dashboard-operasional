@@ -1,17 +1,14 @@
+{{-- Tab menu Website & Maintenance (urusan teknis website klien). Urusan tagihan ada di menu Finance. --}}
 @php
-    $awaiting = \App\Models\FinanceReminderLog::where('approval_status', 'awaiting')->where('status', '!=', 'sent')->count();
     $unread = \App\Models\OpsAlert::whereNull('read_at')->count();
     $tabs = [
-        ['renewal.index', 'Jatuh tempo', 'bx-calendar', null, ['renewal.index']],
-        ['renewal.approvals.index', 'Persetujuan email', 'bx-envelope', $awaiting, ['renewal.approvals.*']],
-        ['renewal.cases.index', 'Pipeline', 'bx-git-branch', null, ['renewal.cases.*']],
         ['renewal.websites.index', 'Website klien', 'bx-globe', null, ['renewal.websites.*']],
-        ['renewal.maintenance', 'Maintenance', 'bx-wrench', null, ['renewal.maintenance', 'renewal.maintenance.*']],
+        ['renewal.maintenance', 'Jadwal & log maintenance', 'bx-wrench', null, ['renewal.maintenance', 'renewal.maintenance.*']],
         ['renewal.uptime', 'Uptime & SSL', 'bx-pulse', null, ['renewal.uptime']],
         ['renewal.alerts', 'Notifikasi', 'bx-bell', $unread, ['renewal.alerts', 'renewal.alerts.*']],
     ];
 @endphp
-<nav class="mb-6 -mx-1 flex gap-1 overflow-x-auto pb-1" aria-label="Menu Renewal & Maintenance">
+<nav class="mb-6 -mx-1 flex gap-1 overflow-x-auto pb-1" aria-label="Menu Website & Maintenance">
     @foreach ($tabs as [$route, $label, $icon, $count, $patterns])
         @php($active = request()->routeIs(...$patterns))
         <a href="{{ route($route) }}"

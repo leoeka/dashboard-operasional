@@ -1,18 +1,15 @@
 @extends('layouts.app')
-@section('title', 'Persetujuan Email · Renewal')
+@section('title', 'Email Pengingat · Finance')
 
 @section('content')
-    <x-page-header title="Persetujuan email ke klien">
-        <x-slot:subtitle>Reminder perpanjangan dan invoice disiapkan sistem sesuai jadwal. Tidak ada yang terkirim ke klien sebelum admin memeriksa dan menekan Kirim.</x-slot:subtitle>
+    <x-page-header title="Finance & Pemasukan">
+        <x-slot:subtitle>Email pengingat dan invoice perpanjangan disiapkan sistem sesuai jadwal. Tidak ada yang terkirim ke klien sebelum admin memeriksa dan menekan Kirim.</x-slot:subtitle>
     </x-page-header>
 
     @include('instagram._flash')
-    @include('renewal._nav')
+    @include('finance.partials._tabs')
 
-    <div class="mb-4 inline-flex rounded-xl border border-slate-300 bg-white p-0.5">
-        <a href="{{ route('renewal.approvals.index') }}" class="min-h-9 px-3 inline-flex items-center rounded-lg text-sm font-semibold {{ $show === 'awaiting' ? 'bg-slate-800 text-white' : 'text-slate-600' }}">Menunggu</a>
-        <a href="{{ route('renewal.approvals.index', ['show' => 'done']) }}" class="min-h-9 px-3 inline-flex items-center rounded-lg text-sm font-semibold {{ $show === 'done' ? 'bg-slate-800 text-white' : 'text-slate-600' }}">Sudah diproses</a>
-    </div>
+    @include('finance.partials._email-switch', ['emailView' => 'awaiting'])
 
     @if ($logs->isEmpty())
         <x-card>

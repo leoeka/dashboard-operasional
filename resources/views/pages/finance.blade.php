@@ -39,24 +39,12 @@
          never more than a glance away regardless of what you are looking at. --}}
     @include('finance.partials.summary', ['summary' => $summary])
 
-    {{-- TABS --}}
-    <div class="mb-4 overflow-x-auto">
-        <div class="inline-flex gap-1 bg-slate-100 p-1 rounded-xl">
-            @foreach ([
-                'overview' => ['Ringkasan', 'bx-grid-alt'],
-        'subscriptions' => ['Langganan', 'bx-repost'],
-        'invoices' => ['Invoice', 'bx-receipt'],
-                'reminders' => ['Riwayat Pengingat', 'bx-bell'],
-    ] as $key => [$label, $icon])
-                <a href="{{ route('pages.finance', ['tab' => $key]) }}"
-                    class="min-h-11 text-sm px-4 py-2 rounded-md whitespace-nowrap transition inline-flex items-center gap-2 {{ $tab === $key ? 'bg-white text-slate-800 shadow-sm font-semibold' : 'text-slate-600 hover:text-slate-800' }}">
-                    <i class='bx {{ $icon }}'></i> {{ $label }}
-                    @if ($key === 'overview') <span class="sr-only">Overview</span> @endif
-                    @if ($key === 'reminders') <span class="sr-only">Riwayat Reminder</span> @endif
-                </a>
-            @endforeach
-        </div>
-    </div>
+    {{-- TABS: dipakai bersama halaman Jatuh tempo, Email pengingat, dan Pipeline. --}}
+    @include('finance.partials._tabs')
+
+    @if ($tab === 'reminders')
+        @include('finance.partials._email-switch', ['emailView' => 'history'])
+    @endif
 
     @include('finance.partials.' . $tab)
 

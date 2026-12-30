@@ -419,3 +419,25 @@ it('renders the renewal dashboard as a list and a calendar', function () {
     $this->get(route('renewal.uptime'))->assertOk();
     $this->get(route('renewal.alerts'))->assertOk();
 });
+
+it('groups billing pages under Finance and technical pages under Website & Maintenance', function () {
+    $this->actingAs(\App\Models\User::factory()->create());
+
+    foreach (['renewal.index', 'renewal.approvals.index', 'renewal.cases.index'] as $route) {
+        $this->get(route($route))->assertOk()
+            ->assertSee('Finance & Pemasukan')
+            ->assertSee('Email pengingat')
+            ->assertSee('Pipeline perpanjangan')
+            ->assertDontSee('Jadwal &amp; log maintenance', false);
+    }
+
+    $this->get(route('pages.finance', ['tab' => 'reminders']))->assertOk()
+        ->assertSee('Perlu persetujuan')->assertSee('Riwayat pengiriman');
+
+    foreach (['renewal.websites.index', 'renewal.maintenance', 'renewal.uptime', 'renewal.alerts'] as $route) {
+        $this->get(route($route))->assertOk()
+            ->assertSee('Website &amp; Maintenance', false)
+            ->assertSee('Jadwal &amp; log maintenance', false)
+            ->assertDontSee('Pipeline perpanjangan');
+    }
+});

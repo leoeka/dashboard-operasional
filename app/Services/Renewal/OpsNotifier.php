@@ -38,7 +38,7 @@ class OpsNotifier
             return 0;
         }
 
-        $this->deliver($alerts, 'Ringkasan Renewal & Maintenance: ' . $alerts->count() . ' notifikasi');
+        $this->deliver($alerts, 'Ringkasan Finance & Website: ' . $alerts->count() . ' notifikasi');
 
         return $alerts->count();
     }

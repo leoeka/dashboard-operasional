@@ -4,8 +4,8 @@
 @php($labels = \App\Models\FinanceSubscription::SERVICE_LABELS)
 
 @section('content')
-    <x-page-header title="Website klien">
-        <x-slot:subtitle>Domain, hosting, SSL, dan maintenance tiap website beserta tanggal jatuh temponya masing-masing.</x-slot:subtitle>
+    <x-page-header title="Website & Maintenance">
+        <x-slot:subtitle>Domain, hosting, SSL, dan jadwal maintenance tiap website klien. Tagihan perpanjangannya ada di menu Finance.</x-slot:subtitle>
         <x-slot:actions>
             <a href="{{ route('renewal.websites.create') }}"
                 class="inline-flex items-center gap-2 min-h-11 px-4 rounded-xl bg-brand-600 text-sm font-semibold text-white hover:bg-brand-700 transition">
@@ -16,6 +16,19 @@
 
     @include('instagram._flash')
     @include('renewal._nav')
+
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6">
+        @foreach ([
+            ['Website down', $stats['incidents'], route('renewal.uptime'), 'red'],
+            ['Maintenance terlambat', $stats['overdue_maintenance'], route('renewal.maintenance', ['show' => 'overdue']), 'amber'],
+            ['SSL habis ≤ 30 hari', $stats['ssl_soon'], route('renewal.uptime'), 'amber'],
+        ] as [$name, $value, $link, $tone])
+            <a href="{{ $link }}" class="rounded-2xl border px-4 py-3 transition hover:shadow-sm {{ $value ? ($tone === 'red' ? 'bg-red-50 border-red-200' : 'bg-amber-50 border-amber-200') : 'bg-white border-slate-200' }}">
+                <p class="text-2xl font-bold {{ $value ? ($tone === 'red' ? 'text-red-700' : 'text-amber-700') : 'text-slate-900' }}">{{ $value }}</p>
+                <p class="text-sm text-slate-600">{{ $name }}</p>
+            </a>
+        @endforeach
+    </div>
 
     <form method="GET" class="mb-4 flex flex-wrap gap-2">
         <input type="search" name="q" value="{{ request('q') }}" placeholder="Cari domain atau klien…" class="flex-1 min-w-48 min-h-10 rounded-xl border border-slate-300 px-3 text-sm">

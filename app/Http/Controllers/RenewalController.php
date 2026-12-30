@@ -52,9 +52,9 @@ class RenewalController extends Controller
             'calendar' => $calendar,
             'stats' => [
                 'approvals' => FinanceReminderLog::where('approval_status', FinanceReminderLog::AWAITING_APPROVAL)->where('status', '!=', FinanceReminderLog::SENT)->count(),
-                'incidents' => WebsiteIncident::whereNull('resolved_at')->count(),
-                'overdue_maintenance' => MaintenanceLog::whereIn('status', ['todo', 'in_progress'])->whereDate('due_on', '<', $clock->today()->toDateString())->count(),
-                'ssl_soon' => ClientWebsite::where('status', 'active')->whereNotNull('ssl_expires_at')->where('ssl_expires_at', '<=', now()->addDays(30))->count(),
+                'due_soon' => \App\Models\FinanceSubscription::where('status', 'active')
+                    ->whereDate('next_renewal_date', '<=', $clock->today()->addDays(7)->toDateString())->count(),
+                'awaiting_payment' => \App\Models\RenewalCase::where('status', 'menunggu_pembayaran')->count(),
             ],
             'alerts' => OpsAlert::whereNull('read_at')->latest()->limit(8)->get(),
             'unreadAlerts' => OpsAlert::whereNull('read_at')->count(),

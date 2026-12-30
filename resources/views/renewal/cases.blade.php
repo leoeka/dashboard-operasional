@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', 'Pipeline Renewal')
+@section('title', 'Pipeline Perpanjangan · Finance')
 
 @php
     $labels = \App\Models\FinanceSubscription::SERVICE_LABELS;
@@ -7,12 +7,12 @@
 @endphp
 
 @section('content')
-    <x-page-header title="Pipeline renewal">
+    <x-page-header title="Finance & Pemasukan">
         <x-slot:subtitle>Status tiap perpanjangan: siapa yang perlu dihubungi, sudah dikirimi penawaran, menunggu pembayaran, atau sudah diperpanjang.</x-slot:subtitle>
     </x-page-header>
 
     @include('instagram._flash')
-    @include('renewal._nav')
+    @include('finance.partials._tabs')
 
     <div class="mb-4 flex flex-wrap gap-2">
         @foreach ($statuses as $key => $s)
