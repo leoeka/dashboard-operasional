@@ -101,23 +101,28 @@ class InstagramMessagesController extends Controller
         }
         $attempts[] = [$brand->ig_user_id . '/messages', $brand->ig_access_token];
 
-        $lastError = null;
+        $errors = [];
+        $sent = false;
         foreach ($attempts as [$path, $token]) {
+            $via = str_starts_with($path, (string) $brand->ig_user_id) ? 'akun Instagram' : 'Facebook Page';
             try {
                 $meta->post($path, $token, $payload);
-                $lastError = null;
+                $sent = true;
                 break;
             } catch (ProviderException $e) {
-                $lastError = $e;
-                Log::error('DM Instagram gagal dikirim.', $e->context() + ['brand_id' => $brand->id, 'via' => str_starts_with($path, (string) $brand->ig_user_id) ? 'instagram' : 'page']);
+                $errors[] = [$via, $e];
+                Log::error('DM Instagram gagal dikirim.', $e->context() + ['brand_id' => $brand->id, 'via' => $via]);
             }
         }
 
-        if ($lastError) {
-            $reason = $lastError->context()['detail'] ?? null;
+        if (!$sent) {
+            [, $last] = end($errors);
+            $reasons = collect($errors)
+                ->map(fn ($item) => 'lewat ' . $item[0] . ': ' . mb_strimwidth((string) ($item[1]->context()['detail'] ?? $item[1]->getMessage()), 0, 250, '…'))
+                ->implode(' | ');
 
-            return $back->withInput()->with('error', $lastError->getMessage()
-                . ($reason ? ' Keterangan Meta: ' . mb_strimwidth($reason, 0, 300, '…') . '.' : '')
+            return $back->withInput()->with('error', $last->getMessage()
+                . ' Keterangan Meta (' . $reasons . ').'
                 . ' Catatan: balasan hanya bisa dikirim dalam 24 jam sejak pesan terakhir pelanggan.');
         }
 
