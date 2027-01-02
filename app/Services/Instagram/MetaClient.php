@@ -134,8 +134,10 @@ class MetaClient
         $detail = 'HTTP ' . $response->status() . ': ' . ($error['message'] ?? $response->body());
 
         [$type, $message] = match (true) {
+            $code === 10 && str_contains(strtolower((string) ($error['message'] ?? '')), 'allowed window') => [ProviderException::INVALID_RESPONSE, 'Balasan ditolak karena di luar batas waktu balas dari Meta. Minta pelanggan mengirim pesan baru, lalu balas dalam 24 jam.'],
             $code === 190 => [ProviderException::AUTHENTICATION_FAILED, 'Koneksi Instagram sudah tidak berlaku. Klik "Hubungkan ulang" di halaman brand.'],
             in_array($code, [10, 200, 3], true) || ($code >= 200 && $code < 300) => [ProviderException::AUTHENTICATION_FAILED, 'Izin Instagram belum lengkap. Hubungkan ulang dan centang semua izin yang diminta.'],
+            $code === 9004 => [ProviderException::INVALID_RESPONSE, 'Instagram tidak bisa mengambil file gambar/video dari server dashboard (error 9004). Biasanya karena alamat file tidak bisa dibuka publik atau diblokir firewall hosting.'],
             in_array($code, [4, 17, 32, 613], true) => [ProviderException::RATE_LIMITED, 'Instagram sedang membatasi jumlah permintaan. Coba lagi beberapa menit lagi.'],
             $response->status() >= 500 || in_array($code, [1, 2], true) => [ProviderException::PROVIDER_UNAVAILABLE, 'Instagram/Meta sedang tidak dapat dihubungi. Coba lagi beberapa saat.'],
             default => [ProviderException::INVALID_RESPONSE, 'Instagram menolak permintaan: ' . ($error['message'] ?? 'tanpa keterangan') . '.'],

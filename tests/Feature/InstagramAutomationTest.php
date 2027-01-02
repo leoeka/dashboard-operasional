@@ -321,6 +321,15 @@ it('falls back to the Instagram account and shows Meta\'s reason when sending fa
     Http::assertSent(fn ($r) => str_contains($r->url(), AUTO_IG . '/messages'));
 });
 
+it('explains the 24-hour messaging window instead of blaming permissions', function () {
+    Http::fake(['graph.facebook.com/v26.0/' . AUTO_IG . '/messages*' => Http::response(['error' => ['code' => 10, 'message' => '(#10) This message is sent outside of allowed window.']], 400)]);
+    $brand = autoBrand();
+
+    $this->actingAs(User::factory()->create())
+        ->post(route('instagram.messages.send', $brand), ['conversation_id' => 'aWdfZAG06', 'recipient_id' => '5551', 'message' => 'Halo kak'])
+        ->assertSessionHas('error', fn ($m) => str_contains($m, 'di luar batas waktu balas') && !str_contains($m, 'Izin Instagram belum lengkap'));
+});
+
 it('suggests a DM reply with Claude', function () {
     Http::fake(['api.anthropic.com/*' => Http::response(claudeJson(['reply' => 'Halo kak! Boleh ceritakan bisnisnya?']))]);
     $brand = autoBrand();
