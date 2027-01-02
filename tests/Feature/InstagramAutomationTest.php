@@ -341,3 +341,18 @@ it('suggests a DM reply with Claude', function () {
 
     Http::assertSent(fn ($r) => str_contains($r['messages'][0]['content'], 'Percakapan DM'));
 });
+
+it('subscribes the connected Facebook Page to the app for Instagram messages', function () {
+    Http::fake(['graph.facebook.com/v26.0/990011/subscribed_apps*' => Http::sequence()
+        ->push(['success' => true])
+        ->push(['data' => [['name' => 'Dashboard Operasional', 'subscribed_fields' => ['messages', 'messaging_postbacks']]]])]);
+    $brand = autoBrand();
+    \App\Models\SocialAccount::create(['instagram_brand_id' => $brand->id, 'platform' => 'facebook', 'account_id' => '990011', 'account_name' => 'Master Web Bali', 'access_token' => 'page-token']);
+
+    $this->artisan('instagram:subscribe-page', ['brand' => $brand->id])
+        ->expectsOutputToContain('Dashboard Operasional')
+        ->doesntExpectOutputToContain('page-token')
+        ->assertSuccessful();
+
+    Http::assertSent(fn ($r) => $r->method() === 'POST' && $r['subscribed_fields'] === 'messages,messaging_postbacks' && $r['access_token'] === 'page-token');
+});
