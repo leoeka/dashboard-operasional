@@ -19,7 +19,7 @@ use Illuminate\Support\Facades\Http;
 class SubscribeInstagramPage extends Command
 {
     protected $signature = 'instagram:subscribe-page {brand : ID brand Instagram}
-        {--fields=messages,messaging_postbacks : Kolom langganan, dipisah koma}
+        {--fields=feed : Kolom langganan Page, dipisah koma (pesan Instagram tidak butuh kolom messages milik Messenger)}
         {--check : Hanya tampilkan langganan yang ada, tanpa mengubah}';
 
     protected $description = 'Daftarkan Facebook Page brand ke app Meta untuk pesan Instagram (subscribed_apps)';
