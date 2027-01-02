@@ -293,6 +293,34 @@ it('sends a DM reply to the customer', function () {
         && json_decode($r['message'], true) === ['text' => 'Halo kak, boleh tahu bisnisnya apa?']);
 });
 
+it('sends a DM reply through the connected Facebook Page first', function () {
+    Http::fake(['graph.facebook.com/v26.0/990011/messages*' => Http::response(['recipient_id' => '5551', 'message_id' => 'mid.2'])]);
+    $brand = autoBrand();
+    \App\Models\SocialAccount::create(['instagram_brand_id' => $brand->id, 'platform' => 'facebook', 'account_id' => '990011', 'account_name' => 'Master Web Bali', 'access_token' => 'page-token']);
+
+    $this->actingAs(User::factory()->create())
+        ->post(route('instagram.messages.send', $brand), ['conversation_id' => 'aWdfZAG06', 'recipient_id' => '5551', 'message' => 'Halo kak'])
+        ->assertSessionHas('success', 'Pesan terkirim.');
+
+    Http::assertSent(fn ($r) => str_contains($r->url(), '990011/messages') && $r['access_token'] === 'page-token' && $r['messaging_type'] === 'RESPONSE');
+    Http::assertNotSent(fn ($r) => str_contains($r->url(), AUTO_IG . '/messages'));
+});
+
+it('falls back to the Instagram account and shows Meta\'s reason when sending fails', function () {
+    Http::fake([
+        'graph.facebook.com/v26.0/990011/messages*' => Http::response(['error' => ['code' => 10, 'message' => '(#10) Page cannot message this user']], 400),
+        'graph.facebook.com/v26.0/' . AUTO_IG . '/messages*' => Http::response(['error' => ['code' => 3, 'message' => '(#3) Application does not have the capability']], 400),
+    ]);
+    $brand = autoBrand();
+    \App\Models\SocialAccount::create(['instagram_brand_id' => $brand->id, 'platform' => 'facebook', 'account_id' => '990011', 'account_name' => 'Master Web Bali', 'access_token' => 'page-token']);
+
+    $this->actingAs(User::factory()->create())
+        ->post(route('instagram.messages.send', $brand), ['conversation_id' => 'aWdfZAG06', 'recipient_id' => '5551', 'message' => 'Halo kak'])
+        ->assertSessionHas('error', fn ($m) => str_contains($m, 'Application does not have the capability'));
+
+    Http::assertSent(fn ($r) => str_contains($r->url(), AUTO_IG . '/messages'));
+});
+
 it('suggests a DM reply with Claude', function () {
     Http::fake(['api.anthropic.com/*' => Http::response(claudeJson(['reply' => 'Halo kak! Boleh ceritakan bisnisnya?']))]);
     $brand = autoBrand();

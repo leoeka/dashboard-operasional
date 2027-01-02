@@ -85,15 +85,40 @@ class InstagramMessagesController extends Controller
             return $back->with('error', 'Hubungkan akun Instagram brand ini dulu.');
         }
 
-        try {
-            $meta->post($brand->ig_user_id . '/messages', $brand->ig_access_token, [
-                'recipient' => json_encode(['id' => $data['recipient_id']]),
-                'message' => json_encode(['text' => $data['message']]),
-            ]);
-        } catch (ProviderException $e) {
-            Log::warning('DM Instagram gagal dikirim.', $e->context() + ['brand_id' => $brand->id]);
+        $payload = [
+            'recipient' => json_encode(['id' => $data['recipient_id']]),
+            'message' => json_encode(['text' => $data['message']]),
+            'messaging_type' => 'RESPONSE',
+        ];
 
-            return $back->withInput()->with('error', $e->getMessage() . ' Catatan: balasan hanya bisa dikirim dalam 24 jam sejak pesan terakhir pelanggan.');
+        // Akun Instagram yang tersambung lewat Facebook Page mengirim DM atas nama Page,
+        // memakai token Page (tersimpan saat Facebook dihubungkan di halaman Kanal posting).
+        // Bila Page belum terhubung atau ditolak, coba lewat akun Instagram langsung.
+        $attempts = [];
+        $page = $brand->socialAccount('facebook');
+        if ($page && filled($page->account_id) && filled($page->access_token)) {
+            $attempts[] = [$page->account_id . '/messages', $page->access_token];
+        }
+        $attempts[] = [$brand->ig_user_id . '/messages', $brand->ig_access_token];
+
+        $lastError = null;
+        foreach ($attempts as [$path, $token]) {
+            try {
+                $meta->post($path, $token, $payload);
+                $lastError = null;
+                break;
+            } catch (ProviderException $e) {
+                $lastError = $e;
+                Log::error('DM Instagram gagal dikirim.', $e->context() + ['brand_id' => $brand->id, 'via' => str_starts_with($path, (string) $brand->ig_user_id) ? 'instagram' : 'page']);
+            }
+        }
+
+        if ($lastError) {
+            $reason = $lastError->context()['detail'] ?? null;
+
+            return $back->withInput()->with('error', $lastError->getMessage()
+                . ($reason ? ' Keterangan Meta: ' . mb_strimwidth($reason, 0, 300, '…') . '.' : '')
+                . ' Catatan: balasan hanya bisa dikirim dalam 24 jam sejak pesan terakhir pelanggan.');
         }
 
         return $back->with('success', 'Pesan terkirim.');
